@@ -199,7 +199,7 @@
 
   async function loadMessages(silent) {
     try {
-      var d = await Auth.call('me/mail/');
+      var d = await Auth.call('me/mail');
       var before = state.messages.length;
       state.messages = (d.messages || []).map(function (m) {
         return {
