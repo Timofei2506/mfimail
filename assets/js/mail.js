@@ -10,7 +10,14 @@
 
   /* если человек вошёл в аккаунт — работаем со своим ящиком (/api/me/mail),
      иначе остаётся старый режим общего адреса /api/mail */
-  var API = (localStorage.getItem('mfimail.token') ? '/api/me/mail/' : '/api/mail/');
+  /* своя база API: на домене почты — относительная, на внешнем — полный адрес */
+  var BASE = (function () {
+    if (window.MFIMAIL_API) return String(window.MFIMAIL_API).replace(/\/$/, '') + '/api/';
+    var h = location.hostname;
+    if (h === 'mfimail.de5.net' || h === 'localhost' || h === '127.0.0.1') return '/api/';
+    return 'https://mfiserli.de5.net/api/';
+  })();
+  var API = (localStorage.getItem('mfimail.token') ? BASE + 'me/mail/' : BASE + 'mail/');
   var TOKEN = localStorage.getItem('mfimail.token') || '';
   var LS_ADDR = 'mfi_mail_address_v2';
   var LS_DOM = 'mfi_mail_domain';

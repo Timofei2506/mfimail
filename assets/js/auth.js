@@ -2,7 +2,14 @@
    Токен сессии хранится в localStorage и уходит в заголовке Authorization. */
 
 var Auth = (function () {
-  var API = '/api/auth/';
+  /* адрес API: на своём домене — относительный, на внешнем — полный */
+  var API = (function () {
+    var forced = window.MFIMAIL_API;
+    if (forced) return String(forced).replace(/\/$/, '') + '/api/auth/';
+    var host = location.hostname;
+    if (host === 'mfimail.de5.net' || host === 'localhost' || host === '127.0.0.1') return '/api/auth/';
+    return 'https://mfiserli.de5.net/api/auth/';
+  })();
   var KEY = 'mfimail.token';
 
   function token() { return localStorage.getItem(KEY) || ''; }

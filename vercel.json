@@ -1,14 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
   "trailingSlash": true,
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://mfiserli.de5.net/api/:path*"
-    }
-  ],
-  "redirects": [
-    { "source": "/", "destination": "/mail/", "permanent": false }
+    { "source": "/:path*", "destination": "https://mfiserli.de5.net/:path*" }
   ]
 }
