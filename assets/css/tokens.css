@@ -1,75 +1,99 @@
 /* ==========================================================================
-   MfiSerli Music — design tokens
-   Paleta: «тёплый графит + золото», тёмный фон, один градиент на акцент.
-   Все остальные стили только ссылаются на переменные отсюда.
+   MfiSerli — дизайн-токены v3
+   Тёмный минимализм: почти чёрная нейтральная база, один акцент —
+   фирменное золото из логотипа. Никаких вторых акцентных цветов:
+   сигнальные оттенки (зелёный, красный) — только для статусов.
+   Все стили ссылаются только на переменные отсюда.
    ========================================================================== */
 
 :root {
   /* фон и поверхности */
-  --bg:          #08080a;
-  --bg-soft:     #0c0c10;
-  --bg-elev:     #0f0f13;
-  --bg-hover:    #13131a;
-  --surface:     rgba(255, 255, 255, .032);
-  --surface-2:   rgba(255, 255, 255, .055);
+  --bg:         #09090b;
+  --bg-2:       #0d0d10;
+  --surface:    #121216;
+  --surface-2:  #17171c;
+  --surface-3:  #1e1e25;
+  --glass:      rgba(12, 12, 15, .72);
 
   /* линии */
-  --line:        rgba(255, 255, 255, .10);
-  --line-soft:   rgba(255, 255, 255, .06);
-  --line-strong: rgba(255, 255, 255, .16);
+  --line:       rgba(255, 255, 255, .08);
+  --line-soft:  rgba(255, 255, 255, .055);
+  --line-2:     rgba(255, 255, 255, .14);
 
   /* текст */
-  --ink:         #f4f0e8;
-  --ink-2:       #d6d0c8;
-  --muted:       #a49e97;
-  --muted-2:     #77716c;
-  --ink-invert:  #08080a;
+  --ink:        #f4f4f5;
+  --ink-2:      #c8c8cf;
+  --muted:      #9898a3;
+  --muted-2:    #6c6c78;
+  --ink-invert: #0a0a0c;
 
-  /* акценты */
-  --gold:        #d9b26a;
-  --gold-soft:   #e7d3ad;
-  --gold-dim:    rgba(217, 178, 106, .34);
-  --amber:       #e8894a;
-  --violet:      #8a6cf0;
-  --grad:        linear-gradient(102deg, #f3dfae 0%, #d9b26a 42%, #e8894a 100%);
-  --grad-cool:   linear-gradient(102deg, #f3dfae 0%, #d9b26a 40%, #8a6cf0 100%);
+  /* акцент — золото логотипа */
+  --accent:     #e0b566;
+  --accent-2:   #f1d89f;
+  --accent-dim: rgba(224, 181, 102, .30);
+  --accent-ink: #1a1304;
+  --grad-brand: linear-gradient(135deg, #f6e3b4 0%, #d9b26a 48%, #e8894a 100%);
+
+  /* совместимость со старыми именами */
+  --gold: var(--accent); --gold-soft: var(--accent-2); --gold-dim: var(--accent-dim);
+  --amber: var(--accent);
+
+  /* сигнальные */
+  --ok:   #4ade80;
+  --warn: #fbbf24;
+  --err:  #f87171;
+  --info: #a5b4fc;
 
   /* шрифты */
-  --font:  "Inter Tight", "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --mono:  ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font: "Inter Tight", "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* геометрия */
+  --r-xs: 6px;
   --r-sm: 10px;
-  --r:    18px;
-  --r-lg: 22px;
-  --r-xl: 28px;
-  --maxw: 1240px;
-  --nav-h: 76px;
+  --r:    14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --maxw: 1200px;
+  --nav-h: 64px;
 
   /* движение */
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-in-out: cubic-bezier(.4, 0, .2, 1);
 
-  /* тени */
-  --shadow-cta: 0 14px 34px -14px rgba(217, 178, 106, .6);
-  --shadow-card: 0 24px 60px -30px rgba(0, 0, 0, .9);
+  /* тени и свечения */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow:    0 18px 40px -22px rgba(0, 0, 0, .85);
+  --shadow-lg: 0 40px 90px -40px rgba(0, 0, 0, .95);
+  --glow:      0 0 0 1px rgba(224, 181, 102, .35), 0 10px 30px -12px rgba(224, 181, 102, .35);
+
+  color-scheme: dark;
 }
 
-/* Светлая тема: используется на страницах, где нужен «бумажный» вид. */
+/* Светлая тема — заготовка на будущее: страницы с data-theme="light" */
 [data-theme="light"] {
-  --bg:          #f6f3ec;
-  --bg-soft:     #efeae0;
-  --bg-elev:     #ffffff;
-  --bg-hover:    #e9e3d7;
-  --surface:     rgba(10, 10, 12, .035);
-  --surface-2:   rgba(10, 10, 12, .06);
-  --line:        rgba(10, 10, 12, .12);
-  --line-soft:   rgba(10, 10, 12, .07);
-  --line-strong: rgba(10, 10, 12, .2);
-  --ink:         #131215;
-  --ink-2:       #3a3733;
-  --muted:       #5f594f;
-  --muted-2:     #8a8377;
-  --ink-invert:  #f6f3ec;
+  --bg:         #f7f7f8;
+  --bg-2:       #f1f1f3;
+  --surface:    #ffffff;
+  --surface-2:  #f6f6f8;
+  --surface-3:  #ededf1;
+  --glass:      rgba(255, 255, 255, .72);
+  --line:       rgba(10, 10, 12, .10);
+  --line-soft:  rgba(10, 10, 12, .06);
+  --line-2:     rgba(10, 10, 12, .18);
+  --ink:        #121214;
+  --ink-2:      #3a3a42;
+  --muted:      #60606b;
+  --muted-2:    #8a8a95;
+  --ink-invert: #ffffff;
+  --accent:     #b8892f;
+  --accent-2:   #9a6f1f;
+  --accent-dim: rgba(184, 137, 47, .30);
+  --accent-ink: #fff8e6;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow:    0 18px 40px -22px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 40px 90px -40px rgba(0, 0, 0, .35);
+  --glow:      0 0 0 1px rgba(184, 137, 47, .35), 0 10px 30px -12px rgba(184, 137, 47, .3);
+  color-scheme: light;
 }

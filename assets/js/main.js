@@ -1,16 +1,16 @@
 /* ==========================================================================
-   MfiSerli — поведение главной страницы
-   Ничего лишнего: шапка при прокрутке, меню на телефоне, появление блоков,
-   подсветка карточек под курсором, год в подвале. Без внешних библиотек.
+   MfiSerli — поведение страниц сайта
+   Шапка при прокрутке, меню на телефоне, появление блоков, подсветка
+   карточек под курсором, подсветка активного раздела в навигации,
+   плавные якоря, год в подвале. Без внешних библиотек.
    ========================================================================== */
 (function () {
   'use strict';
 
-  var header = document.getElementById('siteHeader');
-  var burger = document.getElementById('burger');
-  var menu = document.getElementById('mobileMenu');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- шапка становится плотной после первого экрана ---------- */
+  var header = document.getElementById('siteHeader');
   function onScroll() {
     if (!header) return;
     header.classList.toggle('is-scrolled', window.scrollY > 12);
@@ -19,6 +19,8 @@
   onScroll();
 
   /* ---------- меню на телефоне ---------- */
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('mobileMenu');
   function setMenu(open) {
     if (!menu || !burger) return;
     menu.classList.toggle('is-open', open);
@@ -26,26 +28,14 @@
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.body.style.overflow = open ? 'hidden' : '';
   }
-  if (burger) {
-    burger.addEventListener('click', function () {
-      setMenu(!menu.classList.contains('is-open'));
-    });
+  if (burger && menu) {
+    burger.addEventListener('click', function () { setMenu(!menu.classList.contains('is-open')); });
+    menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   }
-  if (menu) {
-    menu.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () { setMenu(false); });
-    });
-  }
-  window.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setMenu(false);
-  });
 
-  /* ---------- появление блоков при прокрутке ----------
-     Если браузер не умеет IntersectionObserver или человек просил
-     меньше движения — показываем всё сразу. */
+  /* ---------- появление блоков при прокрутке ---------- */
   var revealNodes = document.querySelectorAll('.reveal');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   if (!('IntersectionObserver' in window) || reduce) {
     revealNodes.forEach(function (n) { n.classList.add('is-in'); });
   } else {
@@ -55,13 +45,12 @@
         entry.target.classList.add('is-in');
         io.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
     revealNodes.forEach(function (n) { io.observe(n); });
   }
 
-  /* ---------- подсветка карточек под курсором ----------
-     Координаты передаём в CSS-переменные, свечение рисует стиль. */
-  document.querySelectorAll('.dir, .card-hover').forEach(function (card) {
+  /* ---------- подсветка карточек под курсором ---------- */
+  document.querySelectorAll('.dir, .card-hover, .principle, .scheme-step, .doc').forEach(function (card) {
     card.addEventListener('pointermove', function (e) {
       var r = card.getBoundingClientRect();
       card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
@@ -77,33 +66,32 @@
       var target = document.querySelector(id);
       if (!target) return;
       e.preventDefault();
-      var top = target.getBoundingClientRect().top + window.scrollY - 88;
+      var top = target.getBoundingClientRect().top + window.scrollY - 72;
       window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
       if (history.replaceState) history.replaceState(null, '', id);
     });
   });
 
+  /* ---------- активный раздел в навигации ---------- */
+  var spyLinks = Array.prototype.slice.call(document.querySelectorAll('[data-spy]'));
+  if (spyLinks.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    spyLinks.forEach(function (a) { byId[a.getAttribute('data-spy')] = a; });
+    var sections = Object.keys(byId)
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        spyLinks.forEach(function (a) { a.classList.remove('is-active'); });
+        var link = byId[en.target.id];
+        if (link) link.classList.add('is-active');
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
   /* ---------- год в подвале ---------- */
   var year = new Date().getFullYear();
-  document.querySelectorAll('[data-year]').forEach(function (n) {
-    n.textContent = String(year);
-  });
-
-  /* ---------- переключатель языка: пока помечаем только выбор ----------
-     Переводы добавим отдельным словарём, когда тексты устоятся. */
-  var langBtns = document.querySelectorAll('[data-lang-btn]');
-  langBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      langBtns.forEach(function (b) {
-        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-      });
-      var lang = btn.getAttribute('data-lang-btn');
-      try { localStorage.setItem('mfi_lang', lang || 'ru'); } catch (e) {}
-      if (lang === 'en') {
-        document.documentElement.setAttribute('lang', 'en');
-      } else {
-        document.documentElement.setAttribute('lang', 'ru');
-      }
-    });
-  });
+  document.querySelectorAll('[data-year]').forEach(function (n) { n.textContent = String(year); });
 })();

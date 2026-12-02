@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MfiSerli ID — аккаунт и сервисы</title>
+<meta name="description" content="MfiSerli ID: один аккаунт для почты и сервисов компании. Профиль, статус подтверждения, ссылки на приложения.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/auth.css">
+<style>
+  /* только для этой страницы: компактные формы внутри панели */
+  .panel form { gap: 12px; }
+  .panel form + .msg { margin-top: 12px; }
+  .name-edit { display: flex; gap: 8px; align-items: stretch; }
+  .name-edit input { flex: 1; }
+  .name-edit .btn { flex: none; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="p-id">
+<main class="shell">
+
+  <section class="panel" aria-labelledby="guestTitle">
+
+    <!-- вкладки видны только без сессии -->
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" id="tabLogin" role="tab" aria-selected="true" type="button">Вход</button>
+      <button class="tab" id="tabReg" role="tab" aria-selected="false" type="button">Регистрация</button>
+    </div>
+
+    <!-- ============ гость ============ -->
+    <div id="guest" role="tabpanel">
+      <div class="hero">
+        <div class="avatar" id="avatar" aria-hidden="true">M</div>
+        <div class="who">
+          <div class="name" id="guestTitle">MfiSerli ID</div>
+          <div class="mail" id="guestLead">Один аккаунт для почты и сервисов компании.</div>
+        </div>
+      </div>
+
+      <form id="loginForm" class="hidden" novalidate autocomplete="on">
+        <label>Почта для входа
+          <input type="email" name="email" autocomplete="username" placeholder="name@example.com" required>
+          <span class="hint">Адрес, указанный при регистрации.</span>
+        </label>
+        <label>Пароль
+          <input type="password" name="password" autocomplete="current-password" placeholder="Не короче 8 символов" required minlength="8">
+        </label>
+        <button class="btn primary" type="submit">Войти</button>
+      </form>
+
+      <form id="regForm" class="hidden" novalidate autocomplete="on">
+        <label>Имя ящика
+          <div class="row">
+            <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._-]{2,32}">
+            <span class="at">@mfimail.de5.net</span>
+          </div>
+        </label>
+        <label>Имя и фамилия
+          <input type="text" name="displayName" autocomplete="name" placeholder="Как к вам обращаться" maxlength="60">
+        </label>
+        <label>Почта для восстановления
+          <input type="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+        </label>
+        <label>Пароль
+          <input type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8">
+        </label>
+        <button class="btn primary" type="submit">Создать ящик</button>
+      </form>
+
+      <p class="msg" id="msg" role="status" aria-live="polite">Войдите или создайте ящик — это займёт минуту.</p>
+      <p class="msg" id="msg2" role="status" aria-live="polite"></p>
+
+      <div class="divider"></div>
+      <div class="links">
+        <a href="/forgot/">Забыли пароль?</a>
+        <a href="/" class="right">На сайт</a>
+      </div>
+      <p class="card-foot">Нажимая кнопку, вы соглашаетесь с <a href="/docs/terms.html">условиями</a> и <a href="/docs/privacy.html">политикой конфиденциальности</a>.</p>
+    </div>
+
+    <!-- ============ авторизован ============ -->
+    <div id="account" class="hidden" role="tabpanel">
+      <div class="hero">
+        <div class="avatar" id="avatar2" aria-hidden="true">M</div>
+        <div class="who">
+          <div class="name" id="accName">—</div>
+          <div class="mail" id="accMail">—</div>
+          <span class="badge warn" id="accBadge">статус уточняется</span>
+        </div>
+      </div>
+
+      <h2 class="section-title">Данные аккаунта</h2>
+      <dl class="kv">
+        <dt>Имя ящика</dt><dd id="kvAlias">—</dd>
+        <dt>Почта для входа</dt><dd id="kvEmail">—</dd>
+        <dt>Подтверждён</dt><dd id="kvVerified">—</dd>
+        <dt>Создан</dt><dd id="kvCreated">—</dd>
+      </dl>
+
+      <form id="nameForm" novalidate>
+        <label>Имя для отображения
+          <div class="name-edit">
+            <input type="text" name="displayName" maxlength="60" placeholder="Как к вам обращаться">
+            <button class="btn ghost sm" type="submit">Сохранить</button>
+          </div>
+        </label>
+      </form>
+
+      <form id="passForm" novalidate autocomplete="off">
+        <label>Сменить пароль
+          <div class="two">
+            <input type="password" name="current" autocomplete="current-password" placeholder="Текущий пароль">
+            <input type="password" name="password" autocomplete="new-password" placeholder="Новый, от 8 символов" minlength="8">
+          </div>
+        </label>
+        <button class="btn ghost sm" type="submit">Обновить пароль</button>
+      </form>
+
+      <p class="msg" id="msg3" role="status" aria-live="polite"></p>
+
+      <div class="divider"></div>
+      <div class="links">
+        <a href="/mail/">Открыть почту</a>
+        <button class="btn ghost sm" type="button" id="logout" style="margin-left:auto">Выйти</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h2>Сервисы с этим аккаунтом</h2>
+      <div class="apps">
+        <a class="app" href="/mail/">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="txt"><b>MfiSerli Mail</b><span id="appMailHint">Личный ящик на домене компании</span></span>
+          <span class="go">Открыть →</span>
+        </a>
+        <a class="app" href="https://music.mfiserli.de5.net/" rel="noopener">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg></span>
+          <span class="txt"><b>MfiSerli Music</b><span>Музыкальный сервис компании</span></span>
+          <span class="go">Открыть →</span>
+        </a>
+        <div class="app soon" aria-disabled="true">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/></svg></span>
+          <span class="txt"><b>Другие сервисы</b><span>Появятся позже — доступ по тому же аккаунту</span></span>
+          <span class="go">скоро</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Что даёт MfiSerli ID</h2>
+      <ul class="feature">
+        <li><span class="dot">1</span><span>Ящик вида <code>имя@mfimail.de5.net</code> выдаётся сразу после регистрации.</span></li>
+        <li><span class="dot">2</span><span>Один пароль для почты и всех сервисов компании.</span></li>
+        <li><span class="dot">3</span><span>Восстановление доступа ссылкой на почту для входа, ссылка живёт час.</span></li>
+        <li><span class="dot">4</span><span>Письма видит только владелец: сессия хранится в вашем браузере.</span></li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<script src="/assets/js/auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var tabLogin = $('tabLogin'), tabReg = $('tabReg'), tabs = $('tabs');
+  var loginForm = $('loginForm'), regForm = $('regForm'), passForm = $('passForm'), nameForm = $('nameForm');
+  var guest = $('guest'), account = $('account');
+  var msg = $('msg'), msg2 = $('msg2'), msg3 = $('msg3');
+  var guestTitle = $('guestTitle'), guestLead = $('guestLead');
+  var avatar = $('avatar'), avatar2 = $('avatar2');
+  var accName = $('accName'), accMail = $('accMail'), accBadge = $('accBadge');
+  var kvAlias = $('kvAlias'), kvEmail = $('kvEmail'), kvVerified = $('kvVerified'), kvCreated = $('kvCreated');
+  var appMailHint = $('appMailHint');
+  var logoutBtn = $('logout');
+  var DOMAIN = 'mfimail.de5.net';
+
+  function say(el, text, kind) {
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+  function busy(btn, on) {
+    if (!btn) return;
+    btn.disabled = !!on;
+    if (on) { btn.dataset.label = btn.textContent; btn.textContent = 'Подождите…'; }
+    else if (btn.dataset.label) { btn.textContent = btn.dataset.label; }
+  }
+  /* сервер отдаёт alias либо коротким именем, либо полным адресом */
+  function withDomain(v) {
+    v = String(v || '').trim();
+    return v && v.indexOf('@') < 0 ? v + '@' + DOMAIN : v;
+  }
+  function shortName(v) { v = String(v || ''); return v.split('@')[0]; }
+  function initial(s) {
+    return ((String(s || 'M').match(/[a-zа-яё0-9]/i) || ['M'])[0] || 'M').toUpperCase();
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    return isNaN(d) ? '—' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  /* переключение вкладок: reg=true — регистрация */
+  function pick(reg) {
+    loginForm.classList.toggle('hidden', !!reg);
+    regForm.classList.toggle('hidden', !reg);
+    tabLogin.setAttribute('aria-selected', String(!reg));
+    tabReg.setAttribute('aria-selected', String(!!reg));
+    say(msg2, '');
+    say(msg, reg ? 'Выберите имя ящика — оно станет вашим адресом.' : 'Введите почту для входа и пароль.');
+  }
+
+  function showAccount(u) {
+    tabs.hidden = true;
+    guest.classList.add('hidden');
+    account.classList.remove('hidden');
+    accName.textContent = u.displayName || u.alias || 'Пользователь';
+    accMail.textContent = u.alias ? withDomain(u.alias) : '—';
+    kvAlias.textContent = u.alias ? shortName(u.alias) : '—';
+    kvEmail.textContent = u.email || '—';
+    kvVerified.textContent = u.verified ? 'да' : 'нет';
+    kvCreated.textContent = fmtDate(u.createdAt);
+    accBadge.className = 'badge ' + (u.verified ? 'ok' : 'warn');
+    accBadge.textContent = u.verified ? 'почта подтверждена' : 'почта не подтверждена';
+    avatar.textContent = avatar2.textContent = initial(u.displayName || u.alias);
+    if (appMailHint) appMailHint.textContent = u.alias ? withDomain(u.alias) : 'Личный ящик на домене компании';
+    if (nameForm) nameForm.elements.displayName.value = u.displayName || '';
+  }
+
+  function showGuest() {
+    tabs.hidden = false;
+    account.classList.add('hidden');
+    guest.classList.remove('hidden');
+  }
+
+  function loadProfile() {
+    if (!Auth.token()) { showGuest(); return Promise.resolve(false); }
+    return Auth.call('auth/profile', { reloadOn401: false })
+      .then(function (d) { showAccount(d.user || {}); return true; })
+      .catch(function () { showGuest(); return false; });
+  }
+
+  /* ---------- события ---------- */
+
+  tabLogin.addEventListener('click', function () { pick(false); });
+  tabReg.addEventListener('click', function () { pick(true); });
+
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = loginForm.elements.email.value.trim();
+    var password = loginForm.elements.password.value;
+    if (!email || password.length < 8) { say(msg2, 'Введите имя ящика и пароль (от 8 символов).', 'err'); return; }
+    var btn = loginForm.querySelector('button[type="submit"]');
+    busy(btn, true); say(msg2, 'Проверяем…');
+    Auth.call('auth/login', { method: 'POST', body: { email: email, password: password }, reloadOn401: false })
+      .then(function (d) {
+        Auth.setToken(d.token);
+        say(msg2, 'Готово, открываем профиль.', 'ok');
+        setTimeout(function () { loadProfile(); say(msg2, ''); }, 400);
+      })
+      .catch(function (err) { say(msg2, err.message, 'err'); })
+      .then(function () { busy(btn, false); });
+  });
+
+  regForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var alias = regForm.elements.alias.value.trim();
+    var email = regForm.elements.email.value.trim();
+    var password = regForm.elements.password.value;
+    if (!/^[a-zA-Z0-9._-]{2,32}$/.test(alias)) { say(msg2, 'Имя ящика: 2–32 латинских буквы, цифры, точка или дефис.', 'err'); return; }
+    if (!email || email.indexOf('@') < 0) { say(msg2, 'Укажите почту для восстановления.', 'err'); return; }
+    if (password.length < 8) { say(msg2, 'Пароль должен быть не короче 8 символов.', 'err'); return; }
+    var btn = regForm.querySelector('button[type="submit"]');
+    busy(btn, true); say(msg2, 'Создаём ящик…');
+    Auth.call('auth/register', {
+      method: 'POST',
+      body: { alias: alias, displayName: regForm.elements.displayName.value.trim(), email: email, password: password },
+      reloadOn401: false,
+    })
+      .then(function (d) {
+        Auth.setToken(d.token);
+        showAccount(d.user || { alias: alias, email: email });
+        var extra = d.verifyLink ? ' Подтвердите почту для входа: ссылка показана ниже.' : '';
+        say(msg3, 'Ящик ' + alias + '@' + DOMAIN + ' создан и уже принимает письма.' + extra, 'ok');
+        guest.classList.add('hidden');
+        if (d.verifyLink) {
+          var a = document.createElement('a');
+          a.href = d.verifyLink; a.textContent = 'Подтвердить адрес входа →';
+          a.style.display = 'inline-block'; a.style.marginTop = '8px';
+          msg3.appendChild(document.createElement('br')); msg3.appendChild(a);
+        }
+      })
+      .catch(function (err) { say(msg2, err.message, 'err'); })
+      .then(function () { busy(btn, false); });
+  });
+
+  if (nameForm) nameForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = nameForm.elements.displayName.value.trim();
+    var btn = nameForm.querySelector('button[type="submit"]');
+    busy(btn, true);
+    Auth.call('auth/profile', { method: 'POST', body: { displayName: v } })
+      .then(function (d) { showAccount(d.user || {}); say(msg3, 'Имя сохранено.', 'ok'); })
+      .catch(function (err) { say(msg3, err.message, 'err'); })
+      .then(function () { busy(btn, false); });
+  });
+
+  passForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var cur = passForm.elements.current.value, next = passForm.elements.password.value;
+    if (!cur || next.length < 8) { say(msg3, 'Введите текущий пароль и новый (от 8 символов).', 'err'); return; }
+    var btn = passForm.querySelector('button[type="submit"]');
+    busy(btn, true);
+    Auth.call('auth/password', { method: 'POST', body: { current: cur, password: next } })
+      .then(function () { passForm.reset(); say(msg3, 'Пароль изменён.', 'ok'); })
+      .catch(function (err) { say(msg3, err.message, 'err'); })
+      .then(function () { busy(btn, false); });
+  });
+
+  logoutBtn.addEventListener('click', function () { Auth.logout(); });
+
+  /* ---------- старт ---------- */
+  pick(false);
+  loadProfile();
+})();
+</script>
+</body>
+</html>

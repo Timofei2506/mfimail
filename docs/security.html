@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Защита информации — MfiSerli</title>
+<meta name="description" content="Как MfiSerli хранит пароли, шифрует каналы и ограничивает доступ внутри систем.">
+<meta name="theme-color" content="#09090b">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://mfiserli.de5.net/docs/security.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MfiSerli">
+<meta property="og:title" content="Защита информации — MfiSerli">
+<meta property="og:description" content="Как MfiSerli хранит пароли, шифрует каналы и ограничивает доступ внутри систем.">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/logo-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/docs.css">
+</head>
+<body class="page-doc">
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav">
+    <a href="https://mfiserli.de5.net/" class="brand" aria-label="MfiSerli — на главную">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+        <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+        <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+      </svg>
+      <span class="brand-name">MfiSerli</span>
+    </a>
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="https://mfiserli.de5.net/#about">О компании</a>
+      <a href="https://mfiserli.de5.net/#work">Чем занимаемся</a>
+      <a href="https://mfiserli.de5.net/#principles">Принципы</a>
+      <a href="https://mfiserli.de5.net/#team">Как работаем</a>
+      <a href="https://mfiserli.de5.net/#documents" aria-current="page">Документы</a>
+    </nav>
+    <div class="nav-right">
+      <a href="https://mfiserli.de5.net/#documents" class="btn btn-ghost btn-sm nav-cta">Все документы</a>
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu"><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="https://mfiserli.de5.net/#about">О компании</a>
+    <a href="https://mfiserli.de5.net/#work">Чем занимаемся</a>
+    <a href="https://mfiserli.de5.net/#principles">Принципы</a>
+    <a href="https://mfiserli.de5.net/#team">Как работаем</a>
+    <a href="https://mfiserli.de5.net/#documents">Документы</a>
+  </div>
+</header>
+
+<main class="doc-page">
+  <div class="wrap">
+    <div class="doc-head">
+      <div class="eyebrow">05 — Документы</div>
+      <h1 class="doc-title">Защита информации</h1>
+      <p class="doc-lead">Документ описывает технические и организационные меры, которыми Компания защищает данные пользователей и работу сервисов.</p>
+      <div class="doc-meta-row">
+        <span class="tag">Редакция от 1 декабря 2026</span>
+        <span class="tag">Действует с 1 декабря 2026</span>
+        <span class="tag">Язык: русский</span>
+      </div>
+    </div>
+
+    <div class="doc-layout">
+      <article class="doc-body-text">
+        <section id="approach">
+          <h2><span class="n">5.1</span><span>Подход</span></h2>
+          <p>Безопасность строится на трёх правилах: минимально необходимый доступ, защита канала и понятный план действий при сбое. Меры применяются ко всем сервисам одинаково, независимо от их размера.</p>
+
+        </section>
+
+        <section id="passwords">
+          <h2><span class="n">5.2</span><span>Пароли</span></h2>
+          <p>Пароли не хранятся в открытом виде и не передаются в открытом виде. В базе остаётся только необратимый хеш, вычисленный с индивидуальной солью для каждой записи.</p>
+          <p>Восстановить пароль из хеша невозможно. Если пароль утрачен, он сбрасывается: старый перестаёт действовать, создаётся новый хеш.</p>
+
+        </section>
+
+        <section id="channel">
+          <h2><span class="n">5.3</span><span>Канал связи</span></h2>
+          <p>Соединение между устройством пользователя и серверами защищено шифрованием TLS. Сайт запрещает обращение по незашифрованному протоколу и перевод на него.</p>
+          <p>Служебные адреса, предназначенные только для внутренних задач, требуют отдельного секретного параметра и не открываются по обычному запросу.</p>
+
+        </section>
+
+        <section id="access">
+          <h2><span class="n">5.4</span><span>Доступ внутри систем</span></h2>
+          <p>Доступ к хранилищу данных имеет только серверная часть сервисов; ключ хранится в переменных окружения и недоступен из браузера.</p>
+          <p>Административные функции отделены от пользовательских и требуют отдельной проверки прав при каждом обращении, а не только при входе.</p>
+
+        </section>
+
+        <section id="abuse">
+          <h2><span class="n">5.5</span><span>Защита от злоупотреблений</span></h2>
+          <p>Действуют ограничения частоты обращений: подбор пароля упирается в лимит попыток, массовые запросы блокируются по адресу источника и по аккаунту.</p>
+          <p>Подозрительная активность фиксируется в журналах и разбирается вручную.</p>
+
+        </section>
+
+        <section id="backups">
+          <h2><span class="n">5.6</span><span>Резервные копии</span></h2>
+          <p>Данные копируются автоматически. Копии хранятся отдельно от основного хранилища и проверяются на возможность восстановления, а не только на факт создания.</p>
+          <p>Восстановление из копии отработано заранее, чтобы в момент сбоя не выяснять процедуру впервые.</p>
+
+        </section>
+
+        <section id="incident">
+          <h2><span class="n">5.7</span><span>Действия при инциденте</span></h2>
+          <p>При обнаружении утечки или компрометации Компания устраняет причину, отзывает скомпрометированные ключи и сессии, а затем уведомляет затронутых пользователей с описанием того, что произошло и что нужно сделать.</p>
+
+        </section>
+
+        <section id="report">
+          <h2><span class="n">5.8</span><span>Как сообщить о проблеме</span></h2>
+          <p>Если вы обнаружили уязвимость, сообщите о ней через контакты из документа «Правовая информация». Мы просим не проверять находку на чужих аккаунтах и не публиковать сведения до устранения проблемы.</p>
+          <p>О каждом подтверждённом сообщении мы отвечаем и указываем, что было исправлено.</p>
+
+        </section>
+
+        <div class="doc-foot">
+          <span>© <span data-year>2026</span> MfiSerli. Защита информации.</span>
+          <a href="https://mfiserli.de5.net/#documents">← Все документы</a>
+        </div>
+      </article>
+
+      <aside class="doc-toc">
+        <h4>Содержание</h4>
+        <a href="#approach">Подход</a>
+        <a href="#passwords">Пароли</a>
+        <a href="#channel">Канал связи</a>
+        <a href="#access">Доступ внутри систем</a>
+        <a href="#abuse">Защита от злоупотреблений</a>
+        <a href="#backups">Резервные копии</a>
+        <a href="#incident">Действия при инциденте</a>
+        <a href="#report">Как сообщить о проблеме</a>
+
+        <a class="toc-back" href="https://mfiserli.de5.net/#documents">Все документы →</a>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-bottom" style="border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> MfiSerli. Все права защищены.</span>
+      <div class="legal">
+        <a href="https://mfiserli.de5.net/">Главная</a>
+        <a href="https://mfiserli.de5.net/#documents">Все документы</a>
+        <a href="/mail/">Почта</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/main.js"></script>
+</body>
+</html>

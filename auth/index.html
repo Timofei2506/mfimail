@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Переход в почту — MfiSerli</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body class="p-signin">
+<main class="card">
+  <a class="brand" href="/" aria-label="MfiSerli — на главную">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/></linearGradient></defs>
+      <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+      <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+      <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+    </svg>
+    <span>MfiSerli<span>&nbsp;ID</span></span>
+  </a>
+
+  <div class="eyebrow">Переход</div>
+  <h1>Открываем почту</h1>
+  <p class="lead" id="lead">Подтверждаем вход, выданный MfiSerli ID.</p>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <nav class="links"><a href="/id/">MfiSerli ID</a><a href="/login/" class="right">Войти заново</a></nav>
+</main>
+<script src="/assets/js/auth.js"></script>
+</body>
+</html>

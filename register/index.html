@@ -1,42 +1,55 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Регистрация — MfiSerli Mail</title>
+<title>Создание аккаунта — MfiSerli ID</title>
+<meta name="description" content="Создание MfiSerli ID: личный почтовый ящик на домене компании без ожидания.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/auth.css">
 </head>
-<body>
+<body class="p-signup">
 <main class="card">
-  <a class="brand" href="/mail/">
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-    <span>MfiSerli <b>Mail</b></span>
+  <a class="brand" href="/" aria-label="MfiSerli — на главную">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/></linearGradient></defs>
+      <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+      <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+      <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+    </svg>
+    <span>MfiSerli<span>&nbsp;ID</span></span>
   </a>
 
-  <h1>Создать аккаунт</h1>
-  <p class="lead">Выберите имя — ящик появится сразу и начнёт принимать почту. Регистраций на чужие сервисы больше не нужно: адрес постоянный.</p>
+  <div class="eyebrow">Новый аккаунт</div>
+  <h1>Создать почтовый ящик</h1>
+  <p class="lead">Выберите имя — ящик начинает принимать письма сразу после регистрации. Адрес постоянный, повторно регистрироваться на сторонних сервисах не требуется.</p>
 
   <form id="form" novalidate>
     <label>Имя ящика
       <div class="row">
-        <input type="text" name="alias" autocomplete="off" placeholder="timofei" required pattern="[a-zA-Z0-9._-]{2,32}">
+        <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._-]{2,32}">
         <span class="at">@mfimail.de5.net</span>
       </div>
-      <span class="hint">Латиница, цифры, точка, дефис. Занятые имена не выдаются.</span>
+      <span class="hint">Латинские буквы, цифры, точка и дефис. Служебные имена зарезервированы.</span>
     </label>
-    <label>Как к вам обращаться
-      <input type="text" name="displayName" autocomplete="name" placeholder="Необязательно" maxlength="60">
+    <label>Имя и фамилия
+      <input type="text" name="displayName" autocomplete="name" placeholder="Как к вам обращаться" maxlength="60">
     </label>
-    <label>Почта для входа
-      <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
-      <span class="hint">На неё придёт подтверждение и ссылка для сброса пароля.</span>
+    <label>Почта для восстановления
+      <input type="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+      <span class="hint">Нужна для входа и восстановления доступа. Может отличаться от выдаваемого ящика.</span>
     </label>
     <label>Пароль
-      <input type="password" name="password" autocomplete="new-password" placeholder="Минимум 8 символов" required minlength="8">
+      <input type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8">
     </label>
     <label class="check">
       <input type="checkbox" name="agree" required>
-      <span>Принимаю, что сервис может хранить письма не дольше 7 дней на пробном тарифе.</span>
+      <span>Согласен с <a href="/docs/terms.html">условиями использования</a>. Письма на пробном тарифе хранятся не дольше семи дней.</span>
     </label>
     <button class="btn primary" type="submit">Создать ящик</button>
   </form>
@@ -44,7 +57,8 @@
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
   <nav class="links">
-    <a href="/login">Уже есть аккаунт</a>
+    <a href="/login/">Уже есть аккаунт</a>
+    <a href="/" class="right">На сайт</a>
   </nav>
 </main>
 <script src="/assets/js/auth.js"></script>

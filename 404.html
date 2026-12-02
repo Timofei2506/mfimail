@@ -1,9 +1,76 @@
-<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Страница не найдена — MfiSerli Mail</title>
-<link rel="stylesheet" href="/assets/css/auth.css"></head>
-<body><main class="card">
-  <h1>Страница не найдена</h1>
-  <p class="lead">Такой страницы нет. Возможно, ссылка устарела.</p>
-  <nav class="links"><a href="/mail/">Перейти в почту</a><a href="/login/">Войти</a></nav>
-</main></body></html>
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страница не найдена — MfiSerli</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<style>
+  .nf { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; position: relative; isolation: isolate; }
+  .nf::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(760px 420px at 50% 10%, rgba(224, 181, 102, .09), transparent 70%),
+      var(--bg);
+  }
+  .nf-card { width: 100%; max-width: 520px; text-align: center; }
+  .nf-code {
+    font-family: var(--mono);
+    font-size: clamp(84px, 16vw, 150px);
+    line-height: .9;
+    letter-spacing: -.06em;
+    font-weight: 500;
+    color: var(--ink);
+    background: linear-gradient(180deg, #f4f4f5 0%, #52525b 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nf-card h1 { margin: 18px 0 10px; font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+  .nf-card p { margin: 0 auto; max-width: 44ch; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+  .nf-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+  .nf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-soft); font-size: 13px; }
+  .nf-links a { color: var(--muted); }
+  .nf-links a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="nf">
+  <div class="nf-card">
+    <a class="brand" href="/" aria-label="MfiSerli — на главную" style="justify-content:center;margin-bottom:28px">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+        <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+        <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+      </svg>
+      <span class="brand-name">MfiSerli</span>
+    </a>
+    <div class="nf-code">404</div>
+    <h1>Такой страницы нет</h1>
+    <p>Возможно, ссылка устарела или в адресе опечатка. Начните с главной — там есть всё, что нужно.</p>
+    <div class="nf-acts">
+      <a class="btn btn-primary" href="/">На главную</a>
+      <a class="btn btn-ghost" href="/mail/">Почта</a>
+      <a class="btn btn-ghost" href="/docs/legal.html">Документы</a>
+    </div>
+    <div class="nf-links">
+      <a href="/#about">О компании</a>
+      <a href="/#work">Чем занимаемся</a>
+      <a href="/#documents">Документы</a>
+      <a href="https://mfiserli.de5.net/video/">Фильм</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

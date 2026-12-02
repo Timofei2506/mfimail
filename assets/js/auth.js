@@ -1,34 +1,86 @@
-/* MfiSerli Mail — логика входа, регистрации, подтверждения и сброса пароля.
-   Токен сессии хранится в localStorage и уходит в заголовке Authorization. */
+/* ==========================================================================
+   MfiSerli ID — общая логика доступа: вход, регистрация, подтверждение,
+   сброс пароля и определение адреса API.
 
+   Адрес API: если статика и API на одном домене (mfiserli.de5.net, Vercel
+   с прокси /api), запросы идут по относительному пути. Иначе (GitHub Pages)
+   — напрямую на https://mfiserli.de5.net/api, это разрешено CORS.
+   Проверяем один раз через /api/health и запоминаем в sessionStorage.
+   ========================================================================== */
 var Auth = (function () {
-  /* адрес API: на своём домене — относительный, на внешнем — полный */
-  var API = (function () {
-    var forced = window.MFIMAIL_API;
-    if (forced) return String(forced).replace(/\/$/, '') + '/api/auth/';
-    var host = location.hostname;
-    if (host === 'mfimail.de5.net' || host === 'localhost' || host === '127.0.0.1') return '/api/auth/';
-    return 'https://mfiserli.de5.net/api/auth/';
-  })();
+  'use strict';
+
   var KEY = 'mfimail.token';
+  var REMOTE = 'https://mfiserli.de5.net/api';
+  var BASE = null;          /* определённый базовый адрес без /api/auth */
+  var probing = null;
 
   function token() { return localStorage.getItem(KEY) || ''; }
   function setToken(t) { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); }
 
-  function headers() {
-    var h = { 'Content-Type': 'application/json' };
+  function host() { return location.hostname; }
+
+  /* домены, где относительный путь точно работает: прокси настроен */
+  function relativeForSure() {
+    var h = host();
+    return h === 'mfiserli.de5.net' || h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' ||
+      /\.vercel\.app$/.test(h) || /\.e2b\.app$/.test(h);
+  }
+
+  function probeOnce() {
+    if (probing) return probing;
+    probing = new Promise(function (resolve) {
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(REMOTE); }, 2500);
+      fetch('/api/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          clearTimeout(timer);
+          resolve(d && d.ok && d.service === 'mfiserli' ? '' : REMOTE);
+        })
+        .catch(function () { clearTimeout(timer); resolve(REMOTE); });
+    });
+    return probing;
+  }
+
+  /* возвращает базу: '' для относительного пути либо полный адрес */
+  function apiBase() {
+    if (BASE !== null) return Promise.resolve(BASE);
+    if (window.MFIMAIL_API) { BASE = String(window.MFIMAIL_API).replace(/\/$/, ''); return Promise.resolve(BASE); }
+    if (relativeForSure()) { BASE = ''; return Promise.resolve(BASE); }
+    try {
+      var cached = sessionStorage.getItem('mfimail.apibase');
+      if (cached !== null) { BASE = cached; return Promise.resolve(BASE); }
+    } catch (e) {}
+    return probeOnce().then(function (b) {
+      BASE = b;
+      try { sessionStorage.setItem('mfimail.apibase', b); } catch (e) {}
+      return b;
+    });
+  }
+
+  function headers(extra) {
+    var h = Object.assign({ Accept: 'application/json' }, extra || {});
     if (token()) h.Authorization = 'Bearer ' + token();
     return h;
   }
 
+  /* вызов API: path относительно /api (например 'auth/login', 'me/mail/') */
   function call(path, opts) {
     opts = opts || {};
-    return fetch(API + path, {
-      method: opts.method || 'GET',
-      headers: headers(),
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    return apiBase().then(function (base) {
+      var url = base + '/api/' + path.replace(/^\/+/, '');
+      return fetch(url, {
+        method: opts.method || 'GET',
+        headers: headers(opts.body ? { 'Content-Type': 'application/json' } : null),
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && token() && opts.reloadOn401 !== false) {
+          setToken(null);
+          if (!/\/(login|register|forgot|reset|verify|auth)/.test(location.pathname)) location.href = '/login/';
+        }
         if (!r.ok || d.ok === false) throw new Error(d.error || 'Ошибка ' + r.status);
         return d;
       });
@@ -41,10 +93,10 @@ var Auth = (function () {
     el.className = 'msg' + (kind ? ' ' + kind : '');
   }
 
-  function busy(btn, on) {
+  function busy(btn, on, label) {
     if (!btn) return;
     btn.disabled = !!on;
-    if (on) { btn.dataset.label = btn.textContent; btn.textContent = 'Подождите…'; }
+    if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Подождите…'; }
     else if (btn.dataset.label) { btn.textContent = btn.dataset.label; }
   }
 
@@ -62,11 +114,12 @@ var Auth = (function () {
     };
   }
 
-  /* после успеха предлагаем перейти в почту */
   function done(msgEl, text) {
     msgEl.className = 'msg ok';
     msgEl.innerHTML = text;
   }
+
+  /* ---------- страницы ---------- */
 
   function bindLogin() {
     var f = formOf('form');
@@ -74,13 +127,14 @@ var Auth = (function () {
     f.el.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = document.getElementById('msg');
+      var login = f.val('email');
       busy(f.btn, true);
       say(msg, 'Проверяем…');
-      call('login', { method: 'POST', body: { email: f.val('email'), password: f.val('password') } })
+      call('auth/login', { method: 'POST', body: { email: login, password: f.val('password') } })
         .then(function (d) {
           setToken(d.token);
           done(msg, 'Готово. Открываем ящик ' + d.user.alias + '…');
-          setTimeout(function () { location.href = '/mail/'; }, 500);
+          setTimeout(function () { location.href = '/mail/'; }, 450);
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
         .then(function () { busy(f.btn, false); });
@@ -93,17 +147,12 @@ var Auth = (function () {
     f.el.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = document.getElementById('msg');
-      if (!f.val('agree')) { say(msg, 'Нужно принять условие хранения писем.', 'err'); return; }
+      if (f.el.elements.agree && !f.val('agree')) { say(msg, 'Нужно принять условия использования.', 'err'); return; }
       busy(f.btn, true);
-      say(msg, 'Создаём ящик…');
-      call('register', {
+      say(msg, 'Создаём аккаунт…');
+      call('auth/register', {
         method: 'POST',
-        body: {
-          alias: f.val('alias'),
-          displayName: f.val('displayName'),
-          email: f.val('email'),
-          password: f.val('password'),
-        },
+        body: { alias: f.val('alias'), displayName: f.val('displayName'), email: f.val('email'), password: f.val('password') },
       })
         .then(function (d) {
           setToken(d.token);
@@ -126,10 +175,10 @@ var Auth = (function () {
       var msg = document.getElementById('msg');
       busy(f.btn, true);
       say(msg, 'Отправляем…');
-      call('forgot', { method: 'POST', body: { email: f.val('email') } })
+      call('auth/forgot', { method: 'POST', body: { email: f.val('email') } })
         .then(function (d) {
           var extra = d.resetLink
-            ? '<br>Ссылка для смены пароля: <a href="' + d.resetLink + '">открыть</a> (действует час).'
+            ? '<br>Письма пока не отправляются — ссылка для смены пароля: <a href="' + d.resetLink + '">открыть</a> (действует час).'
             : '';
           done(msg, 'Если такой адрес зарегистрирован, ссылка отправлена.' + extra);
         })
@@ -142,10 +191,10 @@ var Auth = (function () {
     var msg = document.getElementById('msg');
     var lead = document.getElementById('lead');
     var q = new URLSearchParams(location.search);
-    var id = q.get('id');
-    var t = q.get('t');
+    var id = q.get('id'), t = q.get('t');
     if (!id || !t) { say(msg, 'В ссылке нет нужных данных.', 'err'); return; }
-    call('verify?id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(t))
+    say(msg, 'Проверяем ссылку…');
+    call('auth/verify?id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(t), { reloadOn401: false })
       .then(function () {
         if (lead) lead.textContent = 'Адрес входа подтверждён.';
         done(msg, 'Спасибо! Теперь на эту почту придут ссылки восстановления пароля.');
@@ -158,12 +207,12 @@ var Auth = (function () {
     if (!f) return;
     var msg = document.getElementById('msg');
     var t = new URLSearchParams(location.search).get('t');
-    if (!t) { say(msg, 'В ссылке нет токена восстановления.', 'err'); }
+    if (!t) say(msg, 'В ссылке нет токена восстановления.', 'err');
     f.el.addEventListener('submit', function (e) {
       e.preventDefault();
       busy(f.btn, true);
       say(msg, 'Сохраняем…');
-      call('reset', { method: 'POST', body: { token: t, password: f.val('password') } })
+      call('auth/reset', { method: 'POST', body: { token: t, password: f.val('password') }, reloadOn401: false })
         .then(function (d) {
           setToken(d.token);
           done(msg, 'Пароль изменён. Открываем почту…');
@@ -174,26 +223,58 @@ var Auth = (function () {
     });
   }
 
+  /* обмен короткого токена MfiSerli ID (#t=…) на сессию */
+  function exchangePage() {
+    var msg = document.getElementById('msg');
+    var lead = document.getElementById('lead');
+    function fail(text) {
+      if (lead) lead.textContent = 'Вход не удался.';
+      say(msg, text, 'err');
+    }
+    var t = new URLSearchParams((location.hash || '').replace(/^#/, '')).get('t');
+    if (!t) return fail('В ссылке нет токена. Войдите на странице входа.');
+    say(msg, 'Подтверждаем вход…');
+    call('auth/exchange', { method: 'POST', body: { token: t }, reloadOn401: false })
+      .then(function (d) {
+        setToken(d.token);
+        history.replaceState(null, '', location.pathname);
+        if (lead) lead.textContent = 'Готово, открываем ящик ' + d.user.alias;
+        done(msg, 'Ваш ящик: ' + d.user.alias);
+        setTimeout(function () { location.href = '/mail/'; }, 600);
+      })
+      .catch(function (e) { fail(e.message); });
+  }
+
   function logout() {
-    call('logout', { method: 'POST' }).catch(function () {});
+    call('auth/logout', { method: 'POST', reloadOn401: false }).catch(function () {});
     setToken(null);
     location.href = '/login/';
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    var p = location.pathname;
-    if (p.indexOf('/login') === 0) bindLogin();
-    else if (p.indexOf('/register') === 0) bindRegister();
-    else if (p.indexOf('/forgot') === 0) bindForgot();
-  });
+  function boot() {
+    var p = location.pathname.replace(/\/+$/, '') || '/';
+    if (/\/login$/.test(p)) bindLogin();
+    else if (/\/register$/.test(p)) bindRegister();
+    else if (/\/forgot$/.test(p)) bindForgot();
+    else if (/\/reset$/.test(p)) resetPage();
+    else if (/\/verify$/.test(p)) verifyPage();
+    else if (/\/auth$/.test(p)) exchangePage();
+    document.querySelectorAll('[data-year]').forEach(function (n) { n.textContent = String(new Date().getFullYear()); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
   return {
     token: token,
     setToken: setToken,
+    apiBase: apiBase,
     headers: headers,
     call: call,
     logout: logout,
-    verifyPage: verifyPage,
-    resetPage: resetPage,
+    say: say,
+    done: done,
+    busy: busy,
+    formOf: formOf,
   };
 })();
