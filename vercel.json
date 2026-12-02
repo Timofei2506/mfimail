@@ -1,8 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": {
-    "beforeFiles": [
-      { "source": "/:path*", "destination": "https://mfiserli.de5.net/:path*" }
-    ]
-  }
+  "rewrites": [
+    { "source": "/:path*", "destination": "https://mfiserli.de5.net/:path*" }
+  ]
 }
