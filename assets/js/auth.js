@@ -260,6 +260,10 @@ var Auth = (function () {
     else if (/\/verify$/.test(p)) verifyPage();
     else if (/\/auth$/.test(p)) exchangePage();
     document.querySelectorAll('[data-year]').forEach(function (n) { n.textContent = String(new Date().getFullYear()); });
+    /* mfimail.de5.net — только почта: ссылки «на главную» ведут на основной сайт */
+    if (/(^|\.)mfimail\.de5\.net$/i.test(location.hostname)) {
+      document.querySelectorAll('a[href="/"]').forEach(function (a) { a.setAttribute('href', 'https://mfiserli.de5.net/'); });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

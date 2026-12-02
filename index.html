@@ -3,551 +3,251 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MfiSerli — технологическая компания</title>
-<meta name="description" content="MfiSerli — технологическая компания. Проектируем и разрабатываем собственные цифровые продукты, держим инфраструктуру и отвечаем за результат целиком.">
+<title>Почта — MfiSerli</title>
+<meta name="description" content="Почта MfiSerli: личный ящик на домене компании. Письма поступают сразу, доступ — по MfiSerli ID.">
 <meta name="theme-color" content="#09090b">
-<link rel="canonical" href="https://mfiserli.de5.net/">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="MfiSerli">
-<meta property="og:title" content="MfiSerli — технологическая компания">
-<meta property="og:description" content="Проектируем и разрабатываем собственные цифровые продукты, держим инфраструктуру и отвечаем за результат целиком.">
-<meta property="og:url" content="https://mfiserli.de5.net/">
-<meta property="og:image" content="https://mfiserli.de5.net/assets/img/og.png">
-<meta property="og:locale" content="ru_RU">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MfiSerli — технологическая компания">
-<meta name="twitter:description" content="Собственные цифровые продукты, своя инфраструктура, инженерия полного цикла.">
-<meta name="twitter:image" content="https://mfiserli.de5.net/assets/img/og.png">
-
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/img/logo-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="assets/img/logo-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="assets/img/logo-192.png">
-<link rel="manifest" href="site.webmanifest">
-
-<link rel="stylesheet" href="assets/css/tokens.css">
-<link rel="stylesheet" href="assets/css/main.css">
-<link rel="stylesheet" href="assets/css/home.css">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "MfiSerli",
-  "url": "https://mfiserli.de5.net/",
-  "logo": "https://mfiserli.de5.net/assets/img/logo-512.png",
-  "description": "Технологическая компания: проектирование и разработка собственных цифровых продуктов, инфраструктура, данные, безопасность.",
-  "foundingDate": "2026",
-  "sameAs": ["https://music.mfiserli.de5.net/"]
-}
-</script>
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mfimail.de5.net/">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/logo-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/inbox.css">
 </head>
-
-<body class="page-home">
+<body class="page-mail">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-<header class="site-header" id="siteHeader">
-  <div class="wrap nav">
-    <a href="/" class="brand" aria-label="MfiSerli — на главную">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/>
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
-        <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
-        <circle cx="51" cy="14" r="4" fill="#e8894a"/>
-      </svg>
-      <span class="brand-name">MfiSerli</span>
-    </a>
+<header class="mail-top">
+  <a class="mt-brand" href="https://mfiserli.de5.net/">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+      <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+      <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+    </svg>
+    <span>MfiSerli<span>&nbsp;Почта</span></span>
+  </a>
 
-    <nav class="nav-links" id="navLinks" aria-label="Основная навигация">
-      <a href="#about" data-spy="about">О компании</a>
-      <a href="#work" data-spy="work">Чем занимаемся</a>
-      <a href="#principles" data-spy="principles">Принципы</a>
-      <a href="#team" data-spy="team">Как работаем</a>
-      <a href="#documents" data-spy="documents">Документы</a>
-      <a href="/mail/">Почта</a>
-    </nav>
+  <button class="mt-addr" id="addrValueTop" type="button" title="Скопировать адрес" hidden>—</button>
 
-    <div class="nav-right">
-      <a href="/mail/" class="btn btn-primary btn-sm nav-cta">Открыть почту</a>
-      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">
-        <i></i><i></i>
-      </button>
-    </div>
-  </div>
-
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#about">О компании</a>
-    <a href="#work">Чем занимаемся</a>
-    <a href="#principles">Принципы</a>
-    <a href="#team">Как работаем</a>
-    <a href="#documents">Документы</a>
-    <a href="/mail/">Почта</a>
-    <a href="/mail/" class="btn btn-primary">Открыть почту</a>
+  <div class="mt-right">
+    <a class="mt-link" href="/chat/">Чат</a>
+    <a class="mt-link" id="idLink" href="/login/">Войти</a>
+    <button class="icon-btn" id="settingsBtn" type="button" title="Настройки (S)" aria-label="Настройки">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+    <button class="icon-btn" id="autoBtnTop" type="button" title="Автообновление" aria-pressed="false" aria-label="Автообновление">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="mt-avatar" id="accountBtn" type="button" title="Аккаунт" aria-haspopup="menu" hidden>E</button>
   </div>
 </header>
+<div class="mt-menu" id="accountMenu" role="menu" hidden>
+  <a href="/id/" role="menuitem">Профиль MfiSerli ID</a>
+  <a href="/id/#security" role="menuitem">Безопасность и пароль</a>
+  <div class="sep"></div>
+  <button type="button" id="logoutBtn" role="menuitem" class="danger">Выйти</button>
+</div>
 
-<main id="main">
-<!-- ================= ГЕРОЙ ================= -->
-<section class="hero">
-  <div class="hero-bg">
-    <div class="grid-bg"></div>
-    <div class="hero-glow"></div>
+<main id="main" class="mail-page">
+
+  <!-- ================= приглашение войти ================= -->
+  <div class="mail-gate" id="loginGate" hidden>
+    <div class="gate-card">
+      <div class="gate-ico">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1>Войдите в почту</h1>
+      <p>
+        Ящик закреплён за аккаунтом MfiSerli ID, и письма видит только его владелец.
+        Если аккаунта ещё нет, он создаётся за минуту вместе с адресом на домене компании.
+      </p>
+      <div class="gate-actions">
+        <a class="btn btn-primary btn-lg" href="/login/">Войти</a>
+        <a class="btn btn-ghost" href="/register/">Создать аккаунт</a>
+      </div>
+    </div>
   </div>
 
-  <div class="wrap">
-    <div class="hero-top">
-      <div class="badge"><span class="dot"></span><span>Компания работает · основана в 2026</span></div>
-      <div class="eyebrow no-line">Технологическая компания</div>
-    </div>
+  <!-- ================= почтовый интерфейс ================= -->
+  <div class="mail-shell" id="mailShell" hidden>
 
-    <div class="hero-grid">
-      <div class="hero-main">
-        <h1 class="hero-title h-xxl">
-          <span class="line"><span>MFISERLI</span></span>
-          <span class="line"><span class="grad-text">TECHNOLOGY</span></span>
-        </h1>
+    <aside class="mail-rail" aria-label="Панель почты">
+      <button class="rail-btn" id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Обновить
+      </button>
+
+      <div class="rail-group">
+        <div class="rail-title">Папки</div>
+        <button class="rail-item is-active" type="button" data-folder="inbox">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 7.5A2.5 2.5 0 015.5 5h4l2 2.5h7A2.5 2.5 0 0121 10v6.5A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5z" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span class="lbl">Входящие</span>
+          <span class="num" id="msgCount">0</span>
+        </button>
+        <button class="rail-item" type="button" data-folder="unread">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+          <span class="lbl">Непрочитанные</span>
+          <span class="num" id="unreadCount"></span>
+        </button>
       </div>
 
-      <div class="hero-aside">
-        <p class="lead">
-          Мы проектируем и разрабатываем собственные цифровые продукты: от идеи и архитектуры
-          до кода, инфраструктуры и поддержки. Не отдаём работу на сторону — за результат
-          отвечают те же люди, которые его сделали.
-        </p>
-        <div class="hero-cta">
-          <a href="#about" class="btn btn-primary btn-lg">
-            <span>О компании</span>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <a href="/video/" class="btn btn-ghost btn-lg">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            <span>Смотреть фильм</span>
-          </a>
-        </div>
-        <div class="hero-facts">
-          <span><b>4</b> направления работы</span>
-          <span><b>6</b> документов в открытом доступе</span>
-          <span><b>24/7</b> собственная инфраструктура</span>
+      <div class="rail-card">
+        <div class="cap">Ваш адрес</div>
+        <div class="addr" id="addrValue">—</div>
+        <span class="tiny" id="addrStatus" hidden>получаю адрес…</span>
+        <div class="acts">
+          <button id="copyBtn" type="button">Копировать</button>
+          <button id="autoBtn" type="button" aria-pressed="false" title="Автообновление списка">Авто 8 с</button>
         </div>
       </div>
-    </div>
+    </aside>
 
-    <!-- продуктовый макет: интерфейс почты MfiSerli -->
-    <div class="hero-visual" aria-hidden="true">
-      <div class="mock">
-        <div class="mock-bar">
-          <div class="mock-dots"><i></i><i></i><i></i></div>
-          <div class="mock-url">mfiserli.de5.net/mail</div>
-          <div class="mock-user"></div>
+    <section class="mail-list-col" aria-label="Список писем">
+      <div class="list-head">
+        <div class="list-head-row">
+          <h1 id="listTitle">Входящие</h1>
+          <span class="count" id="pollState">пусто</span>
+          <button class="icon-btn" type="button" id="markAllBtn" title="Прочитать все" aria-label="Отметить все как прочитанные">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l4.5 4.5L20 6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
-        <div class="mock-body">
-          <div class="mock-rail">
-            <div class="mock-btn">Обновить</div>
-            <div class="mock-cap">Папки</div>
-            <div class="mock-item on"><i></i>Входящие<span class="n">3</span></div>
-            <div class="mock-item"><i></i>Избранное</div>
-            <div class="mock-item"><i></i>Удалённые</div>
-            <div class="mock-card"><small>Ваш адрес</small>ehot@mfimail.de5.net</div>
+        <label class="list-search">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input type="search" id="searchInput" placeholder="Поиск по отправителю, теме и тексту" autocomplete="off">
+          <span class="kbd">/</span>
+        </label>
+      </div>
+      <div class="list-scroll">
+        <div class="msg-list" id="msgList">
+          <div class="msg-empty" id="emptyState">
+            <div class="msg-empty-ico">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 7l8.5 6 8.5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <b>Входящих пока нет</b>
+            <p>Новые письма появляются здесь сами. Адрес можно указать при регистрации на любом сервисе.</p>
           </div>
-          <div class="mock-list">
-            <div class="mock-list-head">Входящие <span>3 письма</span></div>
-            <div class="mock-row unread sel"><i></i><div><div class="f">GitHub</div><div class="s">[GitHub] Please verify your email address</div></div><span class="t">09:41</span></div>
-            <div class="mock-row unread"><i></i><div><div class="f">MfiSerli ID</div><div class="s">Вход в аккаунт подтверждён</div></div><span class="t">09:12</span></div>
-            <div class="mock-row"><i></i><div><div class="f">ForwardEmail</div><div class="s">Домен mfimail.de5.net подключён</div></div><span class="t">вчера</span></div>
-            <div class="mock-row"><i></i><div><div class="f">Команда MfiSerli</div><div class="s">Добро пожаловать в почту компании</div></div><span class="t">1 дек</span></div>
+        </div>
+      </div>
+      <div class="kbd-row">
+        <span><span class="kbd">J</span><span class="kbd">K</span> выбор</span>
+        <span><span class="kbd">Enter</span> открыть</span>
+        <span><span class="kbd">Esc</span> закрыть</span>
+        <span><span class="kbd">R</span> обновить</span>
+        <span><span class="kbd">C</span> адрес</span>
+        <span><span class="kbd">S</span> настройки</span>
+      </div>
+    </section>
+
+    <section class="mail-read" id="reader" aria-label="Чтение письма">
+      <div class="read-empty" id="readerEmpty">
+        <div class="read-empty-ico">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v11A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <b>Выберите письмо</b>
+        <p>Здесь появится текст сообщения. Коды подтверждения удобно копировать прямо из письма.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="openSettings">Настройки почты</button>
+      </div>
+
+      <div class="read-settings" id="settingsView" hidden>
+        <header class="read-head">
+          <div class="read-avatar is-gear">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
           </div>
-          <div class="mock-read">
-            <div class="from"><i>G</i><div>GitHub<small>noreply@github.com · кому: ehot@mfimail.de5.net</small></div></div>
-            <h4>[GitHub] Please verify your email address</h4>
-            <p>Thanks for signing up for GitHub! To complete the registration, enter the confirmation code below within 24 hours.</p>
-            <div class="mock-code">4 8 2 · 9 1 7 <span class="kbd">⌘C</span></div>
+          <div class="read-meta">
+            <div class="read-from">Настройки</div>
+            <h2 class="read-sub">Внешний вид и поведение</h2>
+            <div class="read-date">Применяются сразу и сохраняются в этом браузере</div>
+          </div>
+          <div class="read-tools">
+            <button class="icon-btn" type="button" id="settingsClose" title="Закрыть (Esc)" aria-label="Закрыть">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="set-groups">
+          <div class="set-group">
+            <div class="set-title">Автообновление</div>
+            <div class="seg" role="group" aria-label="Интервал автообновления">
+              <button type="button" data-pref="poll" data-v="0">Выкл</button>
+              <button type="button" data-pref="poll" data-v="8">8 с</button>
+              <button type="button" data-pref="poll" data-v="15">15 с</button>
+              <button type="button" data-pref="poll" data-v="30">30 с</button>
+              <button type="button" data-pref="poll" data-v="60">60 с</button>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-title">Режим письма</div>
+            <div class="seg" role="group" aria-label="Режим письма">
+              <button type="button" data-pref="body" data-v="html">HTML</button>
+              <button type="button" data-pref="body" data-v="text">Только текст</button>
+            </div>
+            <p class="set-note">В HTML-режиме письмо показывается в изолированном окне без скриптов и загрузки внешних картинок.</p>
+          </div>
+          <div class="set-group">
+            <div class="set-title">Интерфейс</div>
+            <label class="switch-row"><span>Компактный список</span><button type="button" class="switch" data-pref="bool" data-v="compact" aria-pressed="false" aria-label="Компактный список"><i></i></button></label>
+            <label class="switch-row"><span>Показывать подсказки клавиш</span><button type="button" class="switch" data-pref="bool" data-v="kbd" aria-pressed="false" aria-label="Подсказки клавиш"><i></i></button></label>
+            <label class="switch-row"><span>Уведомлять о новых письмах</span><button type="button" class="switch" data-pref="bool" data-v="notify" aria-pressed="false" aria-label="Уведомлять о новых письмах"><i></i></button></label>
+            <label class="switch-row"><span>Счётчик непрочитанных на favicon</span><button type="button" class="switch" data-pref="bool" data-v="badge" aria-pressed="false" aria-label="Счётчик непрочитанных на favicon"><i></i></button></label>
+          </div>
+          <div class="set-group">
+            <div class="set-title">Аккаунт</div>
+            <div class="kv">
+              <div class="kv-row"><span>Адрес</span><b id="setAddress">—</b></div>
+            </div>
+            <div class="set-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="setCopy">Копировать адрес</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="setReset">Сбросить настройки</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="setLogout">Выйти</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="float float-a">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span><b>MfiSerli ID</b><small>сеанс активен · 30 дней</small></span>
+      <div class="read-open" id="readerOpen" hidden>
+        <header class="read-head">
+          <div class="read-avatar" id="readerAvatar">M</div>
+          <div class="read-meta">
+            <div class="read-from" id="readerFrom">—</div>
+            <h2 class="read-sub" id="readerSubject">—</h2>
+            <div class="read-date" id="readerDate"></div>
+          </div>
+          <div class="read-tools">
+            <button class="icon-btn" type="button" id="readerPrev" title="Предыдущее письмо (K)" aria-label="Предыдущее письмо">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="read-pos" id="readerPos"></span>
+            <button class="icon-btn" type="button" id="readerNext" title="Следующее письмо (J)" aria-label="Следующее письмо">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="icon-btn" type="button" data-close title="Закрыть (Esc)" aria-label="Закрыть">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </header>
+        <button class="read-code" id="readerCode" type="button" hidden title="Скопировать код"></button>
+        <div class="read-body" id="readerBody"></div>
+        <div class="read-att" id="readerAtt" hidden></div>
+        <footer class="read-foot">
+          <button class="btn btn-danger btn-sm" id="readerDelete" type="button">Удалить письмо</button>
+          <span class="size" id="readerSize"></span>
+        </footer>
       </div>
-      <div class="float float-b">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.6" stroke="currentColor" stroke-width="1.6"/></svg></span>
-        <span><b>MfiSerli Music</b><small>релиз доставлен в 50+ площадок</small></span>
-      </div>
-    </div>
+    </section>
 
-    <div class="product-line">
-      <div class="product-cell reveal">
-        <div>
-          <div class="p-top"><span class="mono">01</span></div>
-          <b>Собственные продукты</b>
-          <p>Разрабатываем сервисы, которыми пользуются каждый день</p>
-        </div>
-      </div>
-      <div class="product-cell reveal d1">
-        <div>
-          <div class="p-top"><span class="mono">02</span></div>
-          <b>Своя инфраструктура</b>
-          <p>Серверы, сети и мониторинг под нашим контролем</p>
-        </div>
-      </div>
-      <div class="product-cell reveal d2">
-        <div>
-          <div class="p-top"><span class="mono">03</span></div>
-          <b>Инженерия полного цикла</b>
-          <p>От прототипа до эксплуатации без посредников</p>
-        </div>
-      </div>
-      <div class="product-cell reveal d3">
-        <div>
-          <div class="p-top"><span class="mono">04</span></div>
-          <b>Открытые условия</b>
-          <p>Правила и документы доступны без запроса</p>
-        </div>
-      </div>
-    </div>
   </div>
-</section>
-
-<!-- ================= О КОМПАНИИ ================= -->
-<section class="sec sec-line" id="about">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="left reveal">
-        <div class="eyebrow">01 — О компании</div>
-        <h2 class="h-lg">Кто мы и зачем существуем</h2>
-      </div>
-      <p class="lead reveal d1">
-        Мы небольшая инженерная команда. Нас объединяет простая мысль: цифровые
-        инструменты должны быть понятными с первого экрана и не подводить в работе.
-      </p>
-    </div>
-
-    <div class="about-grid">
-      <div class="prose reveal">
-        <p>
-          MfiSerli основана в 2026 году как технологическая компания. Мы занимаемся
-          разработкой программного обеспечения: придумываем продукты, проектируем их
-          архитектуру, пишем код, настраиваем серверы и сопровождаем сервисы после запуска.
-        </p>
-        <p>
-          Модель работы отличается от агентства: мы не берём чужие задачи на подряд и не
-          собираем продукт из готовых решений. Всё, что выходит под нашим именем,
-          спроектировано нами — интерфейс, серверная часть, хранилище данных и правила
-          обработки информации.
-        </p>
-        <p>
-          Нам важно, чтобы человеку не требовалась инструкция. Если для простого действия
-          нужна подсказка, значит действие спроектировано неправильно — и мы это переделываем.
-        </p>
-      </div>
-
-      <div class="reveal d1">
-        <div class="fact">
-          <span class="mono">Профиль</span>
-          <b>Разработка программного обеспечения</b>
-          <span class="fact-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <p>Веб-сервисы, серверные системы, работа с данными и интерфейсы.</p>
-        </div>
-        <div class="fact">
-          <span class="mono">Год основания</span>
-          <b>2026</b>
-          <span class="fact-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-          <p>Компания действует с момента регистрации и по настоящее время.</p>
-        </div>
-        <div class="fact">
-          <span class="mono">Принцип работы</span>
-          <b>Полный цикл внутри команды</b>
-          <span class="fact-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4l2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-          <p>Проектирование, разработка, эксплуатация и поддержка — своими силами.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ЧЕМ ЗАНИМАЕМСЯ ================= -->
-<section class="sec sec-line" id="work">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="left reveal">
-        <div class="eyebrow">02 — Чем занимаемся</div>
-        <h2 class="h-lg">Направления работы</h2>
-      </div>
-      <p class="lead reveal d1">
-        Четыре области, в которых у нас есть собственные решения и опыт.
-        Они не существуют по отдельности — это части одной инженерной практики.
-      </p>
-    </div>
-
-    <div class="dir-grid">
-      <article class="dir reveal">
-        <div class="dir-top">
-          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 4l-3 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-          <span class="mono" style="color:var(--muted-2)">01</span>
-        </div>
-        <h3>Разработка продуктов</h3>
-        <p>Проектируем и пишем веб-сервисы: интерфейс, серверная логика, хранилище. Каждый продукт — самостоятельная система, а не набор страниц.</p>
-        <ul>
-          <li>Проектирование архитектуры и данных</li>
-          <li>Интерфейсы под телефон и компьютер</li>
-          <li>Серверная часть и программные интерфейсы</li>
-        </ul>
-      </article>
-
-      <article class="dir reveal d1">
-        <div class="dir-top">
-          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 7h.01M7 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-          <span class="mono" style="color:var(--muted-2)">02</span>
-        </div>
-        <h3>Инфраструктура</h3>
-        <p>Держим серверы и сети сами: развёртывание, резервные копии, наблюдение за доступностью. Сбой разбираем мы, а не подрядчик.</p>
-        <ul>
-          <li>Развёртывание и обновления без простоя</li>
-          <li>Резервное копирование и восстановление</li>
-          <li>Мониторинг и оповещения круглосуточно</li>
-        </ul>
-      </article>
-
-      <article class="dir reveal d2">
-        <div class="dir-top">
-          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="7.5" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" stroke="currentColor" stroke-width="1.6"/></svg></div>
-          <span class="mono" style="color:var(--muted-2)">03</span>
-        </div>
-        <h3>Данные</h3>
-        <p>Храним и обрабатываем информацию так, чтобы её можно было забрать в любой момент: понятные форматы, аккуратная аналитика, никакой перепродажи.</p>
-        <ul>
-          <li>Единое хранилище для сервисов</li>
-          <li>Аналитика без лишних персональных данных</li>
-          <li>Выгрузка и удаление по запросу</li>
-        </ul>
-      </article>
-
-      <article class="dir reveal d3">
-        <div class="dir-top">
-          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <span class="mono" style="color:var(--muted-2)">04</span>
-        </div>
-        <h3>Безопасность</h3>
-        <p>Защита аккаунтов, шифрование каналов, ограничение доступа внутри систем. Правила обработки данных описаны в наших документах.</p>
-        <ul>
-          <li>Защищённые соединения по умолчанию</li>
-          <li>Пароли в виде необратимых хешей</li>
-          <li>Разграничение прав доступа</li>
-        </ul>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ПРИНЦИПЫ ================= -->
-<section class="sec sec-line" id="principles">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="left reveal">
-        <div class="eyebrow">03 — Принципы</div>
-        <h2 class="h-lg">Как мы принимаем решения</h2>
-      </div>
-      <p class="lead reveal d1">
-        Эти правила определяют, что мы делаем и чего не делаем. Они же объясняют,
-        почему нашими продуктами можно пользоваться без инструкции.
-      </p>
-    </div>
-
-    <div class="principle-grid">
-      <div class="principle reveal"><span class="n">01</span><b>Простота как требование</b><p>Если действие требует объяснения, оно спроектировано плохо. Мы переделываем интерфейс, а не пишем инструкцию.</p></div>
-      <div class="principle reveal d1"><span class="n">02</span><b>Данные принадлежат человеку</b><p>Свою информацию можно забрать в любой момент и в понятном формате. Мы не удерживаем её закрытыми файлами и не торгуем ею.</p></div>
-      <div class="principle reveal d2"><span class="n">03</span><b>Открытые условия</b><p>Правила, ограничения и порядок работы описаны в документах и доступны без запроса в поддержку.</p></div>
-      <div class="principle reveal"><span class="n">04</span><b>Скорость — часть продукта</b><p>Отклик интерфейса измеряется долями секунды. Долгая загрузка — это ошибка, а не особенность.</p></div>
-      <div class="principle reveal d1"><span class="n">05</span><b>Работает на слабом устройстве</b><p>Всё открывается в браузере: на телефоне, на старом ноутбуке, на чужом компьютере. Устанавливать ничего не нужно.</p></div>
-      <div class="principle reveal d2"><span class="n">06</span><b>Ответственность за результат</b><p>Мы не перекладываем сбой на подрядчика или «особенности хостинга». Разбираем и исправляем сами.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= КАК РАБОТАЕМ ================= -->
-<section class="sec sec-line" id="team">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="left reveal">
-        <div class="eyebrow">04 — Как работаем</div>
-        <h2 class="h-lg">Один цикл, без передач</h2>
-      </div>
-      <p class="lead reveal d1">
-        Работа идёт внутри одной команды: тот, кто придумал решение, отвечает за его
-        реализацию и за то, что оно будет работать через год.
-      </p>
-    </div>
-
-    <div class="scheme">
-      <div class="scheme-step reveal">
-        <span class="step-n">ЭТАП 01</span>
-        <b>Задача и замысел</b>
-        <p>Формулируем, какую проблему решаем и по какому признаку поймём, что решили. Без этого этапа дальше не идём.</p>
-      </div>
-      <div class="scheme-step reveal d1">
-        <span class="step-n">ЭТАП 02</span>
-        <b>Проектирование</b>
-        <p>Архитектура, модель данных, прототипы экранов. Проверяем решения на бумаге, пока они стоят дёшево.</p>
-      </div>
-      <div class="scheme-step reveal d2">
-        <span class="step-n">ЭТАП 03</span>
-        <b>Разработка</b>
-        <p>Пишем и сразу проверяем на реальных данных. Каждая часть системы проходит проверку до того, как попадёт к пользователю.</p>
-      </div>
-      <div class="scheme-step reveal">
-        <span class="step-n">ЭТАП 04</span>
-        <b>Запуск</b>
-        <p>Развёртывание, наблюдение, исправления. Следим за поведением системы в первые дни особенно внимательно.</p>
-      </div>
-      <div class="scheme-step reveal d1">
-        <span class="step-n">ЭТАП 05</span>
-        <b>Эксплуатация</b>
-        <p>Обновления, резервные копии, реакция на обращения. Продукт продолжает жить, а не замирает после сдачи.</p>
-      </div>
-      <div class="scheme-step reveal d2">
-        <span class="step-n">ЭТАП 06</span>
-        <b>Развитие</b>
-        <p>Смотрим, чем пользуются и где спотыкаются, и убираем причины спотыканий. Так появляется следующая версия.</p>
-      </div>
-    </div>
-
-    <div class="note reveal" style="margin-top:16px">
-      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8h.01M11 11.5h1V16h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <span>
-        Мы не берём проекты «на подряд» и не продаём чужие разработки под своим именем.
-        Всё, что выходит под маркой MfiSerli, сделано внутри компании.
-      </span>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ДОКУМЕНТЫ ================= -->
-<section class="sec sec-line" id="documents">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="left reveal">
-        <div class="eyebrow">05 — Документы</div>
-        <h2 class="h-lg">Все документы компании</h2>
-      </div>
-      <p class="lead reveal d1">
-        Правила работы с сервисами, обработка данных и условия использования.
-        Документы опубликованы целиком — без скрытых разделов и дополнений по запросу.
-      </p>
-    </div>
-
-    <div class="doc-list">
-      <a class="doc reveal" href="docs/privacy.html">
-        <span class="doc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-        <span class="doc-body"><b>Политика конфиденциальности</b><span>Какие данные собираем, зачем, сколько храним и как их удалить.</span></span>
-        <span class="doc-meta"><span class="mono">01</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
-      <a class="doc reveal d1" href="docs/terms.html">
-        <span class="doc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-        <span class="doc-body"><b>Пользовательское соглашение</b><span>Правила использования сайта и сервисов, права и обязанности сторон.</span></span>
-        <span class="doc-meta"><span class="mono">02</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
-      <a class="doc reveal d2" href="docs/offer.html">
-        <span class="doc-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-        <span class="doc-body"><b>Публичная оферта</b><span>Условия оказания услуг, порядок оплаты, возврата и прекращения доступа.</span></span>
-        <span class="doc-meta"><span class="mono">03</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
-      <a class="doc reveal" href="docs/cookies.html">
-        <span class="doc-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M9 9h.01M15 10h.01M10 15h.01M15 15h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-        <span class="doc-body"><b>Файлы cookie</b><span>Какие технические файлы использует сайт и как их отключить.</span></span>
-        <span class="doc-meta"><span class="mono">04</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
-      <a class="doc reveal d1" href="docs/security.html">
-        <span class="doc-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7.5a4 4 0 018 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-        <span class="doc-body"><b>Защита информации</b><span>Как храним пароли, шифруем каналы и ограничиваем доступ внутри систем.</span></span>
-        <span class="doc-meta"><span class="mono">05</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
-      <a class="doc reveal d2" href="docs/legal.html">
-        <span class="doc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M6 20h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 9l4-3 4 3-4 3-4-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-        <span class="doc-body"><b>Правовая информация</b><span>Сведения о компании, порядке обращений и применимом праве.</span></span>
-        <span class="doc-meta"><span class="mono">06</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
-    </div>
-
-    <p class="tiny reveal" style="margin-top:18px;max-width:70ch">
-      Все документы вступают в силу с момента публикации. При изменениях обновляется дата
-      редакции в начале каждого документа; предыдущая редакция сохраняется по запросу.
-    </p>
-  </div>
-</section>
-
-<!-- ================= ФИНАЛ ================= -->
-<section class="final">
-  <div class="wrap wrap-narrow">
-    <div class="eyebrow no-line" style="justify-content:center">Сервисы MfiSerli</div>
-    <h2 class="h-xl reveal">Почта на своём домене.<br><span class="grad-text">Музыка на всех площадках.</span></h2>
-    <p class="lead reveal d1">
-      Один аккаунт MfiSerli ID открывает почту и сервисы компании. Регистрация занимает минуту,
-      ящик начинает принимать письма сразу.
-    </p>
-    <div class="hero-cta reveal d2">
-      <a href="/mail/" class="btn btn-primary btn-lg">Открыть почту</a>
-      <a href="https://music.mfiserli.de5.net/" class="btn btn-ghost btn-lg">MfiSerli Music</a>
-    </div>
-  </div>
-</section>
-
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="foot-top">
-      <div>
-        <div class="foot-word">MFISERLI</div>
-        <p class="small" style="margin-top:16px;max-width:38ch">
-          Технологическая компания. Проектирование и разработка собственных цифровых
-          продуктов, инфраструктура и данные.
-        </p>
-      </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-      <div class="foot-cols">
-        <div class="foot-col">
-          <h5>Компания</h5>
-          <a href="#about">О компании</a>
-          <a href="#work">Чем занимаемся</a>
-          <a href="#principles">Принципы</a>
-          <a href="#team">Как работаем</a>
-        </div>
-        <div class="foot-col">
-          <h5>Документы</h5>
-          <a href="docs/privacy.html">Конфиденциальность</a>
-          <a href="docs/terms.html">Соглашение</a>
-          <a href="docs/offer.html">Оферта</a>
-          <a href="docs/cookies.html">Cookie</a>
-        </div>
-        <div class="foot-col">
-          <h5>Правовое</h5>
-          <a href="docs/security.html">Защита информации</a>
-          <a href="docs/legal.html">Правовая информация</a>
-        </div>
-        <div class="foot-col">
-          <h5>Сервисы</h5>
-          <a href="/mail/">Почта</a>
-          <a href="/id/">MfiSerli ID</a>
-          <a href="https://music.mfiserli.de5.net/">Music</a>
-          <a href="/video/">Презентация</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="foot-bottom">
-      <span>© <span data-year>2026</span> MfiSerli. Все права защищены.</span>
-      <div class="legal">
-        <span>Технологическая компания · осн. 2026</span>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<script src="assets/js/main.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/inbox.js"></script>
 </body>
 </html>

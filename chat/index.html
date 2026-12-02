@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чат — MfiSerli</title>
+<meta name="description" content="MfiSerli Chat — мессенджер компании: переписка по адресу MfiSerli ID прямо в браузере, без установки приложений.">
+<meta name="theme-color" content="#09090b">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mfiserli.de5.net/chat/">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/logo-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/chat.css">
+</head>
+<body class="page-chat">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<header class="chat-top">
+  <a class="ct-brand" href="/chat/" aria-label="MfiSerli Chat">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+      <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+      <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+    </svg>
+    <span>MfiSerli<span>&nbsp;Чат</span></span>
+  </a>
+  <div class="ct-right">
+    <a class="ct-link" href="/mail/">Почта</a>
+    <a class="ct-link" href="/id/">MfiSerli ID</a>
+    <button class="ct-avatar" id="accountBtn" type="button" title="Аккаунт" aria-haspopup="menu" hidden>?</button>
+  </div>
+</header>
+<div class="ct-menu" id="accountMenu" role="menu" hidden>
+  <div class="who"><b id="menuName">—</b><span id="menuAlias">—</span></div>
+  <div class="sep"></div>
+  <a href="/id/" role="menuitem">Профиль MfiSerli ID</a>
+  <a href="/id/#security" role="menuitem">Безопасность и пароль</a>
+  <div class="sep"></div>
+  <button type="button" id="logoutBtn" role="menuitem" class="danger">Выйти</button>
+</div>
+
+<main class="chat-page" id="main">
+
+  <!-- приглашение войти -->
+  <div class="chat-gate" id="loginGate" hidden>
+    <div class="gate-card">
+      <div class="gate-ico">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 014 13.5z" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <h1>Войдите в чат</h1>
+      <p>
+        MfiSerli Chat работает на том же аккаунте, что и почта. Собеседники находятся по адресу
+        ящика MfiSerli ID, переписка видна только участникам.
+      </p>
+      <div class="gate-actions">
+        <a class="btn btn-primary btn-lg" href="/login/?next=/chat/">Войти</a>
+        <a class="btn btn-ghost" href="/register/">Создать аккаунт</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- мессенджер -->
+  <div class="chat-shell" id="chatShell" hidden>
+
+    <aside class="chat-side" aria-label="Беседы">
+      <div class="cs-head">
+        <button class="btn btn-primary cs-new" id="newChatBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Новая беседа
+        </button>
+        <label class="cs-search">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input type="search" id="searchInput" placeholder="Поиск по беседам" autocomplete="off">
+          <span class="kbd">/</span>
+        </label>
+      </div>
+      <div class="cs-scroll" id="convList"></div>
+    </aside>
+
+    <section class="chat-thread" id="thread" aria-label="Переписка">
+      <div class="th-empty" id="threadEmpty">
+        <div class="th-empty-ico">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 014 13.5z" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <b>Выберите беседу</b>
+        <p>Слева — ваши переписки. Новая беседа начинается с адреса ящика собеседника, например <code>ivan.petrov</code>.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="openNew2">Начать беседу</button>
+      </div>
+
+      <div class="th-open" id="threadOpen" hidden>
+        <header class="th-head">
+          <button class="icon-btn th-back" id="backBtn" type="button" title="Назад к беседам" aria-label="Назад">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="th-av" id="peerAv">?</div>
+          <div class="th-meta">
+            <div class="th-name" id="peerName">—</div>
+            <div class="th-status" id="peerStatus">—</div>
+          </div>
+          <div class="th-tools">
+            <a class="icon-btn" id="peerMailLink" href="/mail/" title="Почта" aria-label="Почта">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="icon-btn" id="threadClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="th-msgs" id="msgs" role="log" aria-live="polite"></div>
+        <div class="th-typing" id="typingBar" hidden><span class="dots"><i></i><i></i><i></i></span>печатает…</div>
+        <form class="th-composer" id="composer" autocomplete="off">
+          <div class="tc-emoji" id="emojiRow" hidden></div>
+          <button class="icon-btn tc-emoji-btn" id="emojiBtn" type="button" title="Эмодзи" aria-label="Эмодзи">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.2" cy="9.8" r="1" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1" fill="currentColor"/></svg>
+          </button>
+          <div class="tc-field">
+            <textarea id="textInput" rows="1" placeholder="Сообщение…" maxlength="4000"></textarea>
+            <span class="tc-count" id="textCount" hidden></span>
+          </div>
+          <button class="btn btn-primary tc-send" id="sendBtn" type="submit" disabled>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12l16-7-5 7 5 7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span>Отправить</span>
+          </button>
+        </form>
+        <div class="th-hint"><span><span class="kbd">Enter</span> отправить</span><span><span class="kbd">Shift</span>+<span class="kbd">Enter</span> новая строка</span><span><span class="kbd">Esc</span> закрыть</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- новая беседа -->
+  <div class="modal" id="newModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+      <header class="modal-head">
+        <b id="newTitle">Новая беседа</b>
+        <button class="icon-btn" id="newClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <label class="cs-search modal-search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input type="search" id="peerSearch" placeholder="Адрес ящика или имя: ivan.petrov" autocomplete="off">
+      </label>
+      <div class="peer-results" id="peerResults">
+        <p class="muted">Введите минимум две буквы — покажем людей с таким адресом или именем.</p>
+      </div>
+      <div class="modal-foot"><a href="/id/" class="link">Свой адрес ящика — в MfiSerli ID</a></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/chat.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /mail/
+Disallow: /chat/
 Disallow: /login/
 Disallow: /register/
 Disallow: /forgot/
