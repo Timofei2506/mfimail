@@ -14,7 +14,8 @@
 <link rel="stylesheet" href="/assets/css/auth.css">
 </head>
 <body class="p-signup">
-<main class="card">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+<main id="main" class="card">
   <a class="brand" href="/" aria-label="MfiSerli — на главную">
     <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
       <defs><linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/></linearGradient></defs>
@@ -32,7 +33,7 @@
   <form id="form" novalidate>
     <label>Имя ящика
       <div class="row">
-        <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._-]{2,32}">
+        <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._\-]{2,32}">
         <span class="at">@mfimail.de5.net</span>
       </div>
       <span class="hint">Латинские буквы, цифры, точка и дефис. Служебные имена зарезервированы.</span>

@@ -1,7 +1,12 @@
 User-agent: *
-Allow: /$
-Allow: /login/
-Allow: /register/
-Allow: /docs/
-Disallow: /
+Allow: /
+Disallow: /mail/
+Disallow: /login/
+Disallow: /register/
+Disallow: /forgot/
+Disallow: /reset/
+Disallow: /verify/
+Disallow: /auth/
+Disallow: /id/
 
+Sitemap: https://mfiserli.de5.net/sitemap.xml

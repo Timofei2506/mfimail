@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MfiSerli ID — аккаунт и сервисы</title>
-<meta name="description" content="MfiSerli ID: один аккаунт для почты и сервисов компании. Профиль, статус подтверждения, ссылки на приложения.">
+<meta name="description" content="MfiSerli ID: один аккаунт для почты и сервисов компании. Профиль, безопасность, сервисы.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09090b">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -12,205 +12,383 @@
 <link rel="apple-touch-icon" href="/assets/img/logo-192.png">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/auth.css">
-<style>
-  /* только для этой страницы: компактные формы внутри панели */
-  .panel form { gap: 12px; }
-  .panel form + .msg { margin-top: 12px; }
-  .name-edit { display: flex; gap: 8px; align-items: stretch; }
-  .name-edit input { flex: 1; }
-  .name-edit .btn { flex: none; }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-  @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
-</style>
+<link rel="stylesheet" href="/assets/css/id.css">
 </head>
-<body class="p-id">
-<main class="shell">
+<body class="p-id is-loading">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+<div class="id-bg" aria-hidden="true"></div>
 
-  <section class="panel" aria-labelledby="guestTitle">
-
-    <!-- вкладки видны только без сессии -->
-    <div class="tabs" role="tablist" id="tabs">
-      <button class="tab" id="tabLogin" role="tab" aria-selected="true" type="button">Вход</button>
-      <button class="tab" id="tabReg" role="tab" aria-selected="false" type="button">Регистрация</button>
+<!-- ==================== гость ==================== -->
+<div id="guest" class="id-split">
+  <section class="id-story">
+    <a class="brand" href="/" aria-label="MfiSerli — на главную">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="bm-g" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/></linearGradient></defs>
+        <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+        <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g)" stroke-width="5.2" stroke-linejoin="round"/>
+        <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+      </svg>
+      <span>MfiSerli<span>&nbsp;ID</span></span>
+    </a>
+    <div class="eyebrow">Единый аккаунт</div>
+    <h1 id="guestTitle">Один вход —<br><em>все сервисы</em> компании</h1>
+    <p class="lead" id="guestLead">Почта, музыка и другие продукты MfiSerli открываются одним аккаунтом. Регистрация занимает минуту, ящик начинает принимать письма сразу.</p>
+    <ul class="story-list">
+      <li><span class="n">01</span><div><b>Ящик сразу</b><span>имя@mfimail.de5.net — без ожидания и лишних подтверждений</span></div></li>
+      <li><span class="n">02</span><div><b>Один пароль</b><span>для почты и всех сервисов компании</span></div></li>
+      <li><span class="n">03</span><div><b>Восстановление ссылкой</b><span>на почту для входа, час на смену пароля</span></div></li>
+      <li><span class="n">04</span><div><b>Только ваши письма</b><span>сессия хранится в браузере, письма видит владелец</span></div></li>
+    </ul>
+    <div class="story-services">
+      <span class="chip"><span class="dot"></span>MfiSerli Mail</span>
+      <span class="chip"><span class="dot"></span>MfiSerli Music</span>
+      <span class="chip" style="opacity:.6">другие сервисы — скоро</span>
     </div>
+  </section>
 
-    <!-- ============ гость ============ -->
-    <div id="guest" role="tabpanel">
-      <div class="hero">
-        <div class="avatar" id="avatar" aria-hidden="true">M</div>
-        <div class="who">
-          <div class="name" id="guestTitle">MfiSerli ID</div>
-          <div class="mail" id="guestLead">Один аккаунт для почты и сервисов компании.</div>
-        </div>
+  <section class="id-auth">
+    <div class="card">
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" id="tabLogin" role="tab" aria-selected="true" type="button">Вход</button>
+        <button class="tab" id="tabReg" role="tab" aria-selected="false" type="button">Регистрация</button>
       </div>
 
       <form id="loginForm" class="hidden" novalidate autocomplete="on">
         <label>Почта для входа
           <input type="email" name="email" autocomplete="username" placeholder="name@example.com" required>
-          <span class="hint">Адрес, указанный при регистрации.</span>
         </label>
         <label>Пароль
-          <input type="password" name="password" autocomplete="current-password" placeholder="Не короче 8 символов" required minlength="8">
+          <span class="pw-wrap">
+            <input type="password" name="password" autocomplete="current-password" placeholder="Не короче 8 символов" required minlength="8">
+            <button class="pw-eye" type="button" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </span>
+          <span class="pw-hint"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Включён Caps Lock</span>
         </label>
         <button class="btn primary" type="submit">Войти</button>
       </form>
 
       <form id="regForm" class="hidden" novalidate autocomplete="on">
         <label>Имя ящика
-          <div class="row">
-            <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._-]{2,32}">
+          <span class="row">
+            <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._\-]{2,32}">
             <span class="at">@mfimail.de5.net</span>
-          </div>
+          </span>
         </label>
         <label>Имя и фамилия
           <input type="text" name="displayName" autocomplete="name" placeholder="Как к вам обращаться" maxlength="60">
         </label>
-        <label>Почта для восстановления
+        <label>Почта для входа
           <input type="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+          <span class="hint">Для входа и восстановления доступа.</span>
         </label>
         <label>Пароль
-          <input type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8">
+          <span class="pw-wrap">
+            <input type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8">
+            <button class="pw-eye" type="button" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </span>
+          <span class="meter"><span class="bars" data-s="0"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="agree" required>
+          <span>Согласен с <a href="/docs/terms.html">условиями</a> и <a href="/docs/privacy.html">политикой конфиденциальности</a></span>
         </label>
         <button class="btn primary" type="submit">Создать ящик</button>
       </form>
 
-      <p class="msg" id="msg" role="status" aria-live="polite">Войдите или создайте ящик — это займёт минуту.</p>
+      <p class="msg" id="msg" role="status" aria-live="polite">Введите почту для входа и пароль.</p>
       <p class="msg" id="msg2" role="status" aria-live="polite"></p>
-
-      <div class="divider"></div>
-      <div class="links">
+      <nav class="alt-links">
         <a href="/forgot/">Забыли пароль?</a>
+        <a href="/login/" id="toLogin">Отдельная страница входа</a>
         <a href="/" class="right">На сайт</a>
-      </div>
-      <p class="card-foot">Нажимая кнопку, вы соглашаетесь с <a href="/docs/terms.html">условиями</a> и <a href="/docs/privacy.html">политикой конфиденциальности</a>.</p>
-    </div>
-
-    <!-- ============ авторизован ============ -->
-    <div id="account" class="hidden" role="tabpanel">
-      <div class="hero">
-        <div class="avatar" id="avatar2" aria-hidden="true">M</div>
-        <div class="who">
-          <div class="name" id="accName">—</div>
-          <div class="mail" id="accMail">—</div>
-          <span class="badge warn" id="accBadge">статус уточняется</span>
-        </div>
-      </div>
-
-      <h2 class="section-title">Данные аккаунта</h2>
-      <dl class="kv">
-        <dt>Имя ящика</dt><dd id="kvAlias">—</dd>
-        <dt>Почта для входа</dt><dd id="kvEmail">—</dd>
-        <dt>Подтверждён</dt><dd id="kvVerified">—</dd>
-        <dt>Создан</dt><dd id="kvCreated">—</dd>
-      </dl>
-
-      <form id="nameForm" novalidate>
-        <label>Имя для отображения
-          <div class="name-edit">
-            <input type="text" name="displayName" maxlength="60" placeholder="Как к вам обращаться">
-            <button class="btn ghost sm" type="submit">Сохранить</button>
-          </div>
-        </label>
-      </form>
-
-      <form id="passForm" novalidate autocomplete="off">
-        <label>Сменить пароль
-          <div class="two">
-            <input type="password" name="current" autocomplete="current-password" placeholder="Текущий пароль">
-            <input type="password" name="password" autocomplete="new-password" placeholder="Новый, от 8 символов" minlength="8">
-          </div>
-        </label>
-        <button class="btn ghost sm" type="submit">Обновить пароль</button>
-      </form>
-
-      <p class="msg" id="msg3" role="status" aria-live="polite"></p>
-
-      <div class="divider"></div>
-      <div class="links">
-        <a href="/mail/">Открыть почту</a>
-        <button class="btn ghost sm" type="button" id="logout" style="margin-left:auto">Выйти</button>
-      </div>
+      </nav>
     </div>
   </section>
+</div>
 
-  <aside class="side">
-    <div class="panel">
-      <h2>Сервисы с этим аккаунтом</h2>
-      <div class="apps">
-        <a class="app" href="/mail/">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="txt"><b>MfiSerli Mail</b><span id="appMailHint">Личный ящик на домене компании</span></span>
-          <span class="go">Открыть →</span>
-        </a>
-        <a class="app" href="https://music.mfiserli.de5.net/" rel="noopener">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg></span>
-          <span class="txt"><b>MfiSerli Music</b><span>Музыкальный сервис компании</span></span>
-          <span class="go">Открыть →</span>
-        </a>
-        <div class="app soon" aria-disabled="true">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/></svg></span>
-          <span class="txt"><b>Другие сервисы</b><span>Появятся позже — доступ по тому же аккаунту</span></span>
-          <span class="go">скоро</span>
+<!-- ==================== аккаунт ==================== -->
+<div id="account" class="id-console hidden">
+  <header class="id-top">
+    <a class="brand" href="/" aria-label="MfiSerli — на главную">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="bm-g2" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#f6e3b4"/><stop offset=".5" stop-color="#d9b26a"/><stop offset="1" stop-color="#e8894a"/></linearGradient></defs>
+        <rect width="64" height="64" rx="14" fill="#0c0c0f"/>
+        <path d="M13 49V17l19 23 19-23v32" fill="none" stroke="url(#bm-g2)" stroke-width="5.2" stroke-linejoin="round"/>
+        <circle cx="51" cy="14" r="4" fill="#e8894a"/>
+      </svg>
+      <span>MfiSerli<span>&nbsp;ID</span></span>
+    </a>
+    <span class="id-label">консоль аккаунта</span>
+    <nav class="id-top-links" aria-label="Ссылки">
+      <a href="/mail/">Почта</a>
+      <a href="/">На сайт</a>
+      <span class="avatar sm" id="avatar2" aria-hidden="true">M</span>
+    </nav>
+  </header>
+
+  <div class="id-body">
+    <aside class="id-side">
+      <div class="id-me">
+        <div class="avatar" id="avatar" aria-hidden="true">M</div>
+        <div>
+          <div class="name" id="accName">—</div>
+          <div class="mail" id="accMail">—</div>
         </div>
+        <span class="badge warn" id="accBadge">статус уточняется</span>
       </div>
-    </div>
+      <nav class="id-nav" id="idNav" aria-label="Разделы">
+        <a href="#overview" data-view="overview" class="is-active"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/></svg>Обзор</a>
+        <a href="#security" data-view="security"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Безопасность</a>
+        <a href="#services" data-view="services"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Сервисы</a>
+      </nav>
+      <div class="id-side-foot">
+        <a class="app-link" href="/mail/">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="appMailHint">Почта</span>
+        </a>
+        <button class="btn ghost sm" type="button" id="logout">Выйти</button>
+      </div>
+    </aside>
 
-    <div class="panel">
-      <h2>Что даёт MfiSerli ID</h2>
-      <ul class="feature">
-        <li><span class="dot">1</span><span>Ящик вида <code>имя@mfimail.de5.net</code> выдаётся сразу после регистрации.</span></li>
-        <li><span class="dot">2</span><span>Один пароль для почты и всех сервисов компании.</span></li>
-        <li><span class="dot">3</span><span>Восстановление доступа ссылкой на почту для входа, ссылка живёт час.</span></li>
-        <li><span class="dot">4</span><span>Письма видит только владелец: сессия хранится в вашем браузере.</span></li>
-      </ul>
-    </div>
-  </aside>
-</main>
+    <main id="main" class="id-main">
+
+      <!-- ============ обзор ============ -->
+      <section class="view" data-view="overview">
+        <div class="view-head">
+          <div>
+            <h1>Обзор</h1>
+            <p>Состояние аккаунта и сервисов на текущий момент.</p>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><div class="k">Писем в ящике</div><div class="v" id="stMail">—</div><div class="s" id="stMailS">загружаем…</div></div>
+          <div class="stat accent"><div class="k">Непрочитанных</div><div class="v" id="stUnread">—</div><div class="s"><a href="/mail/" style="color:inherit">открыть почту →</a></div></div>
+          <div class="stat"><div class="k">Сессия действует до</div><div class="v" id="stSession" style="font-size:18px;padding-top:4px">—</div><div class="s" id="stSessionS">этот браузер</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel2">
+            <h2><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12h8M8 15h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Данные аккаунта</h2>
+            <p class="sub">Идентификаторы можно копировать одним нажатием.</p>
+            <div class="kv2">
+              <div class="row"><span class="k">Имя ящика</span><span class="v mono" id="kvAlias">—</span><button class="copy" type="button" data-copy="alias" aria-label="Скопировать имя ящика"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6a2 2 0 012-2h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+              <div class="row"><span class="k">Адрес</span><span class="v mono" id="kvAddress">—</span><button class="copy" type="button" data-copy="address" aria-label="Скопировать адрес"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6a2 2 0 012-2h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+              <div class="row"><span class="k">Почта для входа</span><span class="v" id="kvEmail">—</span><button class="copy" type="button" data-copy="email" aria-label="Скопировать почту для входа"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6a2 2 0 012-2h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+              <div class="row"><span class="k">Подтверждение</span><span class="v"><span class="badge" id="kvVerified">—</span></span><span></span></div>
+              <div class="row"><span class="k">Аккаунт создан</span><span class="v" id="kvCreated">—</span><span></span></div>
+              <div class="row"><span class="k">ID</span><span class="v mono" id="kvId">—</span><button class="copy" type="button" data-copy="id" aria-label="Скопировать ID"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6a2 2 0 012-2h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+            </div>
+            <form id="nameForm" novalidate style="margin-top:16px">
+              <label>Имя для отображения
+                <span class="name-edit">
+                  <input type="text" name="displayName" maxlength="60" placeholder="Как к вам обращаться">
+                  <button class="btn ghost sm" type="submit">Сохранить</button>
+                </span>
+              </label>
+            </form>
+            <p class="msg" id="msgName" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="panel2">
+            <h2><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M4 15l4.5-4.5 4 4L16 11l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Быстрые действия</h2>
+            <p class="sub">Частое — под рукой.</p>
+            <div class="apps2" style="grid-template-columns:1fr">
+              <a class="app2" href="/mail/"><span class="go"><b>Открыть почту</b><span class="badge ok" id="qaUnread">—</span></span><p id="qaMail">Личный ящик на домене компании</p></a>
+              <a class="app2" href="#security"><span class="go"><b>Сменить пароль</b></span><p>Раздел «Безопасность»: текущий и новый пароль, оценка надёжности</p></a>
+              <button class="app2" type="button" id="qaCopy" style="text-align:left"><span class="go"><b>Скопировать адрес ящика</b></span><p>Чтобы вставить при регистрации на стороннем сервисе</p></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ безопасность ============ -->
+      <section class="view" data-view="security" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Безопасность</h1>
+            <p>Сессия, устройство и пароль.</p>
+          </div>
+        </div>
+
+        <div class="panel2">
+          <h2><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Этот вход</h2>
+          <p class="sub">Активная сессия в текущем браузере.</p>
+          <div class="sess">
+            <div class="dev">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <div><b id="devLabel">—</b><span>с <span id="sessSince">—</span> до <span id="sessUntil">—</span></span></div>
+            </div>
+            <span class="badge ok" id="sessBadge">активна</span>
+          </div>
+          <div class="form-foot">
+            <p class="msg" id="msgSess" role="status" aria-live="polite"></p>
+            <button class="btn ghost sm" type="button" id="logout2">Выйти из аккаунта</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel2">
+            <h2><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Пароль</h2>
+            <p class="sub">Не короче 8 символов. После смены текущая сессия остаётся активной.</p>
+            <form id="passForm" novalidate autocomplete="off">
+              <label>Текущий пароль
+                <span class="pw-wrap">
+                  <input type="password" name="current" autocomplete="current-password" placeholder="••••••••">
+                  <button class="pw-eye" type="button" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.6"/></svg></button>
+                </span>
+                <span class="pw-hint"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Включён Caps Lock</span>
+              </label>
+              <label>Новый пароль
+                <span class="pw-wrap">
+                  <input type="password" name="password" autocomplete="new-password" placeholder="От 8 символов" minlength="8">
+                  <button class="pw-eye" type="button" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.6"/></svg></button>
+                </span>
+                <span class="meter"><span class="bars" data-s="0"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></span>
+              </label>
+              <button class="btn primary" type="submit">Обновить пароль</button>
+            </form>
+            <p class="msg" id="msg3" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="panel2">
+            <h2><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v.5M12 11v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Как это работает</h2>
+            <p class="sub">Коротко о защите аккаунта.</p>
+            <ul class="tips">
+              <li><span>Сессия — подписанный токен в этом браузере, <b>30 дней</b>. Другие устройства не затрагиваются.</span></li>
+              <li><span>Письма отдаёт только сервер владельцу ящика — по токену из вашего браузера.</span></li>
+              <li><span>Ссылка восстановления пароля живёт <b>час</b> и приходит на почту для входа.</span></li>
+              <li><span>Подтвердите почту для входа — иначе восстановление будет недоступно.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ сервисы ============ -->
+      <section class="view" data-view="services" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Сервисы</h1>
+            <p>Всё, что открывается этим аккаунтом.</p>
+          </div>
+        </div>
+        <div class="panel2">
+          <h2><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/></svg>Подключены</h2>
+          <p class="sub">Вход общий — повторно авторизовываться не нужно.</p>
+          <div class="apps2">
+            <a class="app2" href="/mail/">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <b>MfiSerli Mail</b>
+              <p id="svcMailDesc">Личный ящик на домене компании: три колонки, поиск, автообновление.</p>
+              <span class="go">Открыть → <span class="badge" id="svcMailBadge">—</span></span>
+            </a>
+            <a class="app2" href="https://music.mfiserli.de5.net/" rel="noopener">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg></span>
+              <b>MfiSerli Music</b>
+              <p>Музыкальный сервис компании на всех площадках.</p>
+              <span class="go">Открыть →</span>
+            </a>
+          </div>
+        </div>
+        <div class="panel2">
+          <h2><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Скоро</h2>
+          <p class="sub">Появятся в этом же аккаунте.</p>
+          <div class="apps2">
+            <div class="app2 soon"><b>Другие сервисы</b><p>Доступ по тому же входу — следите за обновлениями на сайте.</p><span class="go">скоро</span></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="id-toast" id="idToast" role="status" aria-live="polite"></div>
 
 <script src="/assets/js/auth.js"></script>
 <script>
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
+  var DOMAIN = 'mfimail.de5.net';
+
   var tabLogin = $('tabLogin'), tabReg = $('tabReg'), tabs = $('tabs');
   var loginForm = $('loginForm'), regForm = $('regForm'), passForm = $('passForm'), nameForm = $('nameForm');
   var guest = $('guest'), account = $('account');
-  var msg = $('msg'), msg2 = $('msg2'), msg3 = $('msg3');
+  var msg = $('msg'), msg2 = $('msg2'), msg3 = $('msg3'), msgName = $('msgName'), msgSess = $('msgSess');
   var guestTitle = $('guestTitle'), guestLead = $('guestLead');
   var avatar = $('avatar'), avatar2 = $('avatar2');
   var accName = $('accName'), accMail = $('accMail'), accBadge = $('accBadge');
-  var kvAlias = $('kvAlias'), kvEmail = $('kvEmail'), kvVerified = $('kvVerified'), kvCreated = $('kvCreated');
-  var appMailHint = $('appMailHint');
-  var logoutBtn = $('logout');
-  var DOMAIN = 'mfimail.de5.net';
+  var kvAlias = $('kvAlias'), kvAddress = $('kvAddress'), kvEmail = $('kvEmail'), kvVerified = $('kvVerified'), kvCreated = $('kvCreated'), kvId = $('kvId');
+  var appMailHint = $('appMailHint'), idToast = $('idToast');
+  var user = null;
 
-  function say(el, text, kind) {
-    if (!el) return;
-    el.textContent = text || '';
-    el.className = 'msg' + (kind ? ' ' + kind : '');
+  /* ---------- мелочи ---------- */
+  var toastTimer;
+  function toast(text) {
+    if (!idToast) return;
+    idToast.textContent = text; idToast.classList.add('is-on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { idToast.classList.remove('is-on'); }, 2400);
   }
+  function say(el, text, kind) { if (!el) return; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
   function busy(btn, on) {
-    if (!btn) return;
-    btn.disabled = !!on;
+    if (!btn) return; btn.disabled = !!on;
     if (on) { btn.dataset.label = btn.textContent; btn.textContent = 'Подождите…'; }
     else if (btn.dataset.label) { btn.textContent = btn.dataset.label; }
   }
-  /* сервер отдаёт alias либо коротким именем, либо полным адресом */
-  function withDomain(v) {
-    v = String(v || '').trim();
-    return v && v.indexOf('@') < 0 ? v + '@' + DOMAIN : v;
-  }
-  function shortName(v) { v = String(v || ''); return v.split('@')[0]; }
-  function initial(s) {
-    return ((String(s || 'M').match(/[a-zа-яё0-9]/i) || ['M'])[0] || 'M').toUpperCase();
-  }
-  function fmtDate(iso) {
+  function withDomain(v) { v = String(v || '').trim(); return v && v.indexOf('@') < 0 ? v + '@' + DOMAIN : v; }
+  function shortName(v) { return String(v || '').split('@')[0]; }
+  function initial(s) { return ((String(s || 'M').match(/[a-zа-яё0-9]/i) || ['M'])[0] || 'M').toUpperCase(); }
+  function fmtDate(iso, opts) {
     if (!iso) return '—';
-    var d = new Date(iso);
-    return isNaN(d) ? '—' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    var d = new Date(iso); if (isNaN(d)) return '—';
+    return d.toLocaleDateString('ru-RU', opts || { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function fmtDateTime(ms) {
+    var d = new Date(ms); if (isNaN(d)) return '—';
+    return d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '');
+  }
+  /* для вывода: адрес можно переносить только после «@» */
+  function soft(addr) { return String(addr || '').replace('@', '@\u200b'); }
+  function copyText(text, okMsg) {
+    if (!text) return;
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(okMsg || 'Скопировано'); } catch (e) { toast('Не удалось скопировать'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg || 'Скопировано'); }, fallback);
+    } else fallback();
   }
 
-  /* переключение вкладок: reg=true — регистрация */
+  /* показать/скрыть пароль + Caps Lock + оценка надёжности */
+  document.querySelectorAll('.pw-eye').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = btn.parentElement.querySelector('input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.setAttribute('aria-label', input.type === 'password' ? 'Показать пароль' : 'Скрыть пароль');
+      input.focus();
+    });
+  });
+  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    var hint = input.closest('label') && input.closest('label').querySelector('.pw-hint');
+    function check(e) { if (hint && e.getModifierState) hint.classList.toggle('is-on', e.getModifierState('CapsLock')); }
+    input.addEventListener('keydown', check); input.addEventListener('keyup', check);
+    var meter = input.closest('label') && input.closest('label').querySelector('.meter');
+    if (meter) input.addEventListener('input', function () { paintMeter(meter, input.value); });
+  });
+  function paintMeter(meter, v) {
+    var s = 0;
+    if (v.length >= 8) s++; if (v.length >= 12) s++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++;
+    s = v ? Math.max(1, Math.min(4, s)) : 0;
+    meter.querySelector('.bars').dataset.s = String(s);
+    meter.querySelector('.lbl').textContent = ['', 'слабый', 'средний', 'надёжный', 'отличный'][s];
+  }
+
+  /* ---------- вкладки вход/регистрация ---------- */
   function pick(reg) {
     loginForm.classList.toggle('hidden', !!reg);
     regForm.classList.toggle('hidden', !reg);
@@ -219,30 +397,106 @@
     say(msg2, '');
     say(msg, reg ? 'Выберите имя ящика — оно станет вашим адресом.' : 'Введите почту для входа и пароль.');
   }
+  tabLogin.addEventListener('click', function () { pick(false); });
+  tabReg.addEventListener('click', function () { pick(true); });
 
+  /* ---------- токен и устройство ---------- */
+  function tokenInfo() {
+    var t = Auth.token(); if (!t) return null;
+    try {
+      /* токен сервера — «payload.signature» (без JWT-заголовка); на всякий случай поддерживаем и 3 части */
+      var seg = t.split('.');
+      var p = (seg.length >= 3 ? seg[1] : seg[0]).replace(/-/g, '+').replace(/_/g, '/');
+      while (p.length % 4) p += '=';
+      var d = JSON.parse(atob(p));
+      if (!d || !d.exp) return null;
+      return { sub: d.sub, iat: (d.iat || 0) * 1000, exp: (d.exp || 0) * 1000 };
+    } catch (e) { return null; }
+  }
+  function device() {
+    var ua = navigator.userAgent || '';
+    var browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'браузер';
+    var os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    var mobile = /Mobi|Android|iPhone/.test(ua);
+    return browser + (os ? ' · ' + os : '') + (mobile ? ' · телефон' : '');
+  }
+
+  /* ---------- разделы консоли ---------- */
+  var VIEWS = ['overview', 'security', 'services'];
+  function showView(name) {
+    if (VIEWS.indexOf(name) < 0) name = 'overview';
+    document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
+    document.querySelectorAll('#idNav a').forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-view') === name); });
+    try { localStorage.setItem('mfimail.idview', name); } catch (e) {}
+    if (name === 'overview') loadStats();
+  }
+  function currentView() {
+    var h = (location.hash || '').replace('#', '');
+    return VIEWS.indexOf(h) >= 0 ? h : null;
+  }
+  window.addEventListener('hashchange', function () { if (!account.classList.contains('hidden')) showView(currentView() || 'overview'); });
+
+  /* ---------- данные ---------- */
+  function loadStats() {
+    Auth.call('me/mail/stats', { reloadOn401: false })
+      .then(function (d) {
+        var n = d.messages || 0, u = d.unread || 0;
+        $('stMail').textContent = String(n);
+        $('stMailS').textContent = n + ' ' + plural(n, 'письмо', 'письма', 'писем') + ' в ящике';
+        $('stUnread').textContent = String(u);
+        var qa = $('qaUnread'); qa.textContent = u ? u + ' новых' : 'все прочитаны'; qa.className = 'badge ' + (u ? 'warn' : 'ok');
+        var sb = $('svcMailBadge'); sb.textContent = u ? u + ' новых' : 'нет новых'; sb.className = 'badge ' + (u ? 'warn' : 'ok');
+      })
+      .catch(function () { $('stMail').textContent = '—'; $('stMailS').textContent = 'почта недоступна'; });
+  }
+  function plural(n, one, few, many) { var m = n % 100, k = n % 10; if (m > 10 && m < 20) return many; if (k === 1) return one; if (k >= 2 && k <= 4) return few; return many; }
+
+  function loaded() { document.body.classList.remove('is-loading'); }
   function showAccount(u) {
-    tabs.hidden = true;
+    loaded();
+    user = u || {};
+    var address = user.alias ? withDomain(user.alias) : '';
     guest.classList.add('hidden');
     account.classList.remove('hidden');
-    accName.textContent = u.displayName || u.alias || 'Пользователь';
-    accMail.textContent = u.alias ? withDomain(u.alias) : '—';
-    kvAlias.textContent = u.alias ? shortName(u.alias) : '—';
-    kvEmail.textContent = u.email || '—';
-    kvVerified.textContent = u.verified ? 'да' : 'нет';
-    kvCreated.textContent = fmtDate(u.createdAt);
-    accBadge.className = 'badge ' + (u.verified ? 'ok' : 'warn');
-    accBadge.textContent = u.verified ? 'почта подтверждена' : 'почта не подтверждена';
-    avatar.textContent = avatar2.textContent = initial(u.displayName || u.alias);
-    if (appMailHint) appMailHint.textContent = u.alias ? withDomain(u.alias) : 'Личный ящик на домене компании';
-    if (nameForm) nameForm.elements.displayName.value = u.displayName || '';
-  }
+    document.title = 'MfiSerli ID — ' + (user.displayName || shortName(user.alias) || 'аккаунт');
+    accName.textContent = user.displayName || shortName(user.alias) || 'Пользователь';
+    accMail.textContent = soft(address) || '—';
+    kvAlias.textContent = shortName(user.alias) || '—';
+    kvAddress.textContent = soft(address) || '—';
+    kvEmail.textContent = user.email || '—';
+    kvId.textContent = user.id || '—';
+    kvCreated.textContent = fmtDate(user.createdAt);
+    kvVerified.className = 'badge ' + (user.verified ? 'ok' : 'warn');
+    kvVerified.textContent = user.verified ? 'подтверждена' : 'не подтверждена';
+    accBadge.className = 'badge ' + (user.verified ? 'ok' : 'warn');
+    accBadge.textContent = user.verified ? 'почта подтверждена' : 'почта не подтверждена';
+    var ini = initial(user.displayName || user.alias);
+    avatar.textContent = avatar2.textContent = ini;
+    appMailHint.textContent = soft(address) || 'Почта';
+    $('qaMail').textContent = soft(address) || 'Личный ящик на домене компании';
+    $('svcMailDesc').textContent = address ? soft(address) + ' — три колонки, поиск, автообновление.' : 'Личный ящик на домене компании.';
+    if (nameForm) nameForm.elements.displayName.value = user.displayName || '';
 
+    var ti = tokenInfo();
+    if (ti) {
+      $('stSession').textContent = fmtDate(new Date(ti.exp).toISOString(), { day: 'numeric', month: 'long' });
+      var days = Math.max(0, Math.ceil((ti.exp - Date.now()) / 864e5));
+      $('stSessionS').textContent = 'осталось ' + days + ' ' + plural(days, 'день', 'дня', 'дней');
+      $('devLabel').textContent = device();
+      $('sessSince').textContent = ti.iat ? fmtDateTime(ti.iat) : '—';
+      $('sessUntil').textContent = fmtDateTime(ti.exp);
+      $('sessBadge').className = 'badge ' + (ti.exp > Date.now() ? 'ok' : 'warn');
+      $('sessBadge').textContent = ti.exp > Date.now() ? 'активна' : 'истекла';
+    }
+    showView(currentView() || (function () { try { return localStorage.getItem('mfimail.idview'); } catch (e) { return null; } })() || 'overview');
+  }
   function showGuest() {
-    tabs.hidden = false;
+    loaded();
     account.classList.add('hidden');
     guest.classList.remove('hidden');
+    document.title = 'MfiSerli ID — аккаунт и сервисы';
+    pick(false);
   }
-
   function loadProfile() {
     if (!Auth.token()) { showGuest(); return Promise.resolve(false); }
     return Auth.call('auth/profile', { reloadOn401: false })
@@ -250,24 +504,17 @@
       .catch(function () { showGuest(); return false; });
   }
 
-  /* ---------- события ---------- */
-
-  tabLogin.addEventListener('click', function () { pick(false); });
-  tabReg.addEventListener('click', function () { pick(true); });
-
+  /* ---------- формы ---------- */
   loginForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var email = loginForm.elements.email.value.trim();
     var password = loginForm.elements.password.value;
-    if (!email || password.length < 8) { say(msg2, 'Введите имя ящика и пароль (от 8 символов).', 'err'); return; }
+    if (!email || email.indexOf('@') < 0) { say(msg2, 'Укажите почту для входа целиком.', 'err'); return; }
+    if (password.length < 8) { say(msg2, 'Пароль — не короче 8 символов.', 'err'); return; }
     var btn = loginForm.querySelector('button[type="submit"]');
     busy(btn, true); say(msg2, 'Проверяем…');
     Auth.call('auth/login', { method: 'POST', body: { email: email, password: password }, reloadOn401: false })
-      .then(function (d) {
-        Auth.setToken(d.token);
-        say(msg2, 'Готово, открываем профиль.', 'ok');
-        setTimeout(function () { loadProfile(); say(msg2, ''); }, 400);
-      })
+      .then(function (d) { Auth.setToken(d.token); say(msg2, 'Готово.', 'ok'); return loadProfile(); })
       .catch(function (err) { say(msg2, err.message, 'err'); })
       .then(function () { busy(btn, false); });
   });
@@ -277,41 +524,38 @@
     var alias = regForm.elements.alias.value.trim();
     var email = regForm.elements.email.value.trim();
     var password = regForm.elements.password.value;
-    if (!/^[a-zA-Z0-9._-]{2,32}$/.test(alias)) { say(msg2, 'Имя ящика: 2–32 латинских буквы, цифры, точка или дефис.', 'err'); return; }
+    if (!/^[a-zA-Z0-9._-]{2,32}$/.test(alias)) { say(msg2, 'Имя ящика: 2–32 латинские буквы, цифры, точка или дефис.', 'err'); return; }
     if (!email || email.indexOf('@') < 0) { say(msg2, 'Укажите почту для восстановления.', 'err'); return; }
     if (password.length < 8) { say(msg2, 'Пароль должен быть не короче 8 символов.', 'err'); return; }
+    if (regForm.elements.agree && !regForm.elements.agree.checked) { say(msg2, 'Нужно принять условия использования.', 'err'); return; }
     var btn = regForm.querySelector('button[type="submit"]');
     busy(btn, true); say(msg2, 'Создаём ящик…');
     Auth.call('auth/register', {
-      method: 'POST',
+      method: 'POST', reloadOn401: false,
       body: { alias: alias, displayName: regForm.elements.displayName.value.trim(), email: email, password: password },
-      reloadOn401: false,
     })
       .then(function (d) {
         Auth.setToken(d.token);
-        showAccount(d.user || { alias: alias, email: email });
-        var extra = d.verifyLink ? ' Подтвердите почту для входа: ссылка показана ниже.' : '';
-        say(msg3, 'Ящик ' + alias + '@' + DOMAIN + ' создан и уже принимает письма.' + extra, 'ok');
-        guest.classList.add('hidden');
+        loadProfile();
+        say(msg3, 'Ящик ' + alias + '@' + DOMAIN + ' создан и уже принимает письма.' + (d.verifyLink ? ' Подтвердите почту для входа — ссылка ниже.' : ''), 'ok');
         if (d.verifyLink) {
-          var a = document.createElement('a');
-          a.href = d.verifyLink; a.textContent = 'Подтвердить адрес входа →';
-          a.style.display = 'inline-block'; a.style.marginTop = '8px';
+          var a = document.createElement('a'); a.href = d.verifyLink; a.textContent = 'Подтвердить адрес входа →'; a.style.display = 'inline-block'; a.style.marginTop = '8px';
           msg3.appendChild(document.createElement('br')); msg3.appendChild(a);
         }
+        toast('Ящик создан');
       })
       .catch(function (err) { say(msg2, err.message, 'err'); })
       .then(function () { busy(btn, false); });
   });
 
-  if (nameForm) nameForm.addEventListener('submit', function (e) {
+  nameForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = nameForm.elements.displayName.value.trim();
     var btn = nameForm.querySelector('button[type="submit"]');
     busy(btn, true);
     Auth.call('auth/profile', { method: 'POST', body: { displayName: v } })
-      .then(function (d) { showAccount(d.user || {}); say(msg3, 'Имя сохранено.', 'ok'); })
-      .catch(function (err) { say(msg3, err.message, 'err'); })
+      .then(function (d) { showAccount(d.user || {}); say(msgName, 'Имя сохранено.', 'ok'); toast('Имя сохранено'); })
+      .catch(function (err) { say(msgName, err.message, 'err'); })
       .then(function () { busy(btn, false); });
   });
 
@@ -322,14 +566,27 @@
     var btn = passForm.querySelector('button[type="submit"]');
     busy(btn, true);
     Auth.call('auth/password', { method: 'POST', body: { current: cur, password: next } })
-      .then(function () { passForm.reset(); say(msg3, 'Пароль изменён.', 'ok'); })
+      .then(function () { passForm.reset(); passForm.closest('.panel2').querySelectorAll('.meter').forEach(function (m) { paintMeter(m, ''); }); say(msg3, 'Пароль изменён.', 'ok'); toast('Пароль изменён'); })
       .catch(function (err) { say(msg3, err.message, 'err'); })
       .then(function () { busy(btn, false); });
   });
 
-  logoutBtn.addEventListener('click', function () { Auth.logout(); });
+  $('logout').addEventListener('click', function () { Auth.logout(); });
+  $('logout2').addEventListener('click', function () { Auth.logout(); });
+  $('qaCopy').addEventListener('click', function () { copyText(user && user.alias ? withDomain(user.alias) : '', 'Адрес скопирован'); });
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-copy');
+      var v = k === 'alias' ? shortName(user && user.alias) : k === 'address' ? withDomain(user && user.alias) : k === 'email' ? (user && user.email) : (user && user.id);
+      copyText(String(v || ''), 'Скопировано');
+    });
+  });
+  document.querySelectorAll('#idNav a').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); location.hash = a.getAttribute('data-view'); showView(a.getAttribute('data-view')); });
+  });
 
   /* ---------- старт ---------- */
+  setTimeout(loaded, 2000);
   pick(false);
   loadProfile();
 })();
