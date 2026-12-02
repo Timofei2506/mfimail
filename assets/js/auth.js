@@ -181,8 +181,8 @@ var Auth = (function () {
         .then(function (d) {
           var extra = d.resetLink
             ? '<br>Письма пока не отправляются — ссылка для смены пароля: <a href="' + d.resetLink + '">открыть</a> (действует час).'
-            : '';
-          done(msg, 'Если такой адрес зарегистрирован, ссылка отправлена.' + extra);
+            : (d.mail && d.mail.sent ? '<br>Письмо отправлено на ' + f.val('email').replace(/[@]/g, '&#64;') + ' — проверьте ящик.' : '');
+          done(msg, 'Если такой адрес зарегистрирован, ссылка для сброса отправлена на него.' + extra);
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
         .then(function () { busy(f.btn, false); });

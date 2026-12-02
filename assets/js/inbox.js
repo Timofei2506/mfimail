@@ -277,16 +277,99 @@
     return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  /* ---------- тёмная тема для HTML-писем ----------
+     Письмо рендерится в iframe (sandbox, без скриптов и same-origin). В srcdoc внедряется:
+     • <style> с тёмным фоном и читаемой типографикой (с !important — перекрывает стили письма);
+     • перекраска явных цветов: светлые фоны → прозрачные, тёмный текст → светлый, рамки → серые
+       (атрибуты style/bgcolor/color и текст <style>-блоков);
+     • все ссылки открываются в новой вкладке (target=_blank), sandbox разрешает popups. */
+  var NAMED = { white: [255, 255, 255], black: [0, 0, 0], silver: [192, 192, 192], gray: [128, 128, 128], grey: [128, 128, 128], darkgray: [169, 169, 169], darkgrey: [169, 169, 169], lightgray: [211, 211, 211], lightgrey: [211, 211, 211], dimgray: [105, 105, 105], dimgrey: [105, 105, 105], red: [255, 0, 0], darkred: [139, 0, 0], maroon: [128, 0, 0], blue: [0, 0, 255], navy: [0, 0, 128], darkblue: [0, 0, 139], midnightblue: [25, 25, 112], green: [0, 128, 0], darkgreen: [0, 100, 0], lime: [0, 255, 0], limegreen: [50, 205, 50], forestgreen: [34, 139, 34], seagreen: [46, 139, 87], teal: [0, 128, 128], orange: [255, 165, 0], darkorange: [255, 140, 0], purple: [128, 0, 128], indigo: [75, 0, 130], violet: [238, 130, 238], magenta: [255, 0, 255], fuchsia: [255, 0, 255], yellow: [255, 255, 0], gold: [255, 215, 0], cyan: [0, 255, 255], aqua: [0, 255, 255], brown: [165, 42, 42], sienna: [160, 82, 45], ivory: [255, 255, 240], snow: [255, 250, 250], mintcream: [245, 255, 250], ghostwhite: [248, 248, 255], whitesmoke: [245, 245, 245], gainsboro: [220, 220, 220], cornsilk: [255, 248, 220], beige: [245, 245, 220], oldlace: [253, 245, 230], floralwhite: [255, 250, 240], honeydew: [240, 255, 240], lavenderblush: [255, 240, 245], seashell: [255, 245, 238], aliceblue: [240, 248, 255], antiquewhite: [250, 235, 215], papayawhip: [255, 239, 213], blanchedalmond: [255, 235, 205], bisque: [255, 228, 196], peachpuff: [255, 218, 185], navajowhite: [255, 222, 173], lemonchiffon: [255, 250, 205], lightcyan: [224, 255, 255], lightyellow: [255, 255, 224], mistyrose: [255, 228, 225], lavender: [230, 230, 250], lightsteelblue: [176, 196, 222], lightblue: [173, 216, 230], powderblue: [176, 224, 230], palegreen: [152, 251, 152], paleturquoise: [175, 238, 238], palegoldenrod: [238, 232, 170], khaki: [240, 230, 140], tan: [210, 180, 140], chocolate: [210, 105, 30], peru: [205, 133, 63], crimson: [220, 20, 60], firebrick: [178, 34, 34], tomato: [255, 99, 71], coral: [255, 127, 80], salmon: [250, 128, 114], lightsalmon: [255, 160, 122], darksalmon: [233, 150, 122], steelblue: [70, 130, 180], royalblue: [65, 105, 225], dodgerblue: [30, 144, 255], deepskyblue: [0, 191, 255], skyblue: [135, 206, 235], cornflowerblue: [100, 149, 237], mediumslateblue: [123, 104, 238], slateblue: [106, 90, 205], mediumpurple: [147, 112, 219], orchid: [218, 112, 214], plum: [221, 160, 221], pink: [255, 192, 203], lightpink: [255, 182, 193], hotpink: [255, 105, 180], deeppink: [255, 20, 147], darkviolet: [148, 0, 211], darkmagenta: [139, 0, 139], saddlebrown: [139, 69, 19], darkslategray: [47, 79, 79], darkslategrey: [47, 79, 79], slategray: [112, 128, 144], slategrey: [112, 128, 144], lightslategray: [119, 136, 153], lightslategrey: [119, 136, 153], mediumseagreen: [60, 179, 113], springgreen: [0, 255, 127], mediumaquamarine: [102, 205, 170], turquoise: [64, 224, 208], darkturquoise: [0, 206, 209], darkcyan: [0, 139, 139], darkolivegreen: [85, 107, 47], olivedrab: [107, 142, 35], yellowgreen: [154, 205, 50], lawngreen: [124, 252, 0], chartreuse: [127, 255, 0], darkkhaki: [189, 183, 107], goldenrod: [218, 165, 32], darkgoldenrod: [184, 134, 11], burlywood: [222, 184, 135], rosybrown: [188, 143, 143], indianred: [205, 92, 92], lightcoral: [240, 128, 128], darkseagreen: [143, 188, 143], mediumturquoise: [72, 209, 204], aquamarine: [127, 255, 212], thistle: [216, 191, 216], linen: [250, 240, 230], wheat: [245, 222, 179], moccasin: [255, 228, 181], navajowhite2: [255, 222, 173] };
+  function parseColor(c) {
+    c = String(c == null ? '' : c).trim().toLowerCase();
+    if (!c || c === 'transparent' || c === 'inherit' || c === 'initial' || c === 'currentcolor') return null;
+    var m = /^#([0-9a-f]{3,8})$/.exec(c);
+    if (m) { var h = m[1]; if (h.length < 5) h = h.split('').map(function (x) { return x + x; }).join(''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+    m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c); if (m) return [+m[1], +m[2], +m[3]];
+    m = /^rgba?\(\s*([\d.]+)%[,\s]+([\d.]+)%[,\s]+([\d.]+)%/.exec(c); if (m) return [+m[1] * 2.55, +m[2] * 2.55, +m[3] * 2.55];
+    return NAMED[c] || null;
+  }
+  function lum(rgb) { return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255; }
+  var COLOR_TOKEN = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|[a-z]+/gi;
+  /* перекраска одного значения CSS-свойства */
+  function fixValue(prop, val) {
+    var p = prop.toLowerCase();
+    var isBg = p === 'background' || p === 'background-color' || p === 'background-image' && false;
+    var isColor = p === 'color' || p === '-webkit-text-fill-color';
+    var isBorder = p.indexOf('border') === 0 && !/^(border-(top|right|bottom|left)?\s*(width|style|radius))/.test(p) || /^outline(-color)?$/.test(p);
+    if (!isBg && !isColor && !isBorder) return val;
+    return val.replace(COLOR_TOKEN, function (tok) {
+      if (/^(url|none|repeat|no-repeat|solid|dashed|dotted|transparent|inherit|initial|important|left|right|top|bottom|center|cover|contain|fixed|scroll|local|px|em|rem|%|thin|medium|thick|double|groove|ridge|inset|outset|linear|radial|gradient|deg|to|from|in|at|var|calc|rgb|rgba|hsl|hsla)$/.test(tok) && !NAMED[tok]) return tok;
+      var rgb = parseColor(tok); if (!rgb) return tok;
+      var L = lum(rgb);
+      if (isBg) return L > 0.5 ? 'transparent' : tok;
+      if (isColor) return L < 0.5 ? '#e6e6ea' : tok;
+      return L > 0.5 ? '#2a2a33' : tok;
+    });
+  }
+  var DECL_RE = /([\w-]+)\s*:\s*([^;}]+)/g;
+  function fixStyleText(css) {
+    return String(css).replace(DECL_RE, function (all, prop, val) {
+      var v = val.trim(); if (!v) return all;
+      var nv = fixValue(prop, v);
+      return nv === v ? all : prop + ': ' + nv;
+    });
+  }
+  function fixStyleAttr(style) {
+    var out = []; String(style || '').split(';').forEach(function (decl) {
+      var i = decl.indexOf(':'); if (i < 0) { if (decl.trim()) out.push(decl); return; }
+      var prop = decl.slice(0, i).trim(), val = decl.slice(i + 1).trim();
+      out.push(prop + ': ' + fixValue(prop, val));
+    });
+    return out.join('; ');
+  }
+  var MAIL_CSS = ':root{color-scheme:dark}' +
+    'html,body{background:#0b0b0e !important;color:#e6e6ea !important;}' +
+    'body{margin:0 !important;padding:22px 26px 36px !important;width:auto !important;max-width:100% !important;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;font-size:15px !important;line-height:1.65 !important;-webkit-text-size-adjust:100%;}' +
+    'img{max-width:100%;height:auto}' +
+    'a{color:#e0b566}' +  /* без !important: явные цвета кнопок письма сохраняются */
+    'table{max-width:100% !important}' +
+    'pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}' +
+    'hr{border:0;border-top:1px solid #2a2a33;margin:18px 0}' +
+    'h1,h2,h3,h4{color:#f3f3f5;line-height:1.3}' +
+    'blockquote{border-left:3px solid #2a2a33;margin:0;padding-left:14px;color:#a8a8b0}' +
+    '*{scrollbar-width:thin}';
+  function darkSrcdoc(html) {
+    var d = document.implementation.createHTMLDocument('');
+    try { d.documentElement.innerHTML = String(html); } catch (e) { return '<!doctype html><html><head><style>' + MAIL_CSS + '</style></head><body><pre>' + esc(String(html)) + '</pre></body></html>'; }
+    /* скрипты убираем (sandbox их и так не пускает) */
+    d.querySelectorAll('script, meta[name="color-scheme"], base').forEach(function (n) { n.remove(); });
+    d.querySelectorAll('style').forEach(function (n) { n.textContent = fixStyleText(n.textContent); });
+    var all = d.querySelectorAll('[style], [bgcolor], [color], font[color], a[href]');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.hasAttribute('style')) { var ns = fixStyleAttr(el.getAttribute('style')); if (ns) el.setAttribute('style', ns); else el.removeAttribute('style'); }
+      if (el.hasAttribute('bgcolor')) { var bg = parseColor(el.getAttribute('bgcolor')); if (!bg || lum(bg) > 0.5) el.removeAttribute('bgcolor'); else el.setAttribute('bgcolor', '#141418'); }
+      if (el.hasAttribute('color')) { var c = parseColor(el.getAttribute('color')); if (!c || lum(c) < 0.5) el.setAttribute('color', '#e6e6ea'); }
+      if (el.tagName === 'A' && el.hasAttribute('href')) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer nofollow'); }
+    }
+    var head = d.head || d.documentElement;
+    var st = d.createElement('style'); st.textContent = MAIL_CSS; head.insertBefore(st, head.firstChild);
+    var vp = d.createElement('meta'); vp.name = 'viewport'; vp.content = 'width=device-width, initial-scale=1'; head.insertBefore(vp, head.firstChild);
+    var cs = d.createElement('meta'); cs.name = 'color-scheme'; cs.content = 'dark'; head.insertBefore(cs, head.firstChild);
+    return '<!doctype html>' + d.documentElement.outerHTML;
+  }
   function renderBody(m) {
     if (!el.rBody) return;
     var useHtml = prefs.body === 'html' && m.html;
     el.rBody.innerHTML = '';
+    el.rBody.classList.toggle('is-html', !!useHtml);
     if (useHtml) {
       var frame = document.createElement('iframe');
-      frame.setAttribute('sandbox', '');
+      frame.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox allow-forms');
       frame.setAttribute('referrerpolicy', 'no-referrer');
       frame.setAttribute('title', 'Текст письма');
-      frame.srcdoc = m.html;
+      frame.setAttribute('loading', 'eager');
+      frame.srcdoc = darkSrcdoc(m.html);
       el.rBody.appendChild(frame);
     } else {
       var pre = document.createElement('pre');

@@ -30,7 +30,7 @@
     { id: 'pro',   name: 'MfiSerli 1.0 Pro',   short: 'Pro',   tagline: 'Сложные задачи',            desc: 'Анализ, планирование, рассуждения по шагам',       speed: 2, depth: 3, reasoning: true,  supportsReasoning: true,  locked: true,  free: false },
     { id: 'giga',  name: 'MfiSerli 1.0 Giga',  short: 'Giga',  tagline: 'Максимальная глубина',      desc: 'Самые сложные задачи, длинные цепочки рассуждений', speed: 1, depth: 4, reasoning: true,  supportsReasoning: true,  locked: true,  free: false },
   ];
-  var LIMITS_DEFAULT = { prompt: 12000, files: 8, fileMb: 5, quotaMb: 100, rpm: 40 };
+  var LIMITS_DEFAULT = { prompt: 12000, files: 8, fileMb: 5, quotaMb: 30, ttlDays: 7, rpm: 40 };
 
   var I = {
     dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
@@ -59,6 +59,9 @@
     regen: '<svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     proj: '<svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
     shuffle: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 7h6M17 4l3 3-3 3M17 14l3 3-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plug: '<svg viewBox="0 0 24 24" fill="none"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 01-6 6 6 6 0 01-6-6zM12 18v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    branch: '<svg viewBox="0 0 24 24" fill="none"><circle cx="7" cy="6" r="2.2" stroke="currentColor" stroke-width="1.7"/><circle cx="7" cy="18" r="2.2" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="8" r="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M7 8.2v7.6M9.2 8.6c4 .4 5.6 1.6 5.6 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none"><path d="M13 3L5 14h6l-1 7 8-11h-6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
   };
 
   function $(id) { return document.getElementById(id); }
@@ -69,9 +72,12 @@
     accountBtn: $('accountBtn'), accountMenu: $('accountMenu'), menuName: $('menuName'), menuAlias: $('menuAlias'), logout: $('logoutBtn'),
     backBtn: $('backBtn'), title: $('convTitle'), meta: $('convMeta'), moreBtn: $('moreBtn'), dirBtn: $('dirBtn'), dirBtnN: $('dirBtnN'),
     aiDir: $('aiDir'), dirCount: $('dirCount'), dirSize: $('dirSize'), dirAdd: $('dirAdd'), dirClose: $('dirClose'), dirList: $('dirList'), dirBackdrop: $('dirBackdrop'),
+    storeDot: $('storeDot'), storeName: $('storeName'), storeQuota: $('storeQuota'), storeBarWrap: $('storeBarWrap'), storeBar: $('storeBar'), storeNote: $('storeNote'), sbBtn: $('sbBtn'),
+    sbModal: $('sbModal'), sbForm: $('sbForm'), menuStorage: $('menuStorage'), menuStorageState: $('menuStorageState'), sbUrl: $('sbUrl'), sbKey: $('sbKey'), sbBucket: $('sbBucket'), sbMsg: $('sbMsg'), sbSave: $('sbSave'), sbOff: $('sbOff'),
     scroll: $('scroll'), empty: $('emptyState'), heroBox: $('heroBox'), composerWrap: $('composerWrap'), sugg: $('sugg'), msgs: $('msgs'),
     composer: $('composer'), input: $('textInput'), sendBtn: $('sendBtn'), attachBtn: $('attachBtn'), fileInput: $('fileInput'), fileChips: $('fileChips'),
     modelBtn: $('modelBtn'), modelShort: $('modelShort'), modelMenu: $('modelMenu'), reasonBtn: $('reasonBtn'), imageBtn: $('imageBtn'),
+    connBtn: $('connBtn'), connCount: $('connCount'), connModal: $('connModal'), connBody: $('connBody'), connClose: $('connClose'),
     convMenu: $('convMenu'), dropZone: $('dropZone'), toast: $('toast'),
   };
 
@@ -83,7 +89,7 @@
     query: '', listSig: '', tab: 'all',
     files: [], pending: [],
     menuConv: null, menuProj: null, menuMode: 'conv', menuAnchor: null, confirmDel: false, confirmT: 0,
-    hero: true, leaving: false, dirOpen: true, dirPeek: false, booted: false,   /* dirPeek — панель выехала на узком экране по кнопке */
+    hero: true, leaving: false, dirOpen: true, dirPeek: false, booted: false, storage: null,   /* dirPeek — панель выехала на узком экране по кнопке */
   };
   var imgCache = {};          /* prompt|seed|w|h → objectURL */
 
@@ -107,6 +113,13 @@
   function fmtMs(ms) { if (!ms || ms < 0) return ''; if (ms < 1000) return Math.round(ms) + ' мс'; var s = ms / 1000; return (s < 10 ? s.toFixed(1) : Math.round(s)) + ' с'; }
   function fmtSize(n) { n = Number(n) || 0; return n < 1024 ? n + ' Б' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' КБ' : (n / 1048576).toFixed(1) + ' МБ'; }
   function fmtTime(ts) { var d = new Date(ts); var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function timeAgo(ts) {
+    var d = Math.max(0, Date.now() - (ts || 0)), m = Math.round(d / 60000);
+    if (m < 1) return 'только что';
+    if (m < 60) return m + ' ' + plural(m, 'минуту', 'минуты', 'минут') + ' назад';
+    var h = Math.round(m / 60); if (h < 24) return h + ' ' + plural(h, 'час', 'часа', 'часов') + ' назад';
+    var dd = Math.round(h / 24); return dd + ' ' + plural(dd, 'день', 'дня', 'дней') + ' назад';
+  }
   function fmtListTime(ts) {
     var d = new Date(ts), now = new Date();
     var day = function (x) { return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); };
@@ -144,43 +157,137 @@
   var saveT;
   function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 150); }
 
-  /* ---------- markdown-lite ---------- */
-  function inline(s) {
-    return esc(s)
-      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  /* ---------- markdown (уровень ChatGPT) ----------
+     Блоки: заголовки, абзацы (одиночный перенос = <br>), вложенные списки (ul/ol, чекбоксы),
+     цитаты (в т. числе многострочные и вложенные), таблицы GFM с выравниванием, ```-блоки
+     с языком и кнопкой «Копировать» (```terminal и ```image — специальные карточки), hr,
+     $$…$$ формулы. Инлайн: **жирный**, *курсив*, ~~зачёркнутый~~, `код`, [ссылки](…),
+     голые URL, ![картинки](https://…), $…$. Весь текст экранируется до разметки — HTML из
+     ответа модели не исполняется. */
+  var PH = '\u0001';
+  function inline(src) {
+    var ph = [];
+    function keep(html) { ph.push(html); return PH + (ph.length - 1) + PH; }
+    var s = esc(src);
+    /* экранированные последовательности: \* \_ \` \# */
+    s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g, function (_, c) { return keep(c); });   // экранированные символы разметки — как текст
+    var m;
+    /* формулы $$…$$ (в одной строке) и $…$ */
+    s = s.replace(/\$\$([^$\n]+)\$\$/g, function (_, f) { return keep('<span class="math math-block">' + f + '</span>'); });
+    s = s.replace(/(^|[^$\w])\$([^$\n]+)\$(?!\d)/g, function (_, pre, f) { return pre + keep('<span class="math">' + f + '</span>'); });
+    /* картинки и ссылки */
+    s = s.replace(/!\[([^\]\n]*)\]\((https?:\/\/[^\s)]+)\)/g, function (_, alt, u) { return keep('<img src="' + u.replace(/"/g, '%22') + '" alt="' + alt + '" loading="lazy" referrerpolicy="no-referrer">'); });
+    s = s.replace(/\[([^\]\n]+)\]\(<?((?:https?:\/\/|mailto:)[^\s)>]+)>?(?:\s+"[^"]*")?\)/g, function (_, t, u) { return keep('<a href="' + u.replace(/"/g, '%22') + '" target="_blank" rel="noopener noreferrer">' + inline(t) + '</a>'); });
+    /* код-спаны (после ссылок, чтобы `[x](y)` внутри `…` не разбиралось) */
+    s = s.replace(/`([^`\n]+)`/g, function (_, c) { return keep('<code>' + c + '</code>'); });
+    /* голые URL */
+    s = s.replace(/(^|[\s(])((?:https?:\/\/)[^\s<>()]+[^\s<>().,;:!?])/g, function (_, pre, u) { return pre + keep('<a href="' + u.replace(/"/g, '%22') + '" target="_blank" rel="noopener noreferrer">' + (u.length > 60 ? u.slice(0, 57) + '…' : u) + '</a>'); });
+    /* выделения */
+    s = s.replace(/\*\*\*([^*\n]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^\w*])\*([^*\n]+)\*(?=[^\w*]|$)/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?;:]|$)/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+    /* вернуть плейсхолдеры (содержимое ссылок уже обработано рекурсивно) */
+    for (var i = 0; i < 4 && s.indexOf(PH) >= 0; i++) s = s.replace(new RegExp(PH + '(\\d+)' + PH, 'g'), function (_, n) { return ph[+n]; });
+    return s;
   }
-  /* блоки ```terminal и ```image становятся карточками: данные — в data-атрибутах, исполняются после вставки в DOM */
+  function codeBlockHtml(body, lang) {
+    if (lang === 'terminal') return '<div class="term" data-cmds="' + esc(JSON.stringify(body.split('\n').map(function (l) { return l.trim(); }).filter(Boolean))) + '"></div>';
+    if (lang === 'image') return '<div class="imgcard" data-prompt="' + esc(body.trim().slice(0, 600)) + '"></div>';
+    var label = lang ? lang : 'code';
+    return '<div class="cb"><div class="cb-h"><span class="cb-lang">' + esc(label) + '</span><button type="button" class="cb-copy" title="Скопировать код">' + I.copy + 'Копировать</button></div><pre><code>' + esc(body) + '</code></pre></div>';
+  }
+  var LIST_RE = /^(\s*)(?:([-*+•])|(\d{1,4})[.)])\s+(.*)$/;
+  var TASK_RE = /^\[( |x|X)\]\s+(.*)$/;
+  function tableLines(lines, i) {
+    /* возвращает {rows:[[cell,…]], align:[…], next:i} если lines[i] — заголовок таблицы */
+    var sep = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+    if (i + 1 >= lines.length || !/\|/.test(lines[i]) || !sep.test(lines[i + 1])) return null;
+    var cells = function (l) { l = l.trim(); if (l[0] === '|') l = l.slice(1); if (l[l.length - 1] === '|') l = l.slice(0, -1); return l.split('|').map(function (c) { return c.trim(); }); };
+    var align = lines[i + 1].trim().replace(/^\||\|$/g, '').split('|').map(function (c) { c = c.trim(); return /^:-+:$/.test(c) ? 'center' : /^-+:$/.test(c) ? 'right' : /^:-+$/.test(c) ? 'left' : ''; });
+    var rows = [cells(lines[i])]; var j = i + 2;
+    while (j < lines.length && /\|/.test(lines[j]) && lines[j].trim()) { rows.push(cells(lines[j])); j++; }
+    return { rows: rows, align: align, next: j };
+  }
   function md(src) {
-    var lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
-    var out = '', para = [], list = null, inCode = false, code = [], lang = '';
-    function flush() { if (para.length) { out += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } }
-    function closeList() { if (list) { out += '</' + list + '>'; list = null; } }
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i], m, fm;
-      if ((fm = /^```[ \t]*([a-z0-9_-]*)/i.exec(line))) {
-        if (inCode) {
-          var body = code.join('\n'); code = []; inCode = false;
-          if (lang === 'terminal') out += '<div class="term" data-cmds="' + esc(JSON.stringify(body.split('\n').map(function (l) { return l.trim(); }).filter(Boolean))) + '"></div>';
-          else if (lang === 'image') out += '<div class="imgcard" data-prompt="' + esc(body.trim().slice(0, 600)) + '"></div>';
-          else out += '<pre><code>' + esc(body) + '</code></pre>';
-        }
-        else { flush(); closeList(); inCode = true; lang = (fm[1] || '').toLowerCase(); }
+    var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+    var out = '', para = [], i = 0, n = lines.length;
+    var listStack = [];          /* {tag:'ul'|'ol', indent} */
+    function flush() { if (para.length) { out += '<p>' + inline(para.join('\n')).replace(/\n/g, '<br>') + '</p>'; para = []; } }
+    function closeLists(toIndent) {
+      while (listStack.length && (toIndent == null || listStack[listStack.length - 1].indent > toIndent)) { var l = listStack.pop(); out += '</li></' + l.tag + '>'; if (listStack.length) out += ''; }
+    }
+    function closeAll() { flush(); closeLists(null); }
+    while (i < n) {
+      var line = lines[i], m;
+      /* ``` блок */
+      if ((m = /^```[ \t]*([\w+#-]*)/.exec(line))) {
+        closeAll();
+        var lang = (m[1] || '').toLowerCase(); var buf = []; i++;
+        while (i < n && !/^```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++; /* закрывающая ``` (или конец текста — блок остаётся открытым при стриминге) */
+        out += codeBlockHtml(buf.join('\n').replace(/\n$/, ''), lang);
         continue;
       }
-      if (inCode) { code.push(line); continue; }
-      if ((m = line.match(/^(#{1,3})\s+(.*)$/))) { flush(); closeList(); out += '<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>'; continue; }
-      if (/^\s*[-*•]\s+/.test(line)) { flush(); if (list !== 'ul') { closeList(); out += '<ul>'; list = 'ul'; } out += '<li>' + inline(line.replace(/^\s*[-*•]\s+/, '')) + '</li>'; continue; }
-      if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) { flush(); if (list !== 'ol') { closeList(); out += '<ol>'; list = 'ol'; } out += '<li' + (m[1] === '1' ? '' : ' value="' + m[1] + '"') + '>' + inline(m[2]) + '</li>'; continue; }
-      if (/^\s*(---+|\*\*\*+)\s*$/.test(line)) { flush(); closeList(); out += '<hr>'; continue; }
-      if (/^>\s?/.test(line)) { flush(); closeList(); out += '<blockquote>' + inline(line.replace(/^>\s?/, '')) + '</blockquote>'; continue; }
-      if (!line.trim()) { flush(); closeList(); continue; }
-      closeList(); para.push(line);
+      /* $$-блок (многострочный) */
+      if (/^\s*\$\$/.test(line)) {
+        closeAll(); i++;
+        var rest = line.replace(/^\s*\$\$/, ''), fb, closeAt = rest.indexOf('$$');
+        if (closeAt >= 0) { fb = rest.slice(0, closeAt); var tail = rest.slice(closeAt + 2).trim(); }
+        else { fb = rest; while (i < n && lines[i].indexOf('$$') < 0) { fb += '\n' + lines[i]; i++; } if (i < n) { var cl = lines[i].indexOf('$$'); var last = lines[i].slice(0, cl); if (last.trim()) fb += '\n' + last; tail = lines[i].slice(cl + 2).trim(); i++; } else tail = ''; }
+        out += '<div class="math math-block">' + esc(fb.trim()) + '</div>' + (tail ? '<p>' + inline(tail) + '</p>' : '');
+        continue;
+      }
+      /* таблица */
+      var tb = tableLines(lines, i);
+      if (tb) {
+        closeAll();
+        var h = '<div class="tbl-wrap"><table><thead><tr>';
+        tb.rows[0].forEach(function (c, k) { h += '<th' + (tb.align[k] ? ' style="text-align:' + tb.align[k] + '"' : '') + '>' + inline(c) + '</th>'; });
+        h += '</tr></thead>';
+        if (tb.rows.length > 1) { h += '<tbody>'; for (var r = 1; r < tb.rows.length; r++) { h += '<tr>'; for (var k = 0; k < tb.rows[0].length; k++) { var c = tb.rows[r][k] == null ? '' : tb.rows[r][k]; h += '<td' + (tb.align[k] ? ' style="text-align:' + tb.align[k] + '"' : '') + '>' + inline(c).replace(/<br>/g, '<br>') + '</td>'; } h += '</tr>'; } h += '</tbody>'; }
+        out += h + '</table></div>'; i = tb.next; continue;
+      }
+      /* заголовки, hr */
+      if ((m = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line))) { closeAll(); var hl = Math.min(4, m[1].length); out += '<h' + hl + '>' + inline(m[2]) + '</h' + hl + '>'; i++; continue; }
+      if (/^\s*(---+|\*\*\*+|___+)\s*$/.test(line)) { closeAll(); out += '<hr>'; i++; continue; }
+      /* цитата: собираем последовательные строки «> …», снимаем один уровень и рендерим рекурсивно */
+      if (/^>\s?/.test(line)) {
+        closeAll(); var q = [];
+        while (i < n && (/^>\s?/.test(lines[i]) || (/^\s*$/.test(lines[i]) && i + 1 < n && /^>\s?/.test(lines[i + 1])))) { q.push(lines[i].replace(/^>\s?/, '')); i++; }
+        out += '<blockquote>' + md(q.join('\n')) + '</blockquote>'; continue;
+      }
+      /* списки */
+      if ((m = LIST_RE.exec(line)) && line.trim()) {
+        flush();
+        var indent = m[1].replace(/\t/g, '    ').length;
+        var top = listStack[listStack.length - 1];
+        if (top && indent < top.indent) closeLists(indent);
+        top = listStack[listStack.length - 1];
+        var tag = m[2] ? 'ul' : 'ol';
+        if (!top) { var start = !m[2] && m[3] && m[3] !== '1' ? ' start="' + esc(m[3]) + '"' : ''; out += '<' + tag + start + '>'; listStack.push({ tag: tag, indent: indent, open: false, count: start ? Number(m[3]) - 1 : 0 }); top = listStack[listStack.length - 1]; }
+        else if (indent > top.indent + 1) { /* вложенный список внутри последнего <li> */ out = out.replace(/<\/li>\s*$/, ''); out += '<' + tag + '>'; listStack.push({ tag: tag, indent: indent, open: false, count: 0 }); top = listStack[listStack.length - 1]; }
+        else if (top.open) { out += '</li>'; }
+        top.count++;
+        var content = m[4], task = TASK_RE.exec(content);
+        var val = (!m[2] && m[3] && String(top.count) !== m[3]) ? ' value="' + esc(m[3]) + '"' : '';
+        var li = '<li' + val + '>';
+        if (task) li = '<li class="task"><label><input type="checkbox" disabled' + (task[1] !== ' ' ? ' checked' : '') + '><span>' + inline(task[2]) + '</span></label>';
+        else li += inline(content);
+        out += li; top.open = true; i++;
+        /* продолжения пункта: строки с отступом больше уровня списка (не новые пункты) */
+        while (i < n && lines[i].trim() && !LIST_RE.test(lines[i]) && /^\s{1,}/.test(lines[i]) && lines[i].replace(/\t/g, '    ').match(/^\s*/)[0].length > indent && !/^(#{1,6}\s|>|```)/.test(lines[i])) { out += '<br>' + inline(lines[i].trim()); i++; }
+        continue;
+      }
+      /* пустая строка */
+      if (!line.trim()) { closeAll(); i++; continue; }
+      /* обычный текст (если внутри списка — продолжение последнего пункта без отступа: закрываем список) */
+      if (listStack.length) closeLists(null);
+      para.push(line); i++;
     }
-    if (inCode && code.length) out += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
-    flush(); closeList();
+    if (para.length) flush();
+    closeLists(null);
     return out;
   }
 
@@ -715,6 +822,113 @@
     el.dirList.innerHTML = files.length ? files.map(function (f) { return chipHtml(f, { x: true, open: true }); }).join('')
       : '<div class="adir-empty">Файлов пока нет — прикрепите скрепкой, перетащите в окно или вставьте длинный текст (станет .txt). Текстовые файлы модель прочитает при ответе, а в терминале они доступны в <code>./files</code>.</div>';
   }
+  /* ---- хранилище: общее (30 МБ / 7 дней) или свой Supabase ---- */
+  function setStorage(r) { if (r && (r.backend || r.quotaMb != null)) st.storage = { backend: r.backend || (r.supabase ? 'supabase' : 't3'), quotaMb: r.quotaMb, ttlDays: r.ttlDays, used: r.used, usedMb: r.usedMb, supabase: r.supabase || null, backends: r.backends || null }; renderStore(); }
+  function renderStore() {
+    var s = st.storage; if (!el.storeName) return;
+    var own = s && s.backend === 'supabase' && s.supabase;
+    el.storeDot.className = 'adir-store-dot' + (own ? ' is-own' : (!s || s.backend === 'local' ? ' is-off' : ''));
+    if (el.menuStorageState) el.menuStorageState.textContent = own ? 'свой Supabase' : (s && s.backend === 'local' ? 'сервер (временно)' : 'общее, 30 МБ / 7 дней');
+    el.storeName.textContent = own ? ('Supabase · ' + s.supabase.bucket) : 'Общее хранилище';
+    var usedB = s && s.used != null ? s.used : (s && s.usedMb != null ? Math.round(s.usedMb * 1048576) : 0); var total = s && s.backend !== 'local' ? Number(s.quotaMb) : 0; var used = usedB / 1048576;
+    if (own) { el.storeQuota.textContent = fmtSize(usedB) + ' · без лимита'; el.storeBarWrap.hidden = true; el.storeNote.textContent = 'Файлы в вашем проекте ' + s.supabase.url.replace(/^https:\/\//, '') + ', ключ ' + s.supabase.keyHint + '. Хранение бессрочное.'; el.sbBtn.textContent = 'Настроить Supabase'; }
+    else if (s && s.backend === 'local') { el.storeQuota.textContent = ''; el.storeBarWrap.hidden = true; el.storeNote.textContent = 'Облачное хранилище временно недоступно — файлы хранятся на сервере.'; el.sbBtn.textContent = 'Подключить свой Supabase'; }
+    else { var pct = total ? Math.min(100, Math.round(used / total * 100)) : 0; el.storeQuota.textContent = fmtSize(usedB) + ' из ' + total + ' МБ'; el.storeBarWrap.hidden = false; el.storeBar.style.width = pct + '%'; el.storeBarWrap.className = 'adir-store-bar' + (pct >= 100 ? ' is-full' : pct >= 80 ? ' is-high' : ''); el.storeNote.textContent = 'Файлы хранятся ' + (s && s.ttlDays || 7) + ' дней, затем удаляются автоматически.'; el.sbBtn.textContent = 'Подключить свой Supabase'; }
+  }
+  /* ============================ коннекторы ============================ */
+  var connState = { list: [], help: {}, busy: {}, focus: '' };
+  function connOf(kind) { for (var i = 0; i < connState.list.length; i++) if (connState.list[i].kind === kind) return connState.list[i]; return null; }
+  function renderConnBadge() {
+    var n = connState.list.filter(function (c) { return c.connected; }).length;
+    el.connCount.hidden = !n; if (n) el.connCount.textContent = n;
+    el.connBtn.classList.toggle('is-on', n > 0);
+  }
+  function loadConn() {
+    return call('ai/connectors').then(function (d) {
+      connState.list = (d && d.connectors) || []; connState.help = (d && d.help) || {}; renderConnBadge(); renderConn(); return d;
+    }, function () { connState.list = []; renderConnBadge(); });
+  }
+  function brandIco(kind) {
+    var t = document.getElementById('connIcons'); var n = t && t.content.querySelector('[data-kind="' + kind + '"]');
+    return n ? n.outerHTML : '';
+  }
+  function connCard(c) {
+    var h = connState.help[c.kind] || {};
+    var busy = connState.busy[c.kind];
+    var body;
+    if (busy === 'check') body = '<div class="cm-note"><span class="spin"></span> Проверяю токен…</div>';
+    else if (busy === 'drop') body = '<div class="cm-note">Отключаю…</div>';
+    else if (c.connected) body =
+      '<div class="cm-who"><span class="cm-login">' + esc(c.user || c.login) + '</span>' + (c.login && c.login !== c.user ? '<span class="cm-at">@' + esc(c.login) + '</span>' : '') + '<span class="cm-ok">' + (c.ok === false ? 'токен не принят' : 'подключено') + '</span></div>' +
+      '<div class="cm-hint-line">Токен ' + esc(c.hint || '') + (c.checkedAt ? ' · проверен ' + timeAgo(c.checkedAt) : '') + '</div>' +
+      (c.ok === false && c.error ? '<div class="cm-err">' + esc(c.error) + '</div>' : '') +
+      '<div class="cm-row"><button type="button" class="cm-btn" data-ccheck="' + c.kind + '">Проверить</button>' +
+        '<button type="button" class="cm-btn" data-creplace="' + c.kind + '">Заменить токен</button>' +
+        '<button type="button" class="cm-btn is-danger" data-cdrop="' + c.kind + '">Отключить</button></div>' +
+      ((c.meta && c.meta.publicRepos != null) ? '<div class="cm-tags"><span class="cm-tag">' + (c.meta.publicRepos || 0) + ' публичных репозиториев</span></div>' : '');
+    else body =
+      '<form class="cm-form" data-cform="' + c.kind + '">' +
+        '<label class="cm-lab" for="ct_' + c.kind + '">' + esc(h.tokenLabel || 'Токен') + '</label>' +
+        '<input class="cm-inp" id="ct_' + c.kind + '" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="' + esc(h.placeholder || '') + '">' +
+        '<div class="cm-hint-line">' + esc(h.hint || '') + ' ' + (h.url ? '<a href="' + esc(h.url) + '" target="_blank" rel="noopener noreferrer">Где взять токен</a>' : '') + '</div>' +
+        (h.scopes && h.scopes.length ? '<div class="cm-tags">' + h.scopes.map(function (x) { return '<span class="cm-tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+        '<div class="cm-row"><button type="submit" class="cm-btn is-primary"' + (connState.busy[c.kind] === 'save' ? ' disabled' : '') + '>' + (connState.busy[c.kind] === 'save' ? 'Проверяю…' : 'Подключить') + '</button></div>' +
+        '<div class="cm-err" hidden></div>' +
+      '</form>';
+    return '<section class="cm-card' + (c.connected ? ' is-on' : '') + '" data-kind="' + c.kind + '">' +
+      '<header class="cm-card-h">' + brandIco(c.kind) + '<div><h3>' + esc(c.name) + '</h3><span class="cm-host">' + esc(c.host) + '</span></div><span class="cm-state' + (c.connected ? ' is-on' : '') + '">' + (c.connected ? 'подключён' : 'не подключён') + '</span></header>' +
+      '<div class="cm-card-b">' + body + '</div></section>';
+  }
+  function renderConn() {
+    if (!el.connBody) return;
+    var list = connState.list;
+    if (!list || !list.length) list = [{ kind: 'github', name: 'GitHub', host: 'github.com', connected: false }, { kind: 'vercel', name: 'Vercel', host: 'vercel.com', connected: false }];
+    try { el.connBody.innerHTML = list.map(function (c) { return connCard(c); }).join(''); }
+    catch (e) { console.error('renderConn fail:', e && e.message); }
+    setTimeout(function () { var f = el.connBody.querySelector('[data-kind="' + connState.focus + '"] .cm-inp'); if (f) f.focus(); }, 20);
+  }
+  function openConn(kind) {
+    connState.focus = kind || ''; el.connModal.hidden = false; el.connBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    if (!connState.list.length) loadConn(); else renderConn();
+  }
+  function closeConn() { el.connModal.hidden = true; el.connBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; el.connBtn.focus(); }
+  function connErrOf(form, text) { var e = form && form.querySelector('.cm-err'); if (!e) return; e.hidden = !text; if (text) e.textContent = text; }
+
+  async function openSb() {
+    var s = st.storage && st.storage.supabase;
+    el.sbUrl.value = s ? s.url : ''; el.sbKey.value = ''; el.sbBucket.value = s ? s.bucket : '';
+    el.sbOff.hidden = !s; el.sbMsg.hidden = true; el.sbSave.disabled = false;
+    el.sbModal.hidden = false; setTimeout(function () { (s ? el.sbBucket : el.sbUrl).focus(); }, 30);
+  }
+  function closeSb() { el.sbModal.hidden = true; }
+  function sbMsgShow(text, isOk) { el.sbMsg.hidden = !text; el.sbMsg.className = 'sb-msg ' + (isOk ? 'is-ok' : 'is-err'); el.sbMsg.textContent = text; }
+  async function saveStorage(body, method) {
+    el.sbSave.disabled = true; sbMsgShow(method === 'DELETE' ? 'Отключаю…' : 'Проверяю доступ к бакету…', true);
+    try {
+      var r = await call('ai/storage', { method: method || 'PUT', body: body });
+      if (!r || r.ok === false) throw new Error((r && r.error) || 'сервер не принял настройки');
+      var fl = await call('ai/files'); if (fl && Array.isArray(fl.files)) { st.files = fl.files; setStorage(fl); renderDir(); }
+      sbMsgShow(method === 'DELETE' ? 'Своё хранилище отключено — файлы снова идут в общее.' : 'Готово: новые файлы сохраняются в ваш Supabase.', true);
+      setTimeout(closeSb, 700); toast(method === 'DELETE' ? 'Supabase отключён' : 'Supabase подключён');
+    } catch (e) { sbMsgShow(e.message || 'ошибка', false); }
+    finally { el.sbSave.disabled = false; }
+  }
+  if (el.sbBtn) {
+    el.sbBtn.addEventListener('click', openSb);
+    el.sbModal.addEventListener('click', function (e) { if (e.target.closest('[data-sb-close]')) closeSb(); });
+    el.sbForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var url = el.sbUrl.value.trim(), key = el.sbKey.value.trim(), bucket = el.sbBucket.value.trim();
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return sbMsgShow('URL проекта выглядит так: https://xxxx.supabase.co', false);
+      if (!key && el.sbOff.hidden) return sbMsgShow('Вставьте ключ проекта', false);
+      if (!/^[a-z0-9][a-z0-9_-]{1,99}$/i.test(bucket)) return sbMsgShow('Имя бакета: латиница, цифры, «-» и «_»', false);
+      saveStorage({ url: url, key: key, bucket: bucket }, 'PUT');
+    });
+    el.sbOff.addEventListener('click', function () { saveStorage(null, 'DELETE'); });
+    if (el.menuStorage) el.menuStorage.addEventListener('click', function (e) { e.stopPropagation(); closeMenus(); openSb(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.sbModal.hidden) closeSb(); });
+  }
   function toggleDir(force) {
     if (window.innerWidth <= 1100) st.dirPeek = typeof force === 'boolean' ? force : !st.dirPeek; else st.dirOpen = typeof force === 'boolean' ? force : !st.dirOpen;
     save(); renderDir();
@@ -878,9 +1092,33 @@
         '<span class="ab-state">' + (running ? '<span class="spin"></span>' : I.check) + '</span></summary>' +
       '<div class="ab-reason-text">' + esc(m.reasoning || '') + '</div></details>';
   }
+  function connBlocks(m) {
+    var a = m.actions || {}, out = '';
+    Object.keys(a).forEach(function (id) {
+      var x = a[id]; if (!x || (x.kind !== 'conn' && x.kind !== 'wait')) return;
+      var running = x.status === 'running';
+      var isErr = x.status === 'error';
+      var items = x.items || [];
+      var open = running || !!x.open;
+      out += '<details class="ab ab-conn' + (open ? ' is-open' : '') + (isErr ? ' is-err' : '') + '" data-ab="conn" data-call="' + esc(id) + '"' + (open ? ' open data-auto="1"' : '') + '>' +
+        '<summary><span class="ab-ico">' + (String(x.tool || '').indexOf('vercel') === 0 ? I.bolt : I.branch) + '</span><b>' + esc(x.title || 'Коннектор') + '</b>' +
+          '<span class="ab-sub">' + esc(x.summary || (items.length ? items.length + ' ' + plural(items.length, 'запись', 'записи', 'записей') : '')) + (running ? (x.summary ? ' · ' : '') + 'запрашиваю…' : '') + '</span>' +
+          '<span class="ab-state">' + (running ? '<span class="spin"></span>' : (isErr ? I.err : I.check)) + '</span></summary>' +
+        (isErr ? '<div class="ab-err">' + esc(x.error || 'не удалось получить данные') + (x.needsConnect ? ' <button type="button" class="ab-connect" data-connect="' + esc(x.needsConnect) + '">Подключить</button>' : '') + '</div>' :
+          (items.length ? '<ul class="ab-list ab-conn-list">' + items.map(function (it) {
+            return '<li><span class="fn">' + esc(it.name || '') + '</span>' + (it.sub ? '<span class="fs ab-sub2">' + esc(it.sub) + '</span>' : '') + (it.right ? '<span class="fr">' + esc(it.right) + '</span>' : '') + '</li>';
+          }).join('') + '</ul>' : (x.summary ? '<div class="ab-err ab-okline">' + esc(x.summary) + '</div>' : ''))) +
+        ((x.actions && x.actions.length && !running && !isErr) ? '<div class="ab-more">' + x.actions.map(function (ac, i) {
+          return '<button type="button" class="ai-act" data-tool="' + esc(ac.tool || '') + '" data-args="' + esc(JSON.stringify(ac.args || {})) + '">' + esc(ac.label || 'Открыть') + '</button>';
+        }).join('') + '</div>' : '') +
+        '</details>';
+    });
+    return out;
+  }
   function blocksHtml(m) {
     var h = filesBlock(m);
     if (m.reasoning || (m.status === 'running' && m.reasoningStarted)) h += reasonBlock(m);
+    h += connBlocks(m);
     return h ? '<div class="ab-wrap">' + h + '</div>' : '';
   }
   function updateBlocks(m) {
@@ -1007,6 +1245,16 @@
       body.classList.remove('is-loading'); body.classList.add('is-error'); if (note) note.textContent = 'Не удалось: ' + (e.message || 'ошибка');
     }
   }
+  function renderMsgText(m) {
+    var n = nodeOf(m.id); if (!n) return;
+    var t = n.querySelector('.ai-text'); if (!t) return;
+    var scroll = el.scroll, nearBottom = scroll ? (scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 90) : true;
+    var txt = m.content ? md(m.content) : '';
+    t.innerHTML = txt;
+    t.classList.toggle('is-empty', !txt);
+    n.classList.toggle('is-streaming', m.status === 'running');
+    if (scroll && nearBottom) toBottom(false);
+  }
   function updateText(m) {
     var n = nodeOf(m.id); if (!n) return;
     var t = n.querySelector('.ai-text'); if (!t) return;
@@ -1028,10 +1276,12 @@
       if (!ev.reasoning) m.reasoning = '';
       return;
     }
+    if (ev.type === 'artefact-reset') { m.content = ''; m.answerStarted = false; m.artefactReset = true; renderMsgText(m); return; }   /* после вызова инструмента клиент перерисовывает ответ с нуля */
     if (ev.type === 'action') {
       m.actions = m.actions || {};
       var a = m.actions[ev.id] || (m.actions[ev.id] = { id: ev.id, kind: ev.kind, title: ev.title, status: 'running' });
       if (ev.title) a.title = ev.title; if (ev.status) a.status = ev.status; if (ev.ms != null) a.ms = ev.ms; if (ev.items) a.items = ev.items;
+      if (ev.summary != null) a.summary = ev.summary; if (ev.error != null) a.error = ev.error; if (ev.needsConnect) a.needsConnect = ev.needsConnect; if (ev.actions) a.actions = ev.actions; if (ev.tool) a.tool = ev.tool;
       if (ev.id === 'think' && ev.status === 'running') m.reasoningStarted = true;
       if (ev.status === 'done' && !m.userToggled) { m.openFiles = false; m.reasonOpen = false; }
       updateBlocks(m);
@@ -1049,6 +1299,12 @@
     if (ev.type === 'delta') {
       if (!m.answerStarted) { m.answerStarted = true; if (m.reasoningStarted) m.reasonMs = m.reasonMs || (Date.now() - m.reasonT0); var n2 = nodeOf(m.id); if (n2) { n2.classList.add('is-streaming'); var det2 = n2.querySelector('.ab-reason'); if (det2) det2.open = false; } }
       m.content = (m.content || '') + ev.delta;
+      /* модель может решить вызвать коннектор: служебную строку @@tool в тексте не показываем */
+      if (m.content.indexOf('@@tool') >= 0) m.content = m.content.replace(/\n?\s*@@tool[\s\S]*$/, '');
+      else if (!m.artefactReset) {
+        var tail = m.content.slice(-220);                       /* модель написала вызов без «@@tool» — эту строку не показываем */
+        if (/(^|\n)[ \t]*(?:(?:вызываю|запрашиваю|использую|вызов|call(?:ing)?|tool)[ \t]*[:—-]?[ \t]*)?(github|vercel)\.(whoami|repos|repo|issues|issue|commits|projects|project|deployments|deployment|domains)[ \t]*(\{[^\n]*\})?[ \t]*$/.test(tail) || /(^|\n)[ \t]*(github|vercel)\.(whoami|repos|repo|issues|issue|commits|projects|project|deployments|deployment|domains)[ \t]*\{[^\n]*$/.test(tail)) m.content = m.content.replace(/(^|\n)[ \t]*[^\n]*$/, '');
+      }
       scheduleText(m);
       return;
     }
@@ -1057,6 +1313,7 @@
   }
   function finish(m, patch) {
     Object.assign(m, patch);
+    if (patch && patch.status) m.artefactReset = false;
     if (patch.status === 'done' && !m.ms) m.ms = Date.now() - (m.at || Date.now());
     refreshNode(m);
   }
@@ -1202,8 +1459,13 @@
     if (on) toast('Режим рисунка: опишите, что нарисовать');
   }
   function copyText(text) {
-    try { navigator.clipboard.writeText(text).then(function () { toast('Скопировано'); }, function () { toast('Не удалось скопировать', true); }); }
-    catch (e) { toast('Не удалось скопировать', true); }
+    function done() { toast('Скопировано'); }
+    function fail() {
+      var ok = false;
+      try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) {}
+      ok ? done() : toast('Не удалось скопировать', true);
+    }
+    try { navigator.clipboard.writeText(text).then(done, fail); } catch (e) { fail(); }
   }
   function syncTabs() {
     el.tabs.querySelectorAll('.as-tab').forEach(function (b) { var on = b.getAttribute('data-tab') === st.tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
@@ -1276,6 +1538,45 @@
     el.modelMenu.addEventListener('click', function (e) { var b = e.target.closest('[data-model]'); if (b) { setModel(b.getAttribute('data-model')); if (!el.modelMenu.hidden && !tier(b.getAttribute('data-model')).locked) closeMenus(); } e.stopPropagation(); });
     el.reasonBtn.addEventListener('click', function () { setReasoning(!(el.reasonBtn.getAttribute('aria-pressed') === 'true')); });
     el.imageBtn.addEventListener('click', function () { setImageMode(el.imageBtn.getAttribute('aria-pressed') !== 'true'); el.input.focus(); });
+    el.connBtn.addEventListener('click', function () { if (el.connModal.hidden) openConn(''); else closeConn(); });
+    el.connClose.addEventListener('click', closeConn);
+    el.connModal.addEventListener('click', function (e) { if (e.target === el.connModal) closeConn(); el.connBtn.setAttribute('aria-expanded', String(!el.connModal.hidden)); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.connModal.hidden) { e.stopPropagation(); closeConn(); } }, true);
+    el.connBody.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cdrop],[data-creplace],[data-ccheck]'); if (!b) return;
+      var kind = b.getAttribute('data-cdrop') || b.getAttribute('data-creplace') || b.getAttribute('data-ccheck');
+      if (b.hasAttribute('data-creplace')) { connState.list = connState.list.map(function (c) { return c.kind === kind ? Object.assign({}, c, { connected: false }) : c; }); renderConn(); return; }
+      if (b.hasAttribute('data-cdrop')) {
+        if (!(connState.confirmDrop === kind && Date.now() - (connState.confirmT || 0) < 4000)) {
+          connState.confirmDrop = kind; connState.confirmT = Date.now(); b.textContent = 'Точно отключить?'; b.classList.add('is-armed');
+          setTimeout(function () { if (connState.confirmT) { connState.confirmDrop = ''; renderConn(); } }, 4200); return;
+        }
+        connState.confirmDrop = ''; connState.busy[kind] = 'drop'; renderConn();
+        call('ai/connectors/' + kind, { method: 'DELETE' }).then(function (d) { connState.busy[kind] = ''; connState.list = (d && d.connectors) || []; renderConnBadge(); renderConn(); toast('Коннектор ' + kind + ' отключён'); }, function () { connState.busy[kind] = ''; renderConn(); toast('Не удалось отключить', true); });
+        return;
+      }
+      if (b.hasAttribute('data-ccheck')) {
+        connState.busy[kind] = 'check'; renderConn();
+        call('ai/connectors/check', { method: 'POST', body: { kind: kind } }).then(function (d) {
+          connState.busy[kind] = ''; if (d && d.connector) connState.list = connState.list.map(function (c) { return c.kind === kind ? d.connector : c; });
+          renderConn(); if (d && d.connector && d.connector.ok) toast('Токен в порядке');
+        }, function (e) { connState.busy[kind] = ''; renderConn(); toast((e && e.message) || 'Токен не принят', true); });
+      }
+    });
+    el.connBody.addEventListener('submit', function (e) {
+      var f = e.target.closest('[data-cform]'); if (!f) return; e.preventDefault();
+      var kind = f.getAttribute('data-cform'), inp = f.querySelector('.cm-inp'), token = (inp && inp.value || '').trim();
+      if (token.length < 8) { connErrOf(f, 'Вставьте токен целиком — он длиннее 8 символов.'); return; }
+      connState.busy[kind] = 'save'; var btn = f.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'Проверяю…'; }
+      call('ai/connectors', { method: 'POST', body: { kind: kind, token: token } }).then(function (d) {
+        connState.busy[kind] = '';
+        if (d && d.connector) connState.list = connState.list.map(function (c) { return c.kind === kind ? d.connector : c; });
+        renderConnBadge(); renderConn(); toast((d && d.connector && d.connector.name ? d.connector.name : 'Сервис') + ' подключён');
+      }, function (err) {
+        connState.busy[kind] = ''; if (btn) { btn.disabled = false; btn.textContent = 'Подключить'; }
+        connErrOf(f, (err && (err.error || err.message)) || 'Токен не принят');
+      });
+    });
     el.dirAdd.addEventListener('click', function (e) { e.stopPropagation(); el.fileInput.click(); });
     el.dirBtn.addEventListener('click', function () { toggleDir(); });
     el.dirClose.addEventListener('click', function () { toggleDir(false); });
@@ -1287,6 +1588,34 @@
     el.dirList.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var chip = e.target.closest('[data-file]'); if (chip) { e.preventDefault(); openFile(chip.getAttribute('data-file')); } } });
     el.msgs.addEventListener('click', function (e) {
       var chip = e.target.closest('.msg.user [data-file]'); if (chip) { openFile(chip.getAttribute('data-file')); return; }
+      var tbtn = e.target.closest('[data-tool]');
+      if (tbtn) {
+        var n0 = tbtn.closest('.msg'), m0 = n0 && findMsg(n0.getAttribute('data-id')); if (!m0) return;
+        var tool = tbtn.getAttribute('data-tool'), targs = {};
+        try { targs = JSON.parse(tbtn.getAttribute('data-args') || '{}') || {}; } catch (e2) {}
+        var block = tbtn.closest('.ab-conn'); var id0 = block && block.getAttribute('data-call');
+        var a0 = id0 && m0.actions && m0.actions[id0]; if (!a0) return;
+        a0.status = 'running'; a0.summary = ''; a0.error = ''; a0.items = []; updateBlocks(m0); save();
+        call('ai/connectors/run', { method: 'POST', body: { tool: tool, args: targs } }).then(function (d) {
+          var r = d || {};
+          a0.status = r.ok ? 'done' : 'error'; a0.title = r.ok ? (r.title || tool) : 'Коннектор: ошибка';
+          a0.summary = r.summary || ''; a0.items = r.items || []; a0.error = r.ok ? '' : (r.error || 'ошибка'); a0.actions = r.actions || []; a0.tool = tool;
+          a0.open = true; updateBlocks(m0); save();
+          if (r.ok && r.text) { /* результат в беседу как короткая справка — модель увидит его в следующем вопросе */ }
+        }, function () { a0.status = 'error'; a0.error = 'нет связи с сервером'; updateBlocks(m0); });
+        return;
+      }
+      var conBtn = e.target.closest('[data-connect]');
+      if (conBtn) { openConn(conBtn.getAttribute('data-connect')); return; }
+      var cbtn = e.target.closest('.cb-copy');
+      if (cbtn) {
+        var codeEl = cbtn.closest('.cb').querySelector('code'); copyText(codeEl ? codeEl.innerText.replace(/\n$/, '') : '');
+        var lbl = cbtn.querySelector('.cb-copy-t') || cbtn;
+        var was = lbl.innerHTML; lbl.innerHTML = I.check + 'Скопировано';
+        clearTimeout(cbtn._t); cbtn._t = setTimeout(function () { lbl.innerHTML = was; }, 1400);
+        return;
+      }
+      var img = e.target.closest('.ai-text img'); if (img && img.src) { window.open(img.src, '_blank', 'noopener'); return; }
       var act = e.target.closest('[data-act]');
       if (act) {
         var n = act.closest('.msg'), m = n && findMsg(n.getAttribute('data-id')); if (!m) return;
@@ -1393,7 +1722,8 @@
         el.accountBtn.hidden = false;
       }
     } catch (e) {}
-    try { var fl = await call('ai/files'); if (fl && Array.isArray(fl.files)) { st.files = fl.files; renderDir(); remountTerminals(); } } catch (e) {}
+    try { var fl = await call('ai/files'); if (fl && Array.isArray(fl.files)) { st.files = fl.files; setStorage(fl); renderDir(); remountTerminals(); } } catch (e) {}
+    loadConn().catch(function () {});
     if (window.innerWidth > 900) el.input.focus();
   }
 
