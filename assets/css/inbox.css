@@ -10,6 +10,9 @@
 
 /* ---------- верхняя панель ---------- */
 
+/* предельная ширина каркаса почты: на широких экранах он центрируется, а не прижимается влево */
+:root { --mail-max: 1720px; }
+
 .mail-top {
   position: sticky;
   top: 0;
@@ -18,7 +21,8 @@
   align-items: center;
   gap: 14px;
   height: var(--top-h);
-  padding: 0 16px;
+  /* содержимое шапки выровнено с центрированным каркасом (см. .mail-shell) */
+  padding: 0 max(16px, calc((100% - var(--mail-max)) / 2 + 16px));
   background: var(--glass);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(14px) saturate(140%);
@@ -61,7 +65,7 @@
 .mt-addr:hover { border-color: var(--line-2); background: var(--surface-2); }
 .mt-addr[hidden] { visibility: hidden; }
 
-.mt-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.mt-right { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
 .mt-link {
   padding: 6px 10px;
   border-radius: 8px;
@@ -116,8 +120,12 @@
 /* ---------- каркас ---------- */
 
 .mail-shell {
+  /* на широком экране каркас не растягивается на всё поле: ограничен и центрирован */
   display: grid;
   grid-template-columns: 232px minmax(300px, 380px) minmax(0, 1fr);
+  width: 100%;
+  max-width: var(--mail-max);
+  margin: 0 auto;
   height: calc(100vh - var(--top-h));
   min-height: 0;
   overflow: hidden;

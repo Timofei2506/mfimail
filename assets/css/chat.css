@@ -71,6 +71,16 @@ body.page-chat { background: var(--bg); }
 .ct-brand .brand-mark { width: 24px; height: 24px; }
 .ct-brand span span { color: var(--muted-2); font-weight: 500; }
 .ct-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.ct-net {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-right: 4px; padding: 5px 9px;
+  border: 1px solid rgba(248, 113, 113, .3); border-radius: 999px;
+  background: rgba(248, 113, 113, .08); color: #fca5a5;
+  font-size: 11.5px; line-height: 1; white-space: nowrap;
+}
+.ct-net[hidden] { display: none; }
+.ct-net i { width: 6px; height: 6px; border-radius: 50%; background: #f87171; box-shadow: 0 0 0 3px rgba(248, 113, 113, .18); animation: ct-pulse 1.6s ease-in-out infinite; }
+@keyframes ct-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .ct-link {
   padding: 7px 11px;
   border-radius: 8px;

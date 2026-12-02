@@ -28,6 +28,7 @@
     modal: $('newModal'), newClose: $('newClose'), peerSearch: $('peerSearch'), peerResults: $('peerResults'),
     accountBtn: $('accountBtn'), accountMenu: $('accountMenu'), menuName: $('menuName'), menuAlias: $('menuAlias'), logout: $('logoutBtn'),
     toast: $('toast'),
+    netDot: $('netDot'), netText: $('netText'),
   };
 
   var st = {
@@ -42,6 +43,7 @@
     timer: null,
     lastTypingSent: 0,
     offline: false,
+    fails: 0,
     results: [],
     focusIdx: -1,
     firstRender: true,
@@ -112,12 +114,9 @@
     var path = 'chat/sync' + (!initial && st.since ? '?since=' + encodeURIComponent(st.since) : '');
     var d;
     try { d = await Auth.call(path); }
-    catch (e) {
-      if (!st.offline) { st.offline = true; toast('Нет связи с сервером — пробуем ещё', true); }
-      return;
-    }
-    if (!d || !d.ok) { if (!st.offline) toast((d && d.error) || 'не удалось обновить', true); return; }
-    st.offline = false;
+    catch (e) { netDown(e); return; }
+    if (!d || !d.ok) { netDown(new Error((d && d.error) || 'не удалось обновить')); return; }
+    netUp();
     st.me = d.me;
     st.unread = d.unread || {};
     st.typing = d.typing || [];
@@ -134,6 +133,36 @@
       if (fresh && !document.hidden) markRead(st.active, true);
     }
     renderAll(before !== st.msgs.length);
+  }
+
+  /* ---------- связь с сервером ---------- */
+  /* Ошибка опроса — не всегда «нет сети»: 429 (частые запросы), 5xx (перезапуск), сеть.
+     Показываем честную причину один раз тостом и держим индикатор в шапке, опрос замедляем. */
+  function netDown(e) {
+    st.fails = Math.min(st.fails + 1, 6);
+    var status = e && e.status;
+    var why = status === 429 ? 'слишком часто — обновление замедлено'
+      : status ? ('сервер вернул ошибку' + (e && e.message ? ' — ' + e.message : ''))
+      : 'нет связи с сервером — пробуем ещё';
+    if (!st.offline) toast(why.charAt(0).toUpperCase() + why.slice(1), true);
+    st.offline = true;
+    setNet(true, status === 429 ? 'замедлено' : status ? 'ошибка сервера' : 'нет связи');
+  }
+  function netUp() {
+    var long = st.fails >= 3;   /* после долгого сбоя — полная сверка при следующем опросе */
+    st.fails = 0; st.offline = false;
+    setNet(false, '');
+    if (long) st.since = null;
+  }
+  function setNet(down, text) {
+    if (!el.netDot) return;
+    el.netDot.hidden = !down;
+    if (down && el.netText) el.netText.textContent = text;
+  }
+  function pollDelay() { return st.fails ? Math.min(POLL_MS * Math.pow(2, st.fails), 30000) : POLL_MS; }
+  function schedule() {
+    if (st.timer) clearTimeout(st.timer);
+    st.timer = setTimeout(function () { if (!document.hidden) sync(false); schedule(); }, pollDelay());
   }
 
   async function markRead(peerId, local) {
@@ -166,7 +195,8 @@
       renderAll(true);
     } catch (e) {
       el.input.value = text;
-      toast('Нет связи — сообщение не отправлено', true);
+      toast(e && e.status ? ('Не отправлено: ' + (e.message || 'ошибка ' + e.status)) : 'Нет связи — сообщение не отправлено', true);
+      if (!(e && e.status)) { st.fails = Math.min(st.fails + 1, 6); st.offline = false; setNet(true, 'нет связи'); }
     }
     updateSendState();
     if (window.innerWidth > 900) el.input.focus();
@@ -180,7 +210,7 @@
       if (d.unread) st.unread = d.unread;
       renderAll(false);
       toast('Сообщение удалено');
-    } catch (e) { toast('Нет связи', true); }
+    } catch (e) { toast(e && e.status ? ('Не удалено: ' + (e.message || 'ошибка ' + e.status)) : 'Нет связи', true); }
   }
 
   function signalTyping() {
@@ -477,6 +507,7 @@
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(false); });
     window.addEventListener('focus', function () { sync(false); });
+    window.addEventListener('online', function () { sync(false); });   /* сеть вернулась — не ждём следующего тика */
   }
 
   /* ---------- запуск ---------- */
@@ -491,8 +522,7 @@
     if (el.shell) el.shell.hidden = false;
     renderAll(false);
     await sync(true);
-    if (st.timer) clearInterval(st.timer);
-    st.timer = setInterval(function () { if (!document.hidden) sync(false); }, POLL_MS);
+    schedule();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

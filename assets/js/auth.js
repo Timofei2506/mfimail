@@ -15,8 +15,10 @@ var Auth = (function () {
   var BASE = null;          /* определённый базовый адрес без /api/auth */
   var probing = null;
 
-  function token() { return localStorage.getItem(KEY) || ''; }
-  function setToken(t) { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); }
+  /* хранилище может быть недоступно (песочница без same-origin, приватный режим) — не падаем */
+  function store() { try { return window.localStorage; } catch (e) { return null; } }
+  function token() { try { return (store() && store().getItem(KEY)) || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { var s = store(); if (!s) return; if (t) s.setItem(KEY, t); else s.removeItem(KEY); } catch (e) {} }
 
   function host() { return location.hostname; }
 
@@ -31,7 +33,7 @@ var Auth = (function () {
     if (probing) return probing;
     probing = new Promise(function (resolve) {
       var ctrl = ('AbortController' in window) ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(REMOTE); }, 2500);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(REMOTE); }, 4000);
       fetch('/api/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined, headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
@@ -81,7 +83,7 @@ var Auth = (function () {
           setToken(null);
           if (!/\/(login|register|forgot|reset|verify|auth)/.test(location.pathname)) location.href = '/login/';
         }
-        if (!r.ok || d.ok === false) throw new Error(d.error || 'Ошибка ' + r.status);
+        if (!r.ok || d.ok === false) { var err = new Error(d.error || 'Ошибка ' + r.status); err.status = r.status; throw err; }
         return d;
       });
     });
