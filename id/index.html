@@ -150,6 +150,10 @@
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 014 13.5z" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>Чат<span class="app-badge" id="chatBadge" hidden></span></span>
         </a>
+        <a class="app-link" href="/ai/">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 6.3L20.5 11.5l-6.3 2.2L12 20l-2.2-6.3L3.5 11.5l6.3-2.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <span>ИИ</span>
+        </a>
         <button class="btn ghost sm" type="button" id="logout">Выйти</button>
       </div>
     </aside>
@@ -200,6 +204,7 @@
             <div class="apps2" style="grid-template-columns:1fr">
               <a class="app2" href="/mail/"><span class="go"><b>Открыть почту</b><span class="badge ok" id="qaUnread">—</span></span><p id="qaMail">Личный ящик на домене компании</p></a>
               <a class="app2" href="/chat/"><span class="go"><b>Открыть чат</b><span class="badge ok" id="qaChat">—</span></span><p id="qaChatDesc">Беседы по адресу ящика MfiSerli ID</p></a>
+              <a class="app2" href="/ai/"><span class="go"><b>Открыть ИИ</b><span class="badge ok">1.0</span></span><p>Оболочка ИИ: Lite, Flash, Pro, Giga — ход работы и размышления видны в ответе</p></a>
               <a class="app2" href="#security"><span class="go"><b>Сменить пароль</b></span><p>Раздел «Безопасность»: текущий и новый пароль, оценка надёжности</p></a>
               <button class="app2" type="button" id="qaCopy" style="text-align:left"><span class="go"><b>Скопировать адрес ящика</b></span><p>Чтобы вставить при регистрации на стороннем сервисе</p></button>
             </div>
@@ -292,6 +297,12 @@
               <b>MfiSerli Chat</b>
               <p>Мессенджер компании: беседы по адресу MfiSerli ID, «печатает…», отметки о прочтении.</p>
               <span class="go">Открыть → <span class="badge" id="svcChatBadge">—</span></span>
+            </a>
+            <a class="app2" href="/ai/">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 6.3L20.5 11.5l-6.3 2.2L12 20l-2.2-6.3L3.5 11.5l6.3-2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+              <b>MfiSerli AI</b>
+              <p>Оболочка ИИ-агента: линейка моделей MfiSerli 1.0 (Lite, Flash, Pro, Giga), ход работы и размышления над ответом.</p>
+              <span class="go">Открыть → <span class="badge">1.0</span></span>
             </a>
             <a class="app2" href="https://music.mfiserli.de5.net/" rel="noopener">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg></span>

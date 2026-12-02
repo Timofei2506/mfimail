@@ -136,7 +136,7 @@ var Auth = (function () {
         .then(function (d) {
           setToken(d.token);
           done(msg, 'Готово. Открываем ящик ' + d.user.alias + '…');
-          setTimeout(function () { location.href = '/mail/'; }, 450);
+          setTimeout(goNext, 450);
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
         .then(function () { busy(f.btn, false); });
@@ -162,7 +162,7 @@ var Auth = (function () {
             'Ящик <code>' + d.user.alias + '</code> создан и уже принимает почту.<br>' +
             'Подтвердите адрес входа: <a href="' + d.verifyLink + '">подтвердить</a>.<br>' +
             'Переходим в почту…');
-          setTimeout(function () { location.href = '/mail/'; }, 1800);
+          setTimeout(goNext, 1800);
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
         .then(function () { busy(f.btn, false); });
@@ -251,6 +251,14 @@ var Auth = (function () {
     call('auth/logout', { method: 'POST', reloadOn401: false }).catch(function () {});
     setToken(null);
     location.href = '/login/';
+  }
+
+  /* куда возвращаться после входа/регистрации: ?next=/ai/ — принимаем только внутренние пути */
+  function goNext() {
+    var m = /[?&]next=([^&]+)/.exec(location.search || '');
+    var to = m ? decodeURIComponent(m[1]) : '';
+    if (!/^\/(?!\/)[^\s]*$/.test(to)) to = '/mail/';
+    location.href = to;
   }
 
   function boot() {
