@@ -1,7 +1,11 @@
 /* ==========================================================================
-   MfiSerli Chat — логика мессенджера
+   MfiSerli Chat — логика мессенджера (раунд 5)
    Данные — через /api/chat/* (см. chat.js на сервере). Обновление — опрос
    каждые 4 с с курсором `since`, поэтому по сети ходят только изменения.
+
+   Новое в раунде 5: группы и каналы, присутствие, ник и аватар с проверкой,
+   форматирование сообщений, архив, стикеры, каталог публичных каналов.
+   Старое поведение (личные беседы, «Сохранённые», удаление, эмодзи) сохранено.
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,17 +19,29 @@
     '<rect width="64" height="64" rx="14" fill="#0c0c0f"/>' +
     '<path d="M13 45V17l17 20 17-20v28" fill="none" stroke="#d9b26a" stroke-width="5.2" stroke-linejoin="round"/>' +
     '<circle cx="52" cy="12" r="9" fill="#e0b566" stroke="#0c0c0f" stroke-width="3"/></svg>');
+  var Fmt = (window.ChatFmt || { esc: function (s) { return String(s == null ? '' : s); }, md: function (s) { return '<p>' + String(s || '') + '</p>'; }, plain: function (s) { return String(s || ''); } });
 
   function $(id) { return document.getElementById(id); }
+  function esc(s) { return Fmt.esc(s); }
 
   var el = {
     gate: $('loginGate'), shell: $('chatShell'), thread: $('thread'),
     convList: $('convList'), search: $('searchInput'), newBtn: $('newChatBtn'), openNew2: $('openNew2'),
+    convTabs: $('convTabs'), createGroupBtn: $('createGroupBtn'), createChannelBtn: $('createChannelBtn'), catalogBtn: $('catalogBtn'),
     threadEmpty: $('threadEmpty'), threadOpen: $('threadOpen'), peerAv: $('peerAv'), peerName: $('peerName'), peerStatus: $('peerStatus'),
+    convInfoBtn: $('convInfoBtn'),
     msgs: $('msgs'), typingBar: $('typingBar'),
     composer: $('composer'), input: $('textInput'), sendBtn: $('sendBtn'), count: $('textCount'), emojiBtn: $('emojiBtn'), emojiRow: $('emojiRow'),
+    stickerBtn: $('stickerBtn'), stickerPanel: $('stickerPanel'),
     backBtn: $('backBtn'), threadClose: $('threadClose'),
     modal: $('newModal'), newClose: $('newClose'), peerSearch: $('peerSearch'), peerResults: $('peerResults'),
+    createModal: $('createModal'), createTitle: $('createTitle'), cTitle: $('cTitle'), cAbout: $('cAbout'), cUsername: $('cUsername'),
+    cMembers: $('cMembers'), cPublicWrap: $('cPublicWrap'), cPublic: $('cPublic'), cPublicNote: $('cPublicNote'),
+    createClose: $('createClose'), createCancel: $('createCancel'), createGo: $('createGo'),
+    catalogModal: $('catalogModal'), catalogSearch: $('catalogSearch'), catalogList: $('catalogList'), catalogClose: $('catalogClose'),
+    convModal: $('convModal'), convBody: $('convBody'), convClose: $('convClose'),
+    profileModal: $('profileModal'), profAv: $('profAv'), profAvFallback: $('profAvFallback'), avFile: $('avFile'),
+    nickInput: $('nickInput'), profileSave: $('profileSave'), profileClose: $('profileClose'), profileCancel: $('profileCancel'), chatProfileBtn: $('chatProfileBtn'),
     accountBtn: $('accountBtn'), accountMenu: $('accountMenu'), menuName: $('menuName'), menuAlias: $('menuAlias'), logout: $('logoutBtn'),
     toast: $('toast'),
     netDot: $('netDot'), netText: $('netText'),
@@ -35,9 +51,12 @@
     me: null,
     peers: {},
     msgs: [],
+    convs: {},           /* id диалога → описание (группы, каналы; личные приходят из сообщений) */
+    presence: {},
     active: null,
     since: null,
     query: '',
+    tab: 'all',
     unread: {},
     typing: [],
     timer: null,
@@ -49,6 +68,10 @@
     firstRender: true,
     listSig: '',
     threadSig: '',
+    stickers: null,
+    createKind: 'group',
+    catalog: [],
+    avFileObj: null,
   };
 
   /* ---------- мелочи ---------- */
@@ -60,9 +83,6 @@
     el.toast.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.toast.classList.remove('is-on'); }, 2800);
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function fmtTime(iso) { var d = new Date(iso); if (isNaN(d)) return ''; return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -91,6 +111,63 @@
   function isSelf(id) { return st.me && id === st.me.id; }
   function totalUnread() { var n = 0; Object.keys(st.unread).forEach(function (k) { n += st.unread[k] || 0; }); return n; }
   function peerIdOf(m) { return m.from === st.me.id ? m.to : m.from; }
+  function initial(s) { return esc((String(s || '').match(/[a-zа-яё0-9]/i) || ['?'])[0].toUpperCase()); }
+
+  /* ---------- диалоги ---------- */
+  /* личный диалог из сообщений: id «dm:<a>|<b>» */
+  function convOfMsg(m) { return m.convId || m.conv || (function () { var a = [m.from, m.to].sort(); return 'dm:' + a.join('|'); })(); }
+  function isDmId(id) { return String(id || '').indexOf('dm:') === 0; }
+  function dmPeer(id) {
+    var parts = String(id).slice(3).split('|');
+    return st.me && parts[0] === st.me.id ? parts[1] : parts[0];
+  }
+  /* у серверной записи dm участники уже есть — берём собеседника оттуда,
+     это надёжнее, чем разбирать id (и работает до прихода st.me) */
+  function dmPeerOf(c) {
+    var members = (c.conv && c.conv.members) || [];
+    if (members.length === 2 && st.me) {
+      var other = members.filter(function (x) { return x !== st.me.id; });
+      if (other.length === 1) return other[0];
+    }
+    return dmPeer(c.id);
+  }
+  /* объединяем известные диалоги с сервера + выведенные из сообщений */
+  function allConvs() {
+    var map = {}, order = [];
+    function put(id, c) { if (!map[id]) { map[id] = c; order.push(id); } }
+    st.msgs.forEach(function (m) {
+      var id = convOfMsg(m);
+      var cur = map[id];
+      if (!cur) put(id, { id: id, last: m });
+      else if (Date.parse(m.at) >= Date.parse(cur.last ? cur.last.at : 0)) cur.last = m;
+    });
+    Object.keys(st.convs).forEach(function (id) {
+      var c = st.convs[id];
+      if (!map[id]) put(id, { id: id, conv: c, last: null });
+      else map[id].conv = c;
+    });
+    if (st.active && !map[st.active]) { put(st.active, { id: st.active, conv: st.convs[st.active] || null, last: null }); }
+    return order.map(function (id) { return map[id]; });
+  }
+  function convInfo(c) {
+    /* описание диалога для шапки/списка: личный строим по собеседнику —
+       у серверной записи dm нет ни имени, ни присутствия */
+    if (isDmId(c.id)) {
+      var pid = dmPeerOf(c);
+      var p = peerOf(pid);
+      return { id: c.id, kind: 'dm', title: isSelf(pid) ? 'Сохранённые' : nameOf(p), peer: pid, isSelf: isSelf(pid), avatar: isSelf(pid) ? '' : (p.avatar || (pid === st.me.id ? st.me.avatar : '')), presence: st.presence[pid] || (isSelf(pid) ? { online: true } : null) };
+    }
+    return c.conv || st.convs[c.id] || { id: c.id, kind: 'group', title: 'Диалог' };
+  }
+  function convTitle(info) {
+    if (info.kind === 'dm') return info.title;
+    return info.title || (info.kind === 'channel' ? 'Канал' : 'Группа');
+  }
+  function archivedFor(convId) {
+    var c = st.convs[convId];
+    if (c && c.archived) return true;
+    return false;
+  }
 
   /* ---------- favicon ---------- */
   var iconLink = null;
@@ -119,9 +196,19 @@
     netUp();
     st.me = d.me;
     st.unread = d.unread || {};
+    /* локальная чистка: сервер пересчитывает непрочитанные на каждом sync,
+       но пока запрос «прочитано» летит, держим счётчик у себя */
+    if (st.active && unreadOf(st.active) === 0 && d.unread) delete st.unread[unreadKey(st.active)];
     st.typing = d.typing || [];
     st.since = d.now;
     Object.keys(d.peers || {}).forEach(function (id) { st.peers[id] = d.peers[id]; });
+    Object.keys(d.presence || {}).forEach(function (id) { st.presence[id] = d.presence[id]; });
+    /* диалоги с сервера: описывают группы, каналы, архив и роли */
+    if (Array.isArray(d.convs)) {
+      var keep = {};
+      d.convs.forEach(function (c) { st.convs[c.id] = c; keep[c.id] = 1; });
+      Object.keys(st.convs).forEach(function (id) { if (!keep[id] && !isDmId(id)) delete st.convs[id]; });
+    }
 
     var before = st.msgs.length;
     (d.messages || []).forEach(upsert);
@@ -129,15 +216,15 @@
     st.msgs.sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
 
     if (st.active) {
-      var fresh = (d.messages || []).some(function (m) { return m.from === st.active && m.to === st.me.id && !m.seenAt; });
+      var fresh = (d.messages || []).some(function (m) {
+        return convOfMsg(m) === st.active && m.from !== st.me.id && !(m.seenBy && m.seenBy.indexOf(st.me.id) >= 0) && !m.seenAt;
+      });
       if (fresh && !document.hidden) markRead(st.active, true);
     }
     renderAll(before !== st.msgs.length);
   }
 
   /* ---------- связь с сервером ---------- */
-  /* Ошибка опроса — не всегда «нет сети»: 429 (частые запросы), 5xx (перезапуск), сеть.
-     Показываем честную причину один раз тостом и держим индикатор в шапке, опрос замедляем. */
   function netDown(e) {
     st.fails = Math.min(st.fails + 1, 6);
     var status = e && e.status;
@@ -149,7 +236,7 @@
     setNet(true, status === 429 ? 'замедлено' : status ? 'ошибка сервера' : 'нет связи');
   }
   function netUp() {
-    var long = st.fails >= 3;   /* после долгого сбоя — полная сверка при следующем опросе */
+    var long = st.fails >= 3;
     st.fails = 0; st.offline = false;
     setNet(false, '');
     if (long) st.since = null;
@@ -165,18 +252,26 @@
     st.timer = setTimeout(function () { if (!document.hidden) sync(false); schedule(); }, pollDelay());
   }
 
-  async function markRead(peerId, local) {
-    if (!st.unread[peerId]) return;
-    /* локально — сразу, на сервер — в фоне */
+  /* ключ непрочитанных: личные — собеседник (как в старом API), группы — id диалога */
+  function unreadKey(convId) { return isDmId(convId) ? dmPeer(convId) : convId; }
+  function unreadOf(convId) { return st.unread[unreadKey(convId)] || 0; }
+
+  async function markRead(convId, localOnly) {
+    if (!unreadOf(convId)) return;
     var now = new Date().toISOString();
-    st.msgs.forEach(function (m) { if (m.from === peerId && m.to === st.me.id && !m.seenAt) m.seenAt = now; });
-    delete st.unread[peerId];
-    if (local !== true) renderAll(false);
+    st.msgs.forEach(function (m) {
+      if (convOfMsg(m) !== convId || m.from === st.me.id) return;
+      if (isDmId(convId)) { if (!m.seenAt) m.seenAt = now; }
+      else { m.seenBy = m.seenBy || []; if (m.seenBy.indexOf(st.me.id) < 0) m.seenBy.push(st.me.id); }
+    });
+    delete st.unread[unreadKey(convId)];
+    if (localOnly !== true) renderAll(false);
     try {
-      var d = await Auth.call('chat/read', { method: 'POST', body: { with: peerId } });
+      var body = isDmId(convId) ? { with: dmPeer(convId) } : { conv: convId };
+      var d = await Auth.call('chat/read', { method: 'POST', body: body });
       if (d && d.ok) st.unread = d.unread || {};
     } catch (e) { /* повторится при следующем опросе */ }
-    if (local !== true) renderAll(false);
+    if (localOnly !== true) renderAll(false);
   }
 
   async function send() {
@@ -185,21 +280,36 @@
     el.input.value = '';
     grow();
     updateSendState();
+    var body = isDmId(st.active) ? { to: dmPeer(st.active), text: text } : { conv: st.active, text: text };
     try {
-      var d = await Auth.call('chat/send', { method: 'POST', body: { to: st.active, text: text } });
-      if (!d || !d.ok) { el.input.value = text; toast((d && d.error) || 'не удалось отправить', true); return; }
+      var d = await Auth.call('chat/send', { method: 'POST', body: body }).catch(function (e) { return { ok: false, error: e && e.message }; });
+      if (!d || !d.ok) { el.input.value = text; updateSendState(); toast((d && d.error) || 'не удалось отправить', true); return; }
       if (d.peer) st.peers[d.peer.id] = d.peer;
+      if (d.conv) st.convs[d.conv.id] = d.conv;
       upsert(d.message);
       st.msgs.sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
       if (d.unread) st.unread = d.unread;
       renderAll(true);
     } catch (e) {
-      el.input.value = text;
+      el.input.value = text; updateSendState();
       toast(e && e.status ? ('Не отправлено: ' + (e.message || 'ошибка ' + e.status)) : 'Нет связи — сообщение не отправлено', true);
       if (!(e && e.status)) { st.fails = Math.min(st.fails + 1, 6); st.offline = false; setNet(true, 'нет связи'); }
     }
-    updateSendState();
-    if (window.innerWidth > 900) el.input.focus();
+  }
+
+  async function sendSticker(id) {
+    if (!st.active) return;
+    if (el.stickerPanel) el.stickerPanel.hidden = true;
+    var body = isDmId(st.active) ? { to: dmPeer(st.active), sticker: id } : { conv: st.active, sticker: id };
+    try {
+      var d = await Auth.call('chat/send', { method: 'POST', body: body }).catch(function (e) { return { ok: false, error: e && e.message }; });
+      if (!d || !d.ok) { toast((d && d.error) || 'стикер не отправлен', true); return; }
+      if (d.conv) st.convs[d.conv.id] = d.conv;
+      upsert(d.message);
+      st.msgs.sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+      if (d.unread) st.unread = d.unread;
+      renderAll(true);
+    } catch (e) { toast('Нет связи — стикер не отправлен', true); }
   }
 
   async function del(id) {
@@ -216,29 +326,34 @@
   function signalTyping() {
     if (!st.active || Date.now() - st.lastTypingSent < TYPING_EVERY_MS) return;
     st.lastTypingSent = Date.now();
-    Auth.call('chat/typing', { method: 'POST', body: { with: st.active } }).catch(function () {});
+    var body = isDmId(st.active) ? { with: dmPeer(st.active) } : { conv: st.active };
+    Auth.call('chat/typing', { method: 'POST', body: body }).catch(function () {});
   }
 
   /* ---------- список бесед ---------- */
   function conversations() {
-    var map = {}, order = [];
-    st.msgs.forEach(function (m) {
-      var id = peerIdOf(m);
-      if (!map[id]) { map[id] = { peerId: id, last: m }; order.push(id); }
-      else if (Date.parse(m.at) >= Date.parse(map[id].last.at)) map[id].last = m;
-    });
-    if (st.active && !map[st.active]) { map[st.active] = { peerId: st.active, last: null }; order.push(st.active); }
     var q = st.query.trim().toLowerCase();
-    var arr = order.map(function (id) { return map[id]; });
+    var tab = st.tab;
+    var arr = allConvs().filter(function (c) {
+      var info = convInfo(c);
+      var isArch = archivedFor(c.id);
+      if (tab === 'archive') return isArch;
+      if (isArch) return false;
+      if (tab === 'dm' && info.kind !== 'dm') return false;
+      if (tab === 'group' && info.kind !== 'group') return false;
+      if (tab === 'channel' && info.kind !== 'channel') return false;
+      return true;
+    });
     if (q) {
       arr = arr.filter(function (c) {
-        var p = peerOf(c.peerId);
-        var hay = (isSelf(c.peerId) ? 'Сохранённые заметки' : nameOf(p) + ' ' + (p.alias || '')) + ' ' + (c.last ? c.last.text : '');
+        var info = convInfo(c);
+        var hay = convTitle(info) + ' ' + (info.peer ? (peerOf(info.peer).alias || '') : '') + ' ' + (c.last ? Fmt.plain(c.last.text || '') : '');
         return hay.toLowerCase().indexOf(q) >= 0;
       });
     }
     arr.sort(function (a, b) {
-      var sa = isSelf(a.peerId), sb = isSelf(b.peerId);
+      var ia = convInfo(a), ib = convInfo(b);
+      var sa = ia.kind === 'dm' && ia.isSelf, sb = ib.kind === 'dm' && ib.isSelf;
       if (sa !== sb) return sa ? -1 : 1;
       var ta = a.last ? Date.parse(a.last.at) : 0, tb = b.last ? Date.parse(b.last.at) : 0;
       return tb - ta;
@@ -250,27 +365,57 @@
     if (m.seenAt) return '<svg class="tick seen" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l4.5 4.5L18 7.5M11 13.5l1.5 1.5L20 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return '<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
+  function kindBadge(kind) {
+    if (kind === 'group') return '<span class="kind-badge" title="Группа"><svg viewBox="0 0 24 24" fill="none"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 19.5c0-3 3-5 6.5-5s6.5 2 6.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
+    if (kind === 'channel') return '<span class="kind-badge" title="Канал"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4M8 8.5v7M12 6v12M16 8.5v7M20 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
+    return '';
+  }
 
   function renderList() {
     if (!el.convList) return;
     var convs = conversations();
+    var totalAll = totalUnread();
+    /* вкладка «Архив» показывает счётчик непрочитанного по архиву */
+    var archUnread = 0;
+    Object.keys(st.unread).forEach(function (k) { archUnread += st.unread[k] || 0; });
+    if (el.convTabs) {
+      var tb = el.convTabs.querySelector('button[data-tab="archive"]');
+      if (tb) tb.textContent = 'Архив' + (totalAll ? ' · ' + totalAll : '');
+    }
     if (!convs.length) {
       st.listSig = '';
-      el.convList.innerHTML = '<div class="cs-empty"><b>' + (st.query ? 'Ничего не найдено' : 'Бесед пока нет') + '</b>' +
+      var what = st.query ? 'Ничего не найдено'
+        : st.tab === 'archive' ? 'Архив пуст'
+        : st.tab === 'channel' ? 'Каналов пока нет'
+        : st.tab === 'group' ? 'Групп пока нет'
+        : 'Бесед пока нет';
+      el.convList.innerHTML = '<div class="cs-empty"><b>' + what + '</b>' +
         (st.query ? 'Попробуйте другой запрос.' : 'Начните с адреса ящика собеседника — например, <code>ivan.petrov</code>.') + '</div>';
       return;
     }
     var html = '';
     convs.forEach(function (c) {
-      var p = peerOf(c.peerId), self = isSelf(c.peerId), u = st.unread[c.peerId] || 0;
-      var name = self ? 'Сохранённые' : nameOf(p);
-      var last = c.last ? ((c.last.from === st.me.id ? '<span class="draft">Вы: </span>' : '') + esc(c.last.text).replace(/\n/g, ' ')) : '<span class="draft">Нет сообщений</span>';
+      var info = convInfo(c), u = unreadOf(c.id);
+      var title = convTitle(info);
+      var isSticker = c.last && c.last.sticker;
+      var lastText = c.last
+        ? ((c.last.from === st.me.id ? '<span class="draft">Вы: </span>' : '') + (isSticker ? '<span class="draft">Стикер</span>' : esc(Fmt.plain(c.last.text || '', 120))))
+        : '<span class="draft">Нет сообщений</span>';
       var time = c.last ? fmtListTime(c.last.at) : '';
-      var tick = c.last && c.last.from === st.me.id && !self ? ticks(c.last) : '';
-      html += '<button type="button" class="conv' + (st.active === c.peerId ? ' is-active' : '') + (u ? ' is-unread' : '') + (self ? ' is-self' : '') + '" data-peer="' + esc(c.peerId) + '"' + (st.active === c.peerId ? ' aria-current="true"' : '') + '>' +
-        '<span class="conv-av">' + (self ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M6 4h12v17l-6-4-6 4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>' : esc((name.match(/[a-zа-яё0-9]/i) || ['?'])[0])) + '</span>' +
-        '<span class="conv-main"><span class="conv-top"><b class="conv-name">' + esc(name) + '</b><span class="conv-time">' + esc(time) + '</span></span>' +
-        '<span class="conv-last">' + last + tick + '</span></span>' +
+      var tick = c.last && c.last.from === st.me.id && info.kind === 'dm' && !info.isSelf ? ticks(c.last) : '';
+      var av;
+      if (info.kind === 'dm' && info.isSelf) {
+        av = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M6 4h12v17l-6-4-6 4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+      } else if (info.avatar) {
+        av = '<img src="' + esc(info.avatar) + '" alt="">';
+      } else {
+        av = initial(title);
+      }
+      var online = info.kind === 'dm' && !info.isSelf && info.presence && info.presence.online;
+      html += '<button type="button" class="conv' + (st.active === c.id ? ' is-active' : '') + (u ? ' is-unread' : '') + (info.kind === 'dm' && info.isSelf ? ' is-self' : '') + '" data-conv="' + esc(c.id) + '"' + (st.active === c.id ? ' aria-current="true"' : '') + '>' +
+        '<span class="conv-av conv-kind">' + av + (info.kind === 'dm' ? '' : kindBadge(info.kind)) + (online ? '<span class="dot-on" title="в сети" style="position:absolute;right:-2px;top:-2px"></span>' : '') + '</span>' +
+        '<span class="conv-main"><span class="conv-top"><b class="conv-name">' + esc(title) + '</b><span class="conv-time">' + esc(time) + '</span></span>' +
+        '<span class="conv-last">' + lastText + tick + '</span></span>' +
         '<span class="conv-unread">' + (u ? u : '') + '</span>' +
       '</button>';
     });
@@ -278,13 +423,13 @@
     st.listSig = html;
     el.convList.innerHTML = html;
     Array.prototype.forEach.call(el.convList.querySelectorAll('.conv'), function (b) {
-      b.addEventListener('click', function () { open(b.getAttribute('data-peer')); });
+      b.addEventListener('click', function () { open(b.getAttribute('data-conv')); });
     });
   }
 
   /* ---------- переписка ---------- */
-  function messagesOf(peerId) {
-    return st.msgs.filter(function (m) { return (m.from === peerId && m.to === st.me.id) || (m.to === peerId && m.from === st.me.id); });
+  function messagesOf(convId) {
+    return st.msgs.filter(function (m) { return convOfMsg(m) === convId; });
   }
 
   function nearBottom() {
@@ -294,9 +439,10 @@
 
   function renderThread(forceScroll) {
     if (!el.thread) return;
-    var peerId = st.active;
-    el.thread.classList.toggle('is-self', isSelf(peerId));
-    if (!peerId) {
+    var convId = st.active;
+    var info = convId ? convInfo({ id: convId, conv: st.convs[convId] || null }) : null;
+    el.thread.classList.toggle('is-self', !!info && info.isSelf);
+    if (!convId) {
       el.threadOpen.hidden = true; el.threadEmpty.hidden = false;
       if (el.shell) el.shell.classList.remove('is-thread');
       return;
@@ -304,18 +450,29 @@
     if (el.shell) el.shell.classList.add('is-thread');
     el.threadEmpty.hidden = true; el.threadOpen.hidden = false;
 
-    var p = peerOf(peerId), self = isSelf(peerId);
-    var name = self ? 'Сохранённые' : nameOf(p);
-    el.peerAv.textContent = self ? '★' : (name.match(/[a-zа-яё0-9]/i) || ['?'])[0];
-    el.peerName.innerHTML = esc(name) + (p.verified ? '<svg class="verified" viewBox="0 0 24 24" fill="none" aria-label="почта подтверждена"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '');
+    var title = convTitle(info);
+    var isGroupLike = info.kind === 'group' || info.kind === 'channel';
+    /* шапка */
+    if (info.avatar) el.peerAv.innerHTML = '<img src="' + esc(info.avatar) + '" alt="">';
+    else el.peerAv.textContent = info.isSelf ? '★' : initial(title).replace(/&amp;/g, '&');
+    var p = info.kind === 'dm' ? peerOf(info.peer) : null;
+    el.peerName.innerHTML = esc(title) +
+      (p && p.verified ? '<svg class="verified" viewBox="0 0 24 24" fill="none" aria-label="почта подтверждена"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') +
+      (isGroupLike && info.isPublic ? '<span class="role-tag" style="margin-left:8px">публичный</span>' : '');
     renderStatus();
 
-    var list = messagesOf(peerId);
+    var list = messagesOf(convId);
     var wasNear = nearBottom() || st.firstRender;
-    var sign = peerId;
+    var canPost = info.kind === 'dm' ? true : info.canPost !== false;
+    if (el.composer) el.composer.hidden = !canPost;
+    if (el.typingBar && !canPost) el.typingBar.hidden = true;
+
     if (!list.length) {
-      el.msgs.innerHTML = '<div class="th-start"><b>' + (self ? 'Сохранённые сообщения' : esc(name)) + '</b>' +
-        (self ? 'Отправьте сюда ссылку, код или заметку — они останутся под вашим аккаунтом.' : 'Сообщений пока нет. Напишите первым — собеседник увидит письмо в списке бесед.') + '</div>';
+      el.msgs.innerHTML = '<div class="th-start"><b>' + (info.isSelf ? 'Сохранённые сообщения' : esc(title)) + '</b>' +
+        (info.isSelf ? 'Отправьте сюда ссылку, код или заметку — они останутся под вашим аккаунтом.'
+          : info.kind === 'channel' ? (canPost ? 'Напишите первый пост — подписчики увидят его сразу.' : 'В канале пишут только администраторы. Ждите новостей.')
+          : 'Сообщений пока нет. Напишите первым — собеседник увидит письмо в списке бесед.') + '</div>';
+      st.threadSig = el.msgs.innerHTML;
       st.firstRender = false;
       return;
     }
@@ -325,8 +482,17 @@
       if (day !== lastDay) { html += '<div class="day">' + esc(day) + '</div>'; lastDay = day; prev = null; }
       var mine = m.from === st.me.id;
       var group = prev && prev.from === m.from && Date.parse(m.at) - Date.parse(prev.at) < 5 * 60000;
-      html += '<div class="msg ' + (mine ? 'me' : 'peer') + (group ? ' group' : '') + '" data-id="' + esc(m.id) + '">' +
-        '<div class="bubble"><span class="text">' + esc(m.text) + '</span><span class="meta">' + esc(fmtTime(m.at)) + (mine && !self ? ticks(m) : '') + '</span></div>' +
+      var author = (!mine && isGroupLike && !group) ? '<span class="author">' + esc(nameOf(peerOf(m.from))) + '</span>' : '';
+      var seen = isDmId(convId) ? (mine && !info.isSelf ? ticks(m) : '') : '';
+      var body;
+      if (m.sticker) {
+        var src = stickerSrc(m.sticker);
+        body = '<span class="text"><img src="' + esc(src) + '" alt="Стикер" loading="lazy"></span>';
+      } else {
+        body = '<span class="text">' + Fmt.md(m.text || '') + '</span>';
+      }
+      html += '<div class="msg ' + (mine ? 'me' : 'peer') + (group ? ' group' : '') + (m.sticker ? ' is-sticker' : '') + '" data-id="' + esc(m.id) + '">' +
+        '<div class="bubble">' + author + body + '<span class="meta">' + esc(fmtTime(m.at)) + seen + '</span></div>' +
         (mine ? '<button type="button" class="msg-del" title="Удалить сообщение" aria-label="Удалить сообщение"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>' : '') +
       '</div>';
       prev = m;
@@ -342,12 +508,47 @@
   }
 
   function renderStatus() {
-    var peerId = st.active;
-    if (!peerId) return;
-    var typing = st.typing.indexOf(peerId) >= 0;
-    el.peerStatus.textContent = isSelf(peerId) ? 'ваши заметки' : (peerOf(peerId).alias || '');
+    var convId = st.active;
+    if (!convId) return;
+    var info = convInfo({ id: convId, conv: st.convs[convId] || null });
+    var parts = [];
+    var typingIds = st.typing.filter(function (uid) { return uid && uid !== st.me.id; });
+    var typing = false;
+    if (info.kind === 'dm') {
+      if (info.isSelf) { el.peerStatus.textContent = 'ваши заметки'; el.peerStatus.classList.remove('is-typing'); if (el.typingBar) el.typingBar.hidden = true; return; }
+      var p = peerOf(info.peer);
+      var pr = st.presence[info.peer] || {};
+      typing = typingIds.indexOf(info.peer) >= 0;
+      if (typing) parts.push('печатает…');
+      else if (pr.online) parts.push('<i class="dot-on"></i>в сети');
+      else if (pr.lastSeenAt && !pr.hidden) parts.push('был(а) ' + fmtSeen(pr.lastSeenAt));
+      else if (pr.hidden) parts.push('недавно');
+      /* адрес или ник виден всегда — по нему человека и находят */
+      parts.push('<span class="conv-sub">' + esc(p.username ? '@' + p.username : (p.alias || '')) + '</span>');
+    } else {
+      var n = info.membersCount || (info.members || []).length || 0;
+      typing = typingIds.length > 0;
+      if (typing) {
+        var names = typingIds.slice(0, 2).map(function (id) { return nameOf(peerOf(id)).split(' ')[0]; });
+        parts.push(esc(names.join(', ')) + (typingIds.length > 2 ? ' и ещё ' + (typingIds.length - 2) : '') + ' печатает…');
+      }
+      if (info.kind === 'channel') parts.push(n + ' ' + plural(n, 'подписчик', 'подписчика', 'подписчиков'));
+      else if (n) parts.push(n + ' ' + plural(n, 'участник', 'участника', 'участников'));
+      if (info.username) parts.push('<span class="conv-sub">@' + esc(info.username) + '</span>');
+    }
+    el.peerStatus.innerHTML = parts.join(' · ');
     el.peerStatus.classList.toggle('is-typing', typing);
-    if (el.typingBar) el.typingBar.hidden = !typing;
+    if (el.typingBar) {
+      /* отдельная полоска над композером — только для личных бесед, как раньше */
+      el.typingBar.hidden = !(info.kind === 'dm' && typing);
+    }
+  }
+  function plural(n, one, few, many) {
+    var m = n % 100, d = n % 10;
+    if (m > 10 && m < 20) return many;
+    if (d === 1) return one;
+    if (d >= 2 && d <= 4) return few;
+    return many;
   }
 
   function renderAll(scroll) {
@@ -359,20 +560,21 @@
     paintIcon();
     if (st.me && el.accountBtn) {
       el.accountBtn.hidden = false;
-      el.accountBtn.textContent = (st.me.displayName || local(st.me.alias) || 'M').trim()[0].toUpperCase();
+      if (st.me.avatar) el.accountBtn.innerHTML = '<img src="' + esc(st.me.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+      else el.accountBtn.textContent = (st.me.displayName || local(st.me.alias) || 'M').trim()[0].toUpperCase();
       el.menuName.textContent = st.me.displayName || local(st.me.alias) || '—';
-      el.menuAlias.textContent = st.me.alias || '';
+      el.menuAlias.textContent = (st.me.username ? '@' + st.me.username + ' · ' : '') + (st.me.alias || '');
     }
   }
 
-  function open(peerId) {
-    if (!peerId) return;
-    st.active = peerId;
+  function open(convId) {
+    if (!convId) return;
+    st.active = convId;
     st.firstRender = true;
     st.threadSig = '';
     closeModal();
     renderAll(true);
-    markRead(peerId);
+    markRead(convId);
     if (window.innerWidth > 900 && el.input) el.input.focus();
   }
   function closeThread() {
@@ -404,6 +606,26 @@
     grow(); updateSendState(); signalTyping();
   }
 
+  /* ---------- стикеры ---------- */
+  function stickerSrc(id) {
+    var s = (st.stickers || []).filter(function (x) { return x.id === id; })[0];
+    return s ? s.src : '/assets/img/stickers/' + esc(id) + '.png';
+  }
+  async function loadStickers() {
+    if (st.stickers) return st.stickers;
+    try {
+      var d = await Auth.call('chat/stickers');
+      if (d && d.ok) st.stickers = d.stickers || [];
+    } catch (e) { st.stickers = []; }
+    if (!st.stickers) st.stickers = [];
+    if (el.stickerPanel) {
+      el.stickerPanel.innerHTML = st.stickers.map(function (s) {
+        return '<button type="button" data-sticker="' + esc(s.id) + '" title="Стикер"><img src="' + esc(s.src) + '" alt="" loading="lazy"></button>';
+      }).join('');
+    }
+    return st.stickers;
+  }
+
   /* ---------- новая беседа ---------- */
   function openModal() {
     if (!el.modal) return;
@@ -411,15 +633,21 @@
     el.peerSearch.value = '';
     el.results = [];
     el.focusIdx = -1;
-    el.peerResults.innerHTML = '<p class="muted">Введите минимум две буквы — покажем людей с таким адресом или именем.</p>';
+    el.peerResults.innerHTML = '<p class="muted">Введите минимум две буквы — покажем людей с таким адресом, ником или именем.</p>';
     setTimeout(function () { el.peerSearch.focus(); }, 30);
   }
-  function closeModal() { if (el.modal) el.modal.hidden = true; }
+  function closeModal() {
+    if (el.modal) el.modal.hidden = true;
+    if (el.createModal) el.createModal.hidden = true;
+    if (el.catalogModal) el.catalogModal.hidden = true;
+    if (el.convModal) el.convModal.hidden = true;
+    if (el.profileModal) el.profileModal.hidden = true;
+  }
   var searchTimer;
   function searchPeers() {
     var q = el.peerSearch.value.trim();
     clearTimeout(searchTimer);
-    if (q.length < 2) { el.results = []; el.peerResults.innerHTML = '<p class="muted">Введите минимум две буквы — покажем людей с таким адресом или именем.</p>'; return; }
+    if (q.length < 2) { el.results = []; el.peerResults.innerHTML = '<p class="muted">Введите минимум две буквы — покажем людей с таким адресом, ником или именем.</p>'; return; }
     searchTimer = setTimeout(async function () {
       try {
         var d = await Auth.call('chat/users?q=' + encodeURIComponent(q));
@@ -427,12 +655,14 @@
         el.results = d.users || [];
         el.focusIdx = -1;
         var html = el.results.map(function (u, i) {
+          var extra = u.username ? '@' + esc(u.username) + ' · ' + esc(u.alias) : esc(u.alias);
+          var online = u.presence && u.presence.online ? '<i class="dot-on" style="margin-right:4px"></i>' : '';
           return '<button type="button" class="person" data-id="' + esc(u.id) + '" data-i="' + i + '">' +
-            '<span class="person-av">' + esc((nameOf(u).match(/[a-zа-яё0-9]/i) || ['?'])[0]) + '</span>' +
-            '<span class="person-main"><b>' + esc(nameOf(u)) + '</b><span>' + esc(u.alias) + '</span></span>' +
+            '<span class="person-av">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : initial(nameOf(u))) + '</span>' +
+            '<span class="person-main"><b>' + esc(nameOf(u)) + '</b><span>' + online + extra + '</span></span>' +
             '<span class="go">Написать →</span></button>';
         }).join('');
-        if (!el.results.length) html = '<p class="muted">Никого не нашли. Проверьте адрес ящика — он виден владельцу в MfiSerli ID.</p>';
+        if (!el.results.length) html = '<p class="muted">Никого не нашли. Проверьте адрес ящика или ник — он виден владельцу в MfiSerli ID.</p>';
         html += '<button type="button" class="person is-self" data-id="' + esc(st.me.id) + '" data-i="self"><span class="person-av">★</span><span class="person-main"><b>Сохранённые</b><span>самому себе — заметки и коды</span></span><span class="go">Открыть →</span></button>';
         el.peerResults.innerHTML = html;
         Array.prototype.forEach.call(el.peerResults.querySelectorAll('.person'), function (b) {
@@ -444,8 +674,8 @@
   function choose(b) {
     var id = b.getAttribute('data-id');
     var idx = b.getAttribute('data-i');
-    if (idx !== 'self') { var u = el.results[Number(idx)]; if (u) st.peers[u.id] = u; }
-    open(id);
+    if (idx !== 'self') { var u = el.results[Number(idx)]; if (u) { st.peers[u.id] = u; if (u.presence) st.presence[u.id] = u.presence; } }
+    open(id === st.me.id ? 'dm:' + st.me.id + '|' + st.me.id : 'dm:' + [st.me.id, id].sort().join('|'));
   }
   function focusResult(delta) {
     var items = el.peerResults.querySelectorAll('.person');
@@ -455,12 +685,241 @@
     items[el.focusIdx].scrollIntoView({ block: 'nearest' });
   }
 
+  /* ---------- создание группы / канала ---------- */
+  function openCreate(kind) {
+    st.createKind = kind;
+    el.createModal.hidden = false;
+    el.createTitle.textContent = kind === 'channel' ? 'Новый канал' : 'Новая группа';
+    el.cTitle.value = '';
+    el.cAbout.value = '';
+    el.cUsername.value = '';
+    el.cMembers.value = '';
+    el.cPublic.checked = false;
+    el.cPublicWrap.style.display = kind === 'channel' ? '' : 'none';
+    el.cPublicNote.hidden = true;
+    setTimeout(function () { el.cTitle.focus(); }, 30);
+  }
+  async function createGo() {
+    var kind = st.createKind;
+    var title = el.cTitle.value.trim();
+    if (!title) { toast('Нужно название', true); el.cTitle.focus(); return; }
+    var body = { kind: kind, title: title, about: el.cAbout.value.trim(), username: el.cUsername.value.trim(), members: el.cMembers.value.trim() };
+    if (kind === 'channel') body.isPublic = !!el.cPublic.checked;
+    el.createGo.disabled = true;
+    try {
+      var d = await Auth.call('chat/convs', { method: 'POST', body: body }).catch(function (e) { return { ok: false, error: e && e.message, status: e && e.status }; });
+      if (!d || !d.ok) {
+        toast((d && d.error) || 'не удалось создать', true);
+        if (kind === 'channel' && body.isPublic) el.cPublicNote.hidden = false;
+        if (d && d.status === 402) el.cPublicNote.classList.add('is-warn');
+        return;
+      }
+      st.convs[d.conv.id] = d.conv;
+      closeModal();
+      toast(d.conv.kind === 'channel' ? 'Канал создан' : 'Группа создана');
+      open(d.conv.id);
+      sync(false);
+    } catch (e) { toast('Нет связи', true); }
+    finally { el.createGo.disabled = false; }
+  }
+
+  /* ---------- каталог ---------- */
+  var catalogTimer;
+  function openCatalog() {
+    el.catalogModal.hidden = false;
+    el.catalogSearch.value = '';
+    el.catalogList.innerHTML = '<p class="muted">Загружаем…</p>';
+    loadCatalog('');
+    setTimeout(function () { el.catalogSearch.focus(); }, 30);
+  }
+  async function loadCatalog(q) {
+    try {
+      var d = await Auth.call('chat/public?q=' + encodeURIComponent(q || ''));
+      if (!d || !d.ok) { el.catalogList.innerHTML = '<p class="muted">Каталог недоступен</p>'; return; }
+      st.catalog = d.channels || [];
+      if (!st.catalog.length) { el.catalogList.innerHTML = '<p class="muted">Публичных каналов пока нет. Их могут создавать владельцы подписки Pro.</p>'; return; }
+      el.catalogList.innerHTML = st.catalog.map(function (c, i) {
+        return '<div class="catalog-item" data-i="' + i + '">' +
+          '<span class="ci-av">' + (c.avatar ? '<img src="' + esc(c.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : initial(c.title)) + '</span>' +
+          '<span class="ci-main"><b>' + esc(c.title) + '</b><span>' + (c.username ? '@' + esc(c.username) + ' · ' : '') + esc(c.about || (c.membersCount + ' подписчиков')) + '</span></span>' +
+          (c.joined ? '<span class="btn btn-ghost btn-sm" style="pointer-events:none">Вы подписаны</span>' : '<button type="button" class="btn btn-primary btn-sm join-btn" data-id="' + esc(c.id) + '">Подписаться</button>') +
+        '</div>';
+      }).join('');
+      Array.prototype.forEach.call(el.catalogList.querySelectorAll('.join-btn'), function (b) {
+        b.addEventListener('click', async function () {
+          b.disabled = true;
+          try {
+            var r = await Auth.call('chat/convs/' + b.getAttribute('data-id') + '/join', { method: 'POST', body: {} });
+            if (!r || !r.ok) { toast((r && r.error) || 'не удалось подписаться', true); b.disabled = false; return; }
+            st.convs[r.conv.id] = r.conv;
+            closeModal();
+            toast('Вы подписались');
+            open(r.conv.id);
+            sync(false);
+          } catch (e) { toast('Нет связи', true); b.disabled = false; }
+        });
+      });
+    } catch (e) { el.catalogList.innerHTML = '<p class="muted">Нет связи</p>'; }
+  }
+
+  /* ---------- о диалоге ---------- */
+  async function openConvInfo() {
+    if (!st.active) return;
+    var convId = st.active;
+    el.convModal.hidden = false;
+    el.convBody.innerHTML = '<p class="muted">Загружаем…</p>';
+    var info = convInfo({ id: convId, conv: st.convs[convId] || null });
+    if (info.kind === 'dm') {
+      var p = peerOf(info.peer), pr = st.presence[info.peer] || {};
+      el.convBody.innerHTML =
+        '<div class="ci-head"><span class="avatar">' + (info.avatar ? '<img src="' + esc(info.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : initial(nameOf(p))) + '</span>' +
+        '<div><b>' + esc(info.title) + '</b><span>' + (p.username ? '@' + esc(p.username) + ' · ' : '') + esc(p.alias || '') + '</span></div></div>' +
+        '<div class="about">' + (info.isSelf ? 'Заметки видны только вам.' : (pr.online ? 'В сети сейчас.' : pr.lastSeenAt ? 'Был(а) в сети ' + esc(fmtSeen(pr.lastSeenAt)) + '.' : 'Давно не заходил(а).')) + '</div>' +
+        '<div class="conv-actions">' +
+          (info.isSelf ? '' : '<button type="button" class="btn btn-ghost btn-sm" id="ciArchive">' + (archivedFor(convId) ? 'Вернуть из архива' : 'В архив') + '</button>') +
+          '<a class="btn btn-ghost btn-sm" href="/mail/?to=' + encodeURIComponent(p.alias || '') + '">Написать письмо</a>' +
+        '</div>';
+      var ab = $('ciArchive');
+      if (ab) ab.addEventListener('click', function () { archiveToggle(convId, !archivedFor(convId)); });
+      return;
+    }
+    /* группа/канал: подтягиваем свежие данные */
+    var d = await Auth.call('chat/conv/' + convId).catch(function () { return null; });
+    if (d && d.ok && d.conv) { st.convs[d.conv.id] = d.conv; info = d.conv; }
+    var isAdmin = info.role === 'owner' || info.role === 'admin';
+    var members = info.members || [];
+    var inviteLink = info.inviteToken ? (location.origin + '/chat/?inv=' + info.inviteToken) : '';
+    var membersHtml = members.slice(0, 60).map(function (id) {
+      var u = peerOf(id);
+      return '<div class="member-row"><span class="avatar">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : initial(nameOf(u))) + '</span>' +
+        '<span class="m-main">' + esc(nameOf(u)) + (u.username ? '<span>@' + esc(u.username) + '</span>' : '') + '</span>' +
+        (id === info.ownerId ? '<span class="role-tag">владелец</span>' : (info.admins || []).indexOf(id) >= 0 ? '<span class="role-tag admin">админ</span>' : '') +
+        '</div>';
+    }).join('');
+    el.convBody.innerHTML =
+      '<div class="ci-head"><span class="avatar">' + (info.avatar ? '<img src="' + esc(info.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : initial(info.title)) + '</span>' +
+      '<div><b>' + esc(info.title) + '</b><span>' + (info.username ? '@' + esc(info.username) : (info.kind === 'channel' ? 'канал' : 'группа')) + (info.isPublic ? ' · публичный' : '') + '</span></div></div>' +
+      (info.about ? '<div class="about">' + esc(info.about) + '</div>' : '') +
+      '<div class="about">' + (info.membersCount || members.length) + ' ' + (info.kind === 'channel' ? 'подписчиков' : 'участников') + (info.kind === 'channel' ? ' · писать могут только администраторы' : '') + '</div>' +
+      (isAdmin && inviteLink ? '<div><div class="form-note" style="margin-bottom:6px">Ссылка-приглашение</div><div class="invite-box"><input id="ciInvite" value="' + esc(inviteLink) + '" readonly><button type="button" class="btn btn-ghost btn-sm" id="ciCopy">Копировать</button></div></div>' : '') +
+      '<div class="conv-actions">' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="ciArchive">' + (archivedFor(convId) ? 'Вернуть из архива' : 'В архив') + '</button>' +
+        (info.role !== 'owner' ? '<button type="button" class="btn btn-ghost btn-sm" id="ciLeave">Покинуть</button>' : '') +
+      '</div>' +
+      (members.length ? '<div><div class="form-note" style="margin-bottom:4px">Участники</div>' + membersHtml + '</div>' : '');
+    var ab2 = $('ciArchive'); if (ab2) ab2.addEventListener('click', function () { archiveToggle(convId, !archivedFor(convId)); });
+    var cp = $('ciCopy'); if (cp) cp.addEventListener('click', function () {
+      var inp = $('ciInvite'); if (!inp) return;
+      inp.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(function () { toast('Ссылка скопирована'); }, function () { document.execCommand('copy'); toast('Ссылка скопирована'); });
+      else { document.execCommand('copy'); toast('Ссылка скопирована'); }
+    });
+    var lv = $('ciLeave'); if (lv) lv.addEventListener('click', async function () {
+      var r = await Auth.call('chat/convs/' + convId + '/leave', { method: 'POST', body: {} }).catch(function () { return null; });
+      if (!r || !r.ok) { toast((r && r.error) || 'не удалось выйти', true); return; }
+      delete st.convs[convId];
+      closeModal(); closeThread(); sync(false);
+      toast('Вы покинули ' + (info.kind === 'channel' ? 'канал' : 'группу'));
+    });
+  }
+
+  async function archiveToggle(convId, on) {
+    try {
+      var d = await Auth.call('chat/convs/' + convId + '/archive', { method: 'POST', body: { on: on } }).catch(function () { return null; });
+      if (!d || !d.ok) { toast('Не удалось изменить архив', true); return; }
+      if (st.convs[convId]) st.convs[convId].archived = on;
+      closeModal();
+      renderAll(false);
+      toast(on ? 'В архиве' : 'Возвращено из архива');
+    } catch (e) { toast('Нет связи', true); }
+  }
+
+  /* ---------- профиль: ник и аватар ---------- */
+  function openProfile() {
+    el.profileModal.hidden = false;
+    el.nickInput.value = (st.me && st.me.username) || '';
+    el.avFile.value = '';
+    st.avFileObj = null;
+    paintProfileAvatar((st.me && st.me.avatar) || '');
+    setTimeout(function () { el.nickInput.focus(); }, 30);
+  }
+  function paintProfileAvatar(url) {
+    if (url) {
+      el.profAv.src = url; el.profAv.hidden = false; el.profAvFallback.hidden = true;
+    } else {
+      el.profAv.hidden = true; el.profAvFallback.hidden = false;
+      el.profAvFallback.textContent = ((st.me && (st.me.displayName || local(st.me.alias))) || 'M').trim()[0].toUpperCase();
+    }
+  }
+  async function saveProfile() {
+    var nick = el.nickInput.value.trim().toLowerCase();
+    var cur = (st.me && st.me.username) || '';
+    el.profileSave.disabled = true;
+    try {
+      if (st.avFileObj) {
+        var dataUrl = await new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(fr.result); };
+          fr.onerror = function () { reject(new Error('не удалось прочитать файл')); };
+          fr.readAsDataURL(st.avFileObj);
+        }).catch(function (e) { toast(e.message, true); return null; });
+        if (!dataUrl) { el.profileSave.disabled = false; return; }
+        var up = await Auth.call('chat/avatar', { method: 'POST', body: { data: dataUrl } }).catch(function (e) { return { ok: false, error: e && e.message }; });
+        if (!up || !up.ok) { toast((up && up.error) || 'аватар не принят', true); el.profileSave.disabled = false; return; }
+        st.me.avatar = up.avatar;
+      }
+      if (nick && nick !== cur) {
+        var d = await Auth.call('chat/username', { method: 'POST', body: { username: nick } }).catch(function (e) { return { ok: false, error: e && e.message }; });
+        if (!d || !d.ok) { toast((d && d.error) || 'ник не сохранён', true); el.profileSave.disabled = false; return; }
+        st.me.username = d.username;
+      }
+      closeModal();
+      renderAll(false);
+      toast('Профиль сохранён');
+    } catch (e) { toast('Нет связи', true); }
+    finally { el.profileSave.disabled = false; }
+  }
+  function pickAvatar(file) {
+    if (!file) return;
+    /* клиентская проверка — для подсказки; настоящая проверка на сервере */
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('Нужен PNG или JPEG', true); return; }
+    if (file.size > 2 * 1024 * 1024) { toast('Файл больше 2 МБ', true); return; }
+    st.avFileObj = file;
+    var url = URL.createObjectURL(file);
+    paintProfileAvatar(url);
+    toast('Готово — нажмите «Сохранить»');
+  }
+
   /* ---------- события ---------- */
   function bind() {
     if (el.newBtn) el.newBtn.addEventListener('click', openModal);
     if (el.openNew2) el.openNew2.addEventListener('click', openModal);
     if (el.newClose) el.newClose.addEventListener('click', closeModal);
-    if (el.modal) el.modal.addEventListener('click', function (e) { if (e.target === el.modal) closeModal(); });
+    if (el.createGroupBtn) el.createGroupBtn.addEventListener('click', function () { openCreate('group'); });
+    if (el.createChannelBtn) el.createChannelBtn.addEventListener('click', function () { openCreate('channel'); });
+    if (el.catalogBtn) el.catalogBtn.addEventListener('click', openCatalog);
+    if (el.convInfoBtn) el.convInfoBtn.addEventListener('click', openConvInfo);
+    if (el.createClose) el.createClose.addEventListener('click', closeModal);
+    if (el.createCancel) el.createCancel.addEventListener('click', closeModal);
+    if (el.createGo) el.createGo.addEventListener('click', createGo);
+    if (el.cPublic) el.cPublic.addEventListener('change', function () { el.cPublicNote.hidden = !el.cPublic.checked; });
+    if (el.catalogClose) el.catalogClose.addEventListener('click', closeModal);
+    if (el.catalogSearch) el.catalogSearch.addEventListener('input', function () { clearTimeout(catalogTimer); catalogTimer = setTimeout(function () { loadCatalog(el.catalogSearch.value.trim()); }, 220); });
+    if (el.convClose) el.convClose.addEventListener('click', closeModal);
+    if (el.profileClose) el.profileClose.addEventListener('click', closeModal);
+    if (el.profileCancel) el.profileCancel.addEventListener('click', closeModal);
+    if (el.profileSave) el.profileSave.addEventListener('click', saveProfile);
+    if (el.chatProfileBtn) el.chatProfileBtn.addEventListener('click', openProfile);
+    if (el.avFile) el.avFile.addEventListener('change', function () { pickAvatar(el.avFile.files && el.avFile.files[0]); });
+    [el.createModal, el.catalogModal, el.convModal, el.profileModal, el.modal].forEach(function (m) {
+      if (m) m.addEventListener('click', function (e) { if (e.target === m) closeModal(); });
+    });
+    if (el.convTabs) el.convTabs.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-tab]'); if (!b) return;
+      st.tab = b.getAttribute('data-tab');
+      Array.prototype.forEach.call(el.convTabs.querySelectorAll('button'), function (x) { x.classList.toggle('is-on', x === b); });
+      renderList();
+    });
     if (el.peerSearch) {
       el.peerSearch.addEventListener('input', searchPeers);
       el.peerSearch.addEventListener('keydown', function (e) {
@@ -479,10 +938,32 @@
     }
     if (el.emojiBtn && el.emojiRow) {
       el.emojiRow.innerHTML = EMOJI.map(function (x) { return '<button type="button" data-e="' + x + '">' + x + '</button>'; }).join('');
-      el.emojiBtn.addEventListener('click', function (e) { e.preventDefault(); el.emojiRow.hidden = !el.emojiRow.hidden; });
+      el.emojiBtn.addEventListener('click', function (e) { e.preventDefault(); el.emojiRow.hidden = !el.emojiRow.hidden; if (!el.emojiRow.hidden && el.stickerPanel) el.stickerPanel.hidden = true; });
       el.emojiRow.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); insertEmoji(b.getAttribute('data-e')); } });
       document.addEventListener('click', function (e) { if (!el.emojiRow.hidden && !e.target.closest('.tc-emoji') && !e.target.closest('#emojiBtn')) el.emojiRow.hidden = true; });
     }
+    if (el.stickerBtn && el.stickerPanel) {
+      el.stickerBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        await loadStickers();
+        el.stickerPanel.hidden = !el.stickerPanel.hidden;
+        if (!el.stickerPanel.hidden && el.emojiRow) el.emojiRow.hidden = true;
+      });
+      el.stickerPanel.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-sticker]');
+        if (b) { e.preventDefault(); sendSticker(b.getAttribute('data-sticker')); }
+      });
+      document.addEventListener('click', function (e) {
+        if (!el.stickerPanel.hidden && !e.target.closest('#stickerPanel') && !e.target.closest('#stickerBtn')) el.stickerPanel.hidden = true;
+      });
+    }
+    /* спойлеры: клик или Enter раскрывает */
+    el.msgs.addEventListener('click', function (e) {
+      var sp = e.target.closest('.cf-spoiler'); if (sp) sp.classList.toggle('is-open');
+    });
+    el.msgs.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cf-spoiler')) { e.preventDefault(); e.target.classList.toggle('is-open'); }
+    });
     if (el.backBtn) el.backBtn.addEventListener('click', closeThread);
     if (el.threadClose) el.threadClose.addEventListener('click', closeThread);
     if (el.accountBtn && el.accountMenu) {
@@ -495,9 +976,14 @@
       var typing = /INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable);
       if (e.key === 'Escape') {
         if (el.modal && !el.modal.hidden) { closeModal(); return; }
+        if (el.createModal && !el.createModal.hidden) { closeModal(); return; }
+        if (el.catalogModal && !el.catalogModal.hidden) { closeModal(); return; }
+        if (el.convModal && !el.convModal.hidden) { closeModal(); return; }
+        if (el.profileModal && !el.profileModal.hidden) { closeModal(); return; }
         if (el.accountMenu && !el.accountMenu.hidden) { el.accountMenu.hidden = true; return; }
         if (typing) { e.target.blur(); return; }
         if (el.emojiRow && !el.emojiRow.hidden) { el.emojiRow.hidden = true; return; }
+        if (el.stickerPanel && !el.stickerPanel.hidden) { el.stickerPanel.hidden = true; return; }
         if (st.active) closeThread();
         return;
       }
@@ -507,7 +993,24 @@
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(false); });
     window.addEventListener('focus', function () { sync(false); });
-    window.addEventListener('online', function () { sync(false); });   /* сеть вернулась — не ждём следующего тика */
+    window.addEventListener('online', function () { sync(false); });
+  }
+
+  /* ---------- ссылка-приглашение ?inv=TOKEN ---------- */
+  async function handleInvite() {
+    var m = /[?&]inv=([a-z0-9]+)/i.exec(location.search);
+    if (!m) return;
+    var token = m[1];
+    if (!Auth.token()) return;
+    try {
+      var d = await Auth.call('chat/invite/' + token, { method: 'POST', body: {} }).catch(function () { return null; });
+      if (d && d.ok) {
+        st.convs[d.conv.id] = d.conv;
+        history.replaceState(null, '', location.pathname);
+        open(d.conv.id);
+        toast('Вы присоединились к «' + d.conv.title + '»');
+      }
+    } catch (e) {}
   }
 
   /* ---------- запуск ---------- */
@@ -522,6 +1025,7 @@
     if (el.shell) el.shell.hidden = false;
     renderAll(false);
     await sync(true);
+    await handleInvite();
     schedule();
   }
 

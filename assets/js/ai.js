@@ -537,12 +537,44 @@
     el.composer.classList.toggle('is-image', st.imageMode);
     el.input.placeholder = st.imageMode ? 'Опишите изображение, которое нужно нарисовать…' : 'Спросите MfiSerli 1.0…';
     el.demoBadge.hidden = !!st.live;
-    el.sidePlan.textContent = st.plan === 'pro' ? 'тариф Pro' : 'бесплатный тариф';
+    el.sidePlan.textContent = st.plan === 'giga' ? 'тариф Giga' : st.plan === 'pro' ? 'тариф Pro' : 'бесплатный тариф';
+  }
+  function planName(id) {
+    var p = (st.plans || []).filter(function (x) { return x.id === id; })[0];
+    return p ? p.name : (id === 'giga' ? 'Giga' : id === 'pro' ? 'Pro' : 'Бесплатный');
   }
   function meter(v) { var s = ''; for (var i = 1; i <= 4; i++) s += '<i class="' + (i <= v ? 'on' : '') + '"></i>'; return s; }
   function limitsText() {
     var L = st.limits || LIMITS_DEFAULT;
     return '≤ ' + fmtNum(L.rpm) + ' запросов/мин · сообщение ≤ ' + fmtNum(L.prompt) + ' симв. · до ' + L.files + ' файлов в запросе · файл ≤ ' + L.fileMb + ' МБ · хранилище ≤ ' + L.quotaMb + ' МБ · ≤ 20 рисунков/мин';
+  }
+  function fmtTok(n) {
+    n = Number(n) || 0;
+    if (n >= 1e6) return (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + ' млн';
+    if (n >= 1000) return Math.round(n / 1000) + ' тыс.';
+    return String(Math.round(n));
+  }
+  function tokensLine() {
+    var t = st.tokens;
+    if (!t || !t.limit) return '';
+    var pct = Math.min(100, Math.round((t.used || 0) / t.limit * 100));
+    return '<div class="am-tok"><div class="am-tok-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<span><b>' + esc(fmtTok(t.used)) + '</b> из ' + esc(fmtTok(t.limit)) + ' токенов сегодня · ' +
+      (t.messages || 0) + ' из ' + (t.msgLimit || 0) + ' сообщений</span></div>';
+  }
+  function plansGrid() {
+    var list = st.plans || [];
+    if (!list.length) return '';
+    return list.map(function (p) {
+      var price = p.price ? p.price + ' €/мес' : 'бесплатно';
+      var models = (p.models || []).map(function (m) { return m[0].toUpperCase() + m.slice(1); }).join(', ');
+      return '<div class="am-plan-card' + (p.current ? ' is-on' : '') + (p.id === 'pro' ? ' is-pro' : '') + (p.id === 'giga' ? ' is-giga' : '') + '">' +
+        '<b>' + esc(p.name) + ' <em>' + esc(price) + '</em></b>' +
+        '<span>' + esc(models) + '</span>' +
+        '<span>' + esc(fmtTok(p.dayTokens)) + ' токенов в день · ' + p.dayMsgs + ' сообщений</span>' +
+        '<span>каналов: ' + p.channels + ' · ботов: ' + p.bots + ' · хранилище ' + p.storageMb + ' МБ</span>' +
+        '</div>';
+    }).join('');
   }
   function renderModelMenu() {
     var L = st.limits || LIMITS_DEFAULT;
@@ -556,12 +588,11 @@
         '</button>';
     }).join('') +
       '<div class="am-plan">' +
-        '<div class="am-plan-head"><span>Ваш тариф</span><b class="am-plan-tag' + (st.plan === 'pro' ? ' is-pro' : '') + '">' + (st.plan === 'pro' ? 'Pro' : 'Бесплатный') + '</b></div>' +
-        '<div class="am-plan-grid">' +
-          '<div class="am-plan-card' + (st.plan === 'pro' ? '' : ' is-on') + '"><b>Бесплатный</b><span>Lite и Flash</span><span>файлы, терминал, рисунки</span></div>' +
-          '<div class="am-plan-card is-pro' + (st.plan === 'pro' ? ' is-on' : '') + '"><b>Pro</b><span>Lite, Flash, Pro, Giga</span><span>размышления над ответом</span></div>' +
-        '</div>' +
+        '<div class="am-plan-head"><span>Ваш тариф</span><b class="am-plan-tag' + (st.plan !== 'free' ? ' is-pro' : '') + '">' + esc(planName(st.plan)) + '</b></div>' +
+        '<div class="am-plan-grid">' + plansGrid() + '</div>' +
+        tokensLine() +
         '<div class="am-limits"><b>Лимиты</b>' + esc(limitsText()) + '</div>' +
+        (st.plan === 'free' ? '<div class="am-demo">Pro — 5 €/мес: модели Pro и Giga, 500 тыс. токенов в день, публичные каналы и боты. <a href="/pricing/">Сравнить тарифы</a></div>' : '') +
         (st.live ? '' : '<div class="am-demo">Модель пока не подключена — ответы демонстрационные.</div>') +
       '</div>';
   }
@@ -1707,6 +1738,7 @@
       var d = await call('ai/models');
       if (d && d.models && d.models.length) {
         st.models = d.models; st.live = !!d.live; st.plan = d.plan || 'free'; st.limits = d.limits || LIMITS_DEFAULT;
+        st.tokens = d.tokens || null; st.plans = d.plans || [];
         var cur = tier(st.model); if (cur.id !== st.model || cur.locked) st.model = (st.models.filter(function (t) { return !t.locked; })[1] || st.models[0]).id;
         renderComposerTools(); renderModelMenu(); renderThreadMeta();
       }

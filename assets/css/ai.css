@@ -1112,3 +1112,14 @@ body.page-ai { background: var(--bg); }
   .cm-foot { padding: 9px 14px 12px; }
 }
 
+
+/* ---------- раунд 5: тарифы и токены ---------- */
+.am-plan-grid { grid-template-columns: 1fr; }
+.am-plan-card b em { font-style: normal; font-weight: 500; color: var(--muted-2); font-size: 11px; margin-left: 4px; }
+.am-plan-card.is-giga b { color: #c4b5fd; }
+.am-tok { margin-top: 9px; display: grid; gap: 5px; }
+.am-tok-bar { height: 5px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.am-tok-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); transition: width .3s; }
+.am-tok span { color: var(--muted-2); font-size: 11.5px; }
+.am-tok span b { color: var(--ink-2); font-weight: 600; }
+.am-demo a { color: var(--accent); }

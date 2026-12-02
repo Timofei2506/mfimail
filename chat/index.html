@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/main.css">
 <link rel="stylesheet" href="/assets/css/chat.css">
+<link rel="stylesheet" href="/assets/css/chat5.css">
 </head>
 <body class="page-chat">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -35,6 +36,7 @@
 <div class="ct-menu" id="accountMenu" role="menu" hidden>
   <div class="who"><b id="menuName">—</b><span id="menuAlias">—</span></div>
   <div class="sep"></div>
+  <button type="button" id="chatProfileBtn" role="menuitem">Ник и аватар в чате</button>
   <a href="/id/" role="menuitem">Профиль MfiSerli ID</a>
   <a href="/id/#security" role="menuitem">Безопасность и пароль</a>
   <div class="sep"></div>
@@ -76,6 +78,27 @@
           <span class="kbd">/</span>
         </label>
       </div>
+      <div class="cs-row">
+        <button class="cs-pill" id="createGroupBtn" type="button" title="Создать группу">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 19.5c0-3 3-5 6.5-5s6.5 2 6.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Группа
+        </button>
+        <button class="cs-pill" id="createChannelBtn" type="button" title="Создать канал">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4M8 8.5v7M12 6v12M16 8.5v7M20 10v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Канал
+        </button>
+        <button class="cs-pill" id="catalogBtn" type="button" title="Каталог публичных каналов">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          Каталог
+        </button>
+      </div>
+      <div class="cs-tabs" id="convTabs" role="tablist" aria-label="Фильтр бесед">
+        <button type="button" role="tab" data-tab="all" class="is-on">Все</button>
+        <button type="button" role="tab" data-tab="dm">Личные</button>
+        <button type="button" role="tab" data-tab="group">Группы</button>
+        <button type="button" role="tab" data-tab="channel">Каналы</button>
+        <button type="button" role="tab" data-tab="archive">Архив</button>
+      </div>
       <div class="cs-scroll" id="convList"></div>
     </aside>
 
@@ -100,6 +123,9 @@
             <div class="th-status" id="peerStatus">—</div>
           </div>
           <div class="th-tools">
+            <button class="icon-btn" id="convInfoBtn" type="button" title="О диалоге" aria-label="О диалоге">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+            </button>
             <a class="icon-btn" id="peerMailLink" href="/mail/" title="Почта" aria-label="Почта">
               <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
@@ -112,6 +138,10 @@
         <div class="th-typing" id="typingBar" hidden><span class="dots"><i></i><i></i><i></i></span>печатает…</div>
         <form class="th-composer" id="composer" autocomplete="off">
           <div class="tc-emoji" id="emojiRow" hidden></div>
+          <div class="tc-stickers" id="stickerPanel" hidden></div>
+          <button class="icon-btn tc-emoji-btn" id="stickerBtn" type="button" title="Стикеры" aria-label="Стикеры">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12a7.5 7.5 0 1115 0v7.5H12A7.5 7.5 0 014.5 12z" stroke="currentColor" stroke-width="1.6"/><path d="M12.5 19.5V15a2.5 2.5 0 012.5-2.5h4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </button>
           <button class="icon-btn tc-emoji-btn" id="emojiBtn" type="button" title="Эмодзи" aria-label="Эмодзи">
             <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.2" cy="9.8" r="1" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1" fill="currentColor"/></svg>
           </button>
@@ -149,11 +179,94 @@
     </div>
   </div>
 
+
+  <!-- создать группу или канал -->
+  <div class="modal" id="createModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <header class="modal-head">
+        <b id="createTitle">Новая группа</b>
+        <button class="icon-btn" id="createClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="form-grid">
+        <label class="field"><span>Название</span><input type="text" id="cTitle" maxlength="64" placeholder="Например, «Команда продукта»" autocomplete="off"></label>
+        <label class="field"><span>Описание <em>необязательно</em></span><textarea id="cAbout" rows="2" maxlength="300" placeholder="О чём этот чат"></textarea></label>
+        <label class="field" id="cUserWrap"><span>Ник-адрес <em>необязательно</em></span><input type="text" id="cUsername" maxlength="32" placeholder="team_chat" autocomplete="off"><small>4–32 символа: латиница, цифры и _</small></label>
+        <label class="field"><span>Участники <em>по адресам или никам, через запятую</em></span><input type="text" id="cMembers" placeholder="ivan.petrov, anna" autocomplete="off"></label>
+        <label class="switch" id="cPublicWrap"><input type="checkbox" id="cPublic"><span class="sw"></span><span>Публичный канал — виден в каталоге, подписка в один клик</span></label>
+        <p class="form-note" id="cPublicNote" hidden>Публичные каналы входят в подписку MfiSerli Pro: до 5 каналов на аккаунт. <a href="/pricing/">Тарифы</a></p>
+      </div>
+      <div class="modal-foot modal-actions">
+        <button class="btn btn-ghost" id="createCancel" type="button">Отмена</button>
+        <button class="btn btn-primary" id="createGo" type="button">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- каталог публичных каналов -->
+  <div class="modal" id="catalogModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
+      <header class="modal-head">
+        <b id="catalogTitle">Каталог каналов</b>
+        <button class="icon-btn" id="catalogClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <label class="cs-search modal-search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input type="search" id="catalogSearch" placeholder="Поиск канала" autocomplete="off">
+      </label>
+      <div class="peer-results" id="catalogList"><p class="muted">Загружаем…</p></div>
+    </div>
+  </div>
+
+  <!-- о диалоге -->
+  <div class="modal" id="convModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="convTitle">
+      <header class="modal-head">
+        <b id="convTitle">О диалоге</b>
+        <button class="icon-btn" id="convClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="conv-info" id="convBody"></div>
+    </div>
+  </div>
+
+  <!-- профиль: ник и аватар -->
+  <div class="modal" id="profileModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <header class="modal-head">
+        <b id="profileTitle">Профиль в чате</b>
+        <button class="icon-btn" id="profileClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="profile-grid">
+        <div class="prof-av-wrap">
+          <img class="prof-av" id="profAv" alt="Аватар" hidden>
+          <span class="prof-av-fallback" id="profAvFallback">?</span>
+          <label class="btn btn-ghost btn-sm prof-upload">Загрузить
+            <input type="file" id="avFile" accept="image/png,image/jpeg,image/webp" hidden>
+          </label>
+        </div>
+        <label class="field"><span>Ник</span><input type="text" id="nickInput" maxlength="32" placeholder="mfi_master" autocomplete="off"><small>4–32 символа, латиница, цифры и _. Менять можно раз в 30 дней. По нику вас найдут в поиске.</small></label>
+        <p class="form-note">Аватары принимаем только PNG или JPEG. SVG и всё, что может содержать скрипты, отбрасывается на сервере; картинка перекодируется и отдаётся с заголовком <code>nosniff</code>.</p>
+      </div>
+      <div class="modal-foot modal-actions">
+        <button class="btn btn-ghost" id="profileCancel" type="button">Отмена</button>
+        <button class="btn btn-primary" id="profileSave" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/assets/js/auth.js"></script>
+<script src="/assets/js/chatfmt.js"></script>
 <script src="/assets/js/chat.js"></script>
 </body>
 </html>

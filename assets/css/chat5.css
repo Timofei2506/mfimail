@@ -1,0 +1,175 @@
+/* ==========================================================================
+   MfiSerli Chat — раунд 5: группы, каналы, присутствие, стикеры, форматирование
+   Дополняет chat.css (не заменяет), чтобы старые экраны остались как были.
+   ========================================================================== */
+
+/* ---------- левая колонка: кнопки и вкладки ---------- */
+.cs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cs-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px;
+  background: transparent; color: var(--ink-2); font: inherit; font-size: 12px; cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s; white-space: nowrap;
+}
+.cs-pill svg { width: 13px; height: 13px; flex: none; }
+.cs-pill:hover { border-color: var(--line-2); background: var(--surface); color: var(--ink); }
+.cs-tabs { display: flex; gap: 2px; padding: 8px 12px 6px; overflow-x: auto; scrollbar-width: none; }
+.cs-tabs::-webkit-scrollbar { display: none; }
+.cs-tabs button {
+  padding: 5px 9px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--muted-2); font: inherit; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+}
+.cs-tabs button:hover { color: var(--ink-2); background: var(--surface); }
+.cs-tabs button.is-on { color: var(--ink); background: var(--surface-2); }
+
+/* ---------- аватар в списке: картинка или буква ---------- */
+.conv-av img, .th-av img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.conv-kind { position: relative; }
+.conv-kind .kind-badge {
+  position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px;
+  display: grid; place-items: center; border-radius: 50%; background: var(--surface-2);
+  border: 1px solid var(--line-2); color: var(--muted);
+}
+.conv-kind .kind-badge svg { width: 8px; height: 8px; }
+.conv-sub { color: var(--muted-2); font-weight: 400; }
+
+/* точка «в сети» */
+.dot-on { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .14); }
+.th-status .dot-on { margin-right: 5px; vertical-align: 1px; }
+.th-status.is-typing { color: var(--accent); }
+
+/* ---------- сообщения: форматирование ---------- */
+.text p { margin: 0; }
+.text p + p { margin-top: 6px; }
+.text b { font-weight: 650; }
+.text i { font-style: italic; }
+.text s { text-decoration: line-through; text-decoration-thickness: 1px; opacity: .85; }
+.cf-code {
+  padding: 1px 5px; border-radius: 5px; background: rgba(0, 0, 0, .28);
+  border: 1px solid var(--line); font-family: var(--mono); font-size: .92em;
+}
+.cf-pre {
+  margin: 6px 0; padding: 9px 11px; border-radius: 9px; background: rgba(0, 0, 0, .32);
+  border: 1px solid var(--line); overflow-x: auto; font-family: var(--mono); font-size: 12.2px; line-height: 1.5;
+}
+.cf-pre code { font: inherit; }
+.text blockquote {
+  margin: 6px 0; padding: 2px 0 2px 10px; border-left: 2px solid var(--accent-dim); color: var(--ink-2);
+}
+.cf-spoiler {
+  border-radius: 4px; padding: 0 2px; cursor: pointer; color: transparent;
+  background: currentColor; transition: color .18s, background .18s;
+}
+.cf-spoiler::selection { color: transparent; }
+.cf-spoiler.is-open { color: inherit; background: transparent; }
+
+/* стикер в ленте: крупно, без пузыря */
+.msg.is-sticker .bubble { background: none; border: 0; padding: 0; box-shadow: none; }
+.msg.is-sticker .bubble img { width: 132px; height: 132px; object-fit: contain; display: block; }
+.msg.is-sticker .bubble .meta { background: rgba(0, 0, 0, .45); border-radius: 6px; padding: 1px 5px; margin-top: 2px; color: var(--ink-2); }
+.msg.is-sticker .msg-del { opacity: 1; }
+
+/* расшифровка: автор в группе над чужим сообщением */
+.msg .author { display: block; margin: 0 0 2px; font-size: 11.5px; font-weight: 600; color: var(--accent); }
+.msg.group .author { display: none; }
+
+/* ---------- панель стикеров ---------- */
+.tc-stickers {
+  position: absolute; left: 12px; right: 12px; bottom: 58px; z-index: 6;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px;
+  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+}
+.tc-stickers button {
+  aspect-ratio: 1; padding: 6px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; cursor: pointer; transition: background .12s, border-color .12s;
+}
+.tc-stickers button:hover, .tc-stickers button:focus-visible { background: var(--surface); border-color: var(--line-2); }
+.tc-stickers img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.th-composer { position: relative; }
+
+/* ---------- модалки: формы ---------- */
+.modal-card { max-height: min(86vh, 720px); overflow-y: auto; }
+.form-grid { display: grid; gap: 12px; padding: 14px 18px 4px; }
+.field { display: grid; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
+.field > span { font-weight: 500; }
+.field > span em { color: var(--muted-2); font-style: normal; font-weight: 400; }
+.field input, .field textarea {
+  width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; resize: vertical;
+}
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(224, 181, 102, .1); }
+.field small { color: var(--muted-2); font-size: 11.5px; line-height: 1.45; }
+.switch { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; color: var(--ink-2); cursor: pointer; position: relative; }
+/* настоящий чекбокс лежит поверх переключателя: кликабелен, доступен с клавиатуры, но невидим */
+.switch input { position: absolute; left: 0; top: 1px; width: 34px; height: 20px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.switch .sw {
+  flex: none; width: 32px; height: 18px; border-radius: 10px; background: var(--surface-2);
+  border: 1px solid var(--line-2); position: relative; transition: background .15s, border-color .15s; margin-top: 1px;
+}
+.switch .sw::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--muted); transition: transform .15s, background .15s;
+}
+.switch input:checked + .sw { background: rgba(224, 181, 102, .22); border-color: var(--accent-dim); }
+.switch input:checked + .sw::after { transform: translateX(14px); background: var(--accent); }
+.switch input:focus-visible + .sw { box-shadow: 0 0 0 3px rgba(224, 181, 102, .18); }
+.form-note { margin: 0; font-size: 11.8px; line-height: 1.5; color: var(--muted-2); }
+.form-note a { color: var(--accent); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; }
+
+/* ---------- каталог и «о диалоге» ---------- */
+.catalog-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+  border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.catalog-item:hover { background: var(--surface); border-color: var(--line); }
+.catalog-item .ci-av { width: 34px; height: 34px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--accent); font-size: 14px; font-weight: 600; }
+.catalog-item .ci-main { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.catalog-item .ci-main b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-item .ci-main span { font-size: 11.5px; color: var(--muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-item .btn { flex: none; }
+
+.conv-info { display: grid; gap: 12px; padding: 14px 18px 18px; font-size: 13px; }
+.conv-info .ci-head { display: flex; gap: 12px; align-items: center; }
+.conv-info .ci-head .avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font-size: 18px; font-weight: 600; color: var(--accent); overflow: hidden; }
+.conv-info .ci-head b { font-size: 15px; display: block; }
+.conv-info .ci-head span { color: var(--muted-2); font-size: 12px; font-family: var(--mono); }
+.conv-info .about { color: var(--ink-2); line-height: 1.55; }
+.member-row { display: flex; align-items: center; gap: 9px; padding: 6px 4px; border-radius: 8px; }
+.member-row:hover { background: var(--surface); }
+.member-row .avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font-size: 11.5px; color: var(--ink-2); overflow: hidden; }
+.member-row .m-main { flex: 1; min-width: 0; font-size: 12.5px; }
+.member-row .m-main span { display: block; color: var(--muted-2); font-size: 11px; font-family: var(--mono); }
+.role-tag { font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: rgba(224, 181, 102, .12); color: var(--accent); border: 1px solid var(--accent-dim); }
+.role-tag.admin { background: rgba(96, 165, 250, .1); color: #93c5fd; border-color: rgba(96, 165, 250, .35); }
+.invite-box { display: flex; gap: 6px; }
+.invite-box input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-family: var(--mono); font-size: 11.5px; }
+.conv-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- профиль ---------- */
+.profile-grid { display: grid; gap: 14px; padding: 14px 18px 4px; }
+.prof-av-wrap { display: flex; align-items: center; gap: 12px; }
+.prof-av, .prof-av-fallback {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+  background: var(--surface-2); border: 1px solid var(--line-2);
+  display: grid; place-items: center; font-size: 22px; font-weight: 600; color: var(--accent);
+}
+.prof-av[hidden], .prof-av-fallback[hidden] { display: none; }
+.prof-upload { cursor: pointer; }
+
+/* пузыри в группах: чужое сообщение с автором */
+.msg.peer .bubble .author + .text,
+.msg.peer .bubble .author ~ .text { margin-top: 0; }
+
+/* мобильный: вкладки и панель стикеров */
+@media (max-width: 900px) {
+  .tc-stickers { grid-template-columns: repeat(4, 1fr); left: 8px; right: 8px; }
+  .cs-row { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* текст с блочной разметкой — переносы строк делает разметка, а не CSS */
+.bubble .text:has(p) { white-space: normal; }
+
+.form-note.is-warn { color: var(--err); }
