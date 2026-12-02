@@ -1,0 +1,184 @@
+/* MfiSerli Mail — стили страниц входа, регистрации и восстановления.
+   Один файл без зависимостей: тёмная карточка по центру. */
+
+:root {
+  --bg: #0d1117;
+  --bg2: #131a23;
+  --card: #161d27;
+  --line: #253040;
+  --text: #e6edf5;
+  --muted: #8b9bb0;
+  --accent: #3b82f6;
+  --accent2: #2563eb;
+  --ok: #22c55e;
+  --err: #ef4444;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(1100px 700px at 50% -10%, #1b2432 0%, var(--bg) 60%);
+  color: var(--text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  width: 100%;
+  max-width: 430px;
+  padding: 32px 28px 26px;
+  background: linear-gradient(180deg, var(--card), var(--bg2));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15px;
+  letter-spacing: .2px;
+}
+.brand svg { color: var(--accent); flex: none; }
+.brand b { font-weight: 600; }
+.brand:hover { opacity: .85; }
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -.3px;
+}
+
+.lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+form { display: grid; gap: 15px; }
+
+label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  padding: 11px 13px;
+  background: #0f151d;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+input::placeholder { color: #5b6b80; }
+input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #101822;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+}
+input:invalid:not(:placeholder-shown) { border-color: rgba(239, 68, 68, .55); }
+
+.hint { font-size: 11.5px; color: #66788f; }
+
+.row { display: flex; align-items: stretch; }
+.row input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.at {
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  background: #0c1219;
+  border: 1px solid var(--line);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  color: #6d8098;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.check {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.check input { margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+
+.btn {
+  margin-top: 4px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--accent2);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: filter .15s, transform .06s;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+.msg {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.msg:empty { display: none; }
+.msg.ok { color: var(--ok); }
+.msg.err { color: var(--err); }
+.msg a { color: var(--accent); }
+
+.links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.links a {
+  color: #7ea6e0;
+  text-decoration: none;
+}
+.links a:hover { text-decoration: underline; }
+
+code {
+  padding: 1px 5px;
+  background: #0c1219;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 480px) {
+  .card { padding: 24px 20px 20px; border-radius: 16px; }
+  h1 { font-size: 20px; }
+}

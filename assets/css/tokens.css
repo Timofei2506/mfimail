@@ -1,0 +1,75 @@
+/* ==========================================================================
+   MfiSerli Music — design tokens
+   Paleta: «тёплый графит + золото», тёмный фон, один градиент на акцент.
+   Все остальные стили только ссылаются на переменные отсюда.
+   ========================================================================== */
+
+:root {
+  /* фон и поверхности */
+  --bg:          #08080a;
+  --bg-soft:     #0c0c10;
+  --bg-elev:     #0f0f13;
+  --bg-hover:    #13131a;
+  --surface:     rgba(255, 255, 255, .032);
+  --surface-2:   rgba(255, 255, 255, .055);
+
+  /* линии */
+  --line:        rgba(255, 255, 255, .10);
+  --line-soft:   rgba(255, 255, 255, .06);
+  --line-strong: rgba(255, 255, 255, .16);
+
+  /* текст */
+  --ink:         #f4f0e8;
+  --ink-2:       #d6d0c8;
+  --muted:       #a49e97;
+  --muted-2:     #77716c;
+  --ink-invert:  #08080a;
+
+  /* акценты */
+  --gold:        #d9b26a;
+  --gold-soft:   #e7d3ad;
+  --gold-dim:    rgba(217, 178, 106, .34);
+  --amber:       #e8894a;
+  --violet:      #8a6cf0;
+  --grad:        linear-gradient(102deg, #f3dfae 0%, #d9b26a 42%, #e8894a 100%);
+  --grad-cool:   linear-gradient(102deg, #f3dfae 0%, #d9b26a 40%, #8a6cf0 100%);
+
+  /* шрифты */
+  --font:  "Inter Tight", "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono:  ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* геометрия */
+  --r-sm: 10px;
+  --r:    18px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --maxw: 1240px;
+  --nav-h: 76px;
+
+  /* движение */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+
+  /* тени */
+  --shadow-cta: 0 14px 34px -14px rgba(217, 178, 106, .6);
+  --shadow-card: 0 24px 60px -30px rgba(0, 0, 0, .9);
+}
+
+/* Светлая тема: используется на страницах, где нужен «бумажный» вид. */
+[data-theme="light"] {
+  --bg:          #f6f3ec;
+  --bg-soft:     #efeae0;
+  --bg-elev:     #ffffff;
+  --bg-hover:    #e9e3d7;
+  --surface:     rgba(10, 10, 12, .035);
+  --surface-2:   rgba(10, 10, 12, .06);
+  --line:        rgba(10, 10, 12, .12);
+  --line-soft:   rgba(10, 10, 12, .07);
+  --line-strong: rgba(10, 10, 12, .2);
+  --ink:         #131215;
+  --ink-2:       #3a3733;
+  --muted:       #5f594f;
+  --muted-2:     #8a8377;
+  --ink-invert:  #f6f3ec;
+}

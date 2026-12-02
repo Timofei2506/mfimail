@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Почта — MfiSerli</title>
+<meta name="description" content="Почта MfiSerli: постоянный адрес owner@mfimail.de5.net и любые ящики на домене компании. Письма приходят сразу, хранятся 7 дней.">
+<meta name="theme-color" content="#08080a">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mfiserli.de5.net/mail/">
+<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/logo-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/mail.css">
+</head>
+<body class="page-mail">
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav">
+    <a href="/" class="brand" aria-label="MfiSerli — на главную">
+      <img class="brand-mark" src="/assets/img/logo-64.png" alt="" width="34" height="34">
+      <span class="brand-name">MfiSerli</span>
+    </a>
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="/#about">О компании</a>
+      <a href="/#work">Чем занимаемся</a>
+      <a href="/#principles">Принципы</a>
+      <a href="/#documents">Документы</a>
+      <a href="/mail/" aria-current="page">Почта</a>
+    </nav>
+    <div class="nav-right">
+      <span class="tag tag-live">Живая</span>
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu"><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/#about">О компании</a>
+    <a href="/#work">Чем занимаемся</a>
+    <a href="/#principles">Принципы</a>
+    <a href="/#documents">Документы</a>
+    <a href="/mail/">Почта</a>
+  </div>
+</header>
+
+<main class="mail-page">
+  <div class="wrap">
+
+    <div class="mail-head">
+      <div class="eyebrow">Почта компании</div>
+      <h1 class="mail-title">Ящик за одну секунду</h1>
+      <p class="mail-lead">
+        Адрес для регистраций, подтверждений и проверки писем — без пароля и без личных данных.
+        Постоянный адрес <b>owner@mfimail.de5.net</b> и любой другой ящик на нашем домене.
+        Приём работает через ForwardEmail, письма хранятся 7 дней. Отправки нет — сервис только принимает почту.
+      </p>
+    </div>
+
+    <section class="addr-card" id="loginGate" hidden style="margin-bottom:18px">
+      <div class="addr-main">
+        <div class="addr-label mono">Вход</div>
+        <p class="mail-hint" style="margin:6px 0 14px">
+          Чтобы видеть письма своего ящика, войдите в аккаунт. Адрес <code>имя@mfimail.de5.net</code>
+          выдаётся при регистрации и работает сразу.
+        </p>
+        <div class="addr-actions">
+          <a class="btn btn-primary" href="/login/">Войти</a>
+          <a class="btn btn-ghost" href="/register/">Создать ящик</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- адрес ---------- -->
+    <section class="addr-card" id="addrCard" aria-live="polite">
+      <div class="addr-main">
+        <div class="addr-label mono">Ваш адрес</div>
+        <div class="addr-row">
+          <div class="addr-value" id="addrValue" tabindex="0">—</div>
+          <span class="addr-status tiny" id="addrStatus" hidden>получаю адрес…</span>
+          <button class="btn btn-gold btn-sm copy-btn" id="copyBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M15 6.5V5a2 2 0 00-2-2H5.5a2 2 0 00-2 2V14a2 2 0 002 2H7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Копировать</span>
+          </button>
+        </div>
+        <div class="addr-actions">
+          <button class="btn btn-gold" id="ownerBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.8 6.5 19.7l1.3-6.1L3.2 9.4l6.2-.7L12 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span>Мой адрес owner@</span>
+          </button>
+          <button class="btn btn-primary" id="newBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Новый ящик</span>
+          </button>
+          <button class="btn btn-ghost" id="refreshBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Обновить</span>
+          </button>
+          <button class="btn btn-ghost" id="delBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5h4v2M6 7l1 12h10l1-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Удалить ящик</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="addr-side">
+        <div class="addr-stat">
+          <span class="mono">Писем</span>
+          <b id="msgCount">0</b>
+        </div>
+        <div class="addr-stat">
+          <span class="mono">Обновление</span>
+          <b id="pollState">выкл</b>
+        </div>
+        <div class="addr-domain">
+          <span class="mono">Домен</span>
+          <div class="chips" id="domainChips"></div>
+          <span class="tiny" id="domainNote" style="margin-top:6px"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="mail-hint">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8h.01M11 11.5h1V16h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>
+        Ящик работает, пока вы не нажмёте «Удалить» или не очистите данные браузера.
+        Письма хранятся ограниченное время — не используйте адрес для важной переписки.
+      </span>
+    </div>
+
+    <!-- ---------- список писем ---------- -->
+    <section class="inbox">
+      <div class="inbox-head">
+        <h2 class="h-md">Входящие</h2>
+        <div class="inbox-tools">
+          <button class="btn btn-ghost btn-sm" id="autoBtn" type="button" aria-pressed="false">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Автообновление</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="msg-list" id="msgList">
+        <div class="msg-empty" id="emptyState">
+          <div class="msg-empty-ico">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 7l8.5 6 8.5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <b>Писем пока нет</b>
+          <p>Как только на адрес что-то придёт, оно появится здесь само — или нажмите «Обновить».</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- как это работает ---------- -->
+    <section class="mail-how">
+      <div class="how-grid">
+        <div class="how">
+          <span class="mono">01</span>
+          <b>Получите адрес</b>
+          <p>Нажмите «Мой адрес owner@» — это ваш постоянный ящик. «Новый ящик» делает временный на том же домене.</p>
+        </div>
+        <div class="how">
+          <span class="mono">02</span>
+          <b>Укажите его где нужно</b>
+          <p>Скопируйте адрес и вставьте в форму регистрации или подтверждения.</p>
+        </div>
+        <div class="how">
+          <span class="mono">03</span>
+          <b>Прочитайте письмо</b>
+          <p>Список обновляется сам. Открывайте письма, копируйте коды подтверждения.</p>
+        </div>
+        <div class="how">
+          <span class="mono">04</span>
+          <b>Удалите ящик</b>
+          <p>Когда адрес больше не нужен — удалите его вместе со всей перепиской.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-bottom" style="border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> MfiSerli. Почта на домене компании.</span>
+      <div class="legal">
+        <a href="/docs/privacy.html">Конфиденциальность</a>
+        <a href="/docs/terms.html">Соглашение</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ---------- просмотр письма ---------- -->
+<div class="reader" id="reader" hidden>
+  <div class="reader-backdrop" data-close></div>
+  <article class="reader-panel" role="dialog" aria-modal="true" aria-labelledby="readerSubject">
+    <header class="reader-head">
+      <div class="reader-meta">
+        <div class="reader-from" id="readerFrom">—</div>
+        <h3 class="reader-subject" id="readerSubject">—</h3>
+        <div class="reader-date mono" id="readerDate"></div>
+      </div>
+      <button class="reader-close" type="button" data-close aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="reader-body" id="readerBody"></div>
+    <footer class="reader-foot">
+      <button class="btn btn-ghost btn-sm" id="readerDelete" type="button">Удалить письмо</button>
+      <span class="tiny" id="readerSize"></span>
+    </footer>
+  </article>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/main.js"></script>
+<script src="/assets/js/mail.js"></script>
+</body>
+</html>
