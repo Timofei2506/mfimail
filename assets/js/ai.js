@@ -192,9 +192,21 @@
     for (var i = 0; i < 4 && s.indexOf(PH) >= 0; i++) s = s.replace(new RegExp(PH + '(\\d+)' + PH, 'g'), function (_, n) { return ph[+n]; });
     return s;
   }
-  function codeBlockHtml(body, lang) {
-    if (lang === 'terminal') return '<div class="term" data-cmds="' + esc(JSON.stringify(body.split('\n').map(function (l) { return l.trim(); }).filter(Boolean))) + '"></div>';
-    if (lang === 'image') return '<div class="imgcard" data-prompt="' + esc(body.trim().slice(0, 600)) + '"></div>';
+  /* блок ```terminal от модели: только настоящие команды песочницы — остальное вернём обычным текстом (модель иногда пишет их на «локальном» языке) */
+  function splitTermBody(body) {
+    var raw = String(body || '').split('\n');
+    var cmds = [], rest = [], strayed = false;
+    raw.forEach(function (l) {
+      var s = l.trim(); if (!s) return;
+      if (!strayed && TERM_CMD_RE.test(s)) cmds.push(s);
+      else { strayed = true; rest.push(s); }
+    });
+    return { cmds: cmds, rest: rest };
+  }
+  var TERM_CMD_RE = /^(help|pwd|ls|cd|cat|head|tail|wc|grep|echo|mkdir|touch|rm|cp|mv|tree|date|whoami|history|clear)(\s|$)/;
+  function codeBlockHtml(body, lang, meta) {
+    if (lang === 'terminal') return '<div class="term" data-cmds="' + esc(JSON.stringify(splitTermBody(body).cmds)) + '"></div>';
+    if (lang === 'image') return '<div class="imgcard" data-prompt="' + esc(String(body || '').trim().slice(0, 600)) + '"></div>';
     var label = lang ? lang : 'code';
     return '<div class="cb"><div class="cb-h"><span class="cb-lang">' + esc(label) + '</span><button type="button" class="cb-copy" title="Скопировать код">' + I.copy + 'Копировать</button></div><pre><code>' + esc(body) + '</code></pre></div>';
   }
@@ -226,8 +238,9 @@
         closeAll();
         var lang = (m[1] || '').toLowerCase(); var buf = []; i++;
         while (i < n && !/^```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
-        i++; /* закрывающая ``` (или конец текста — блок остаётся открытым при стриминге) */
-        out += codeBlockHtml(buf.join('\n').replace(/\n$/, ''), lang);
+        var blockClosed = i < n;   /* есть закрывающая ``` */
+        if (blockClosed) i++;
+        out += codeBlockHtml(buf.join('\n').replace(/\n$/, ''), lang, { open: !blockClosed });
         continue;
       }
       /* $$-блок (многострочный) */
@@ -518,7 +531,8 @@
       var html = rows.map(function (r) {
         return '<span class="tl tl-' + r.t + '">' + (r.t === 'cmd' ? '<span class="tp">' + esc(r.p) + ' $</span> ' : '') + esc(r.text) + '</span>';
       }).join('');
-      return { html: html, code: lastCode, cmds: cmds };
+      var text = rows.map(function (r) { return (r.t === 'cmd' ? r.p + ' $ ' : '') + r.text; }).join('\n');
+      return { html: html, text: text, code: lastCode, cmds: cmds };
     }
     return { run: run, reset: function (id) { delete sessions[id]; }, HOME: HOME };
   })();
@@ -1167,7 +1181,7 @@
     return '<div class="ai-status"><span class="ai-dots"><i></i><i></i><i></i></span>' + what + '…</div>';
   }
   function statsHtml(m) {
-    if (m.kind === 'image') return '<span class="ai-stats">1024 × 1024' + (m.seed != null ? ' · вариант ' + (m.seed % 1000) : '') + (m.status === 'error' ? ' · <span class="err">' + esc(m.error || 'ошибка') + '</span>' : '') + '</span>';
+    if (m.kind === 'image') return '<span class="ai-stats">' + (m.imgW && m.imgH ? m.imgW + ' × ' + m.imgH : '768 × 768') + (m.seed != null ? ' · вариант ' + (m.seed % 1000) : '') + (m.status === 'error' ? ' · <span class="err">' + esc(m.error || 'ошибка') + '</span>' : '') + '</span>';
     if (m.status === 'running') return '';
     if (m.status === 'error') return '<span class="ai-stats"><span class="err">' + esc(m.error || 'ошибка') + '</span></span>';
     var u = m.usage || {};
@@ -1227,11 +1241,23 @@
     if (!n) return;
     m.termRuns = m.termRuns || {};
     n.querySelectorAll('.term[data-cmds]').forEach(function (box) {
-      var key = box.getAttribute('data-cmds'); if (m.termRuns[key]) { box.innerHTML = m.termRuns[key]; return; }
+      var key = box.getAttribute('data-cmds'); if (!key || key === '[]') return;
+      var folded = !!(m.termFold && m.termFold[key]);
+      var apply = function (html) { box.innerHTML = html; box.className = 'term' + (m.termFold && m.termFold[key] ? ' is-collapsed' : ''); };
+      if (m.termRuns[key]) { apply(m.termRuns[key]); return; }
       var cmds; try { cmds = JSON.parse(key); } catch (e) { cmds = []; }
-      box.innerHTML = termHtml(cmds, '', 'running');
       var files = dirFiles(m.convId);
-      Term.run(m.convId, files, cmds).then(function (r) { m.termRuns[key] = termHtml(cmds, r.html, r.code); if (document.body.contains(box)) box.innerHTML = m.termRuns[key]; });
+      apply(termHtml(cmds, '', 'running', folded));
+      Term.run(m.convId, files, cmds).then(function (r) {
+        m.termRuns[key] = termHtml(cmds, r.html, r.code, folded);
+        if (!m.termText) m.termText = {};
+        if (!m.termOrder) m.termOrder = [];
+        if (m.termText[key] == null) m.termOrder.push(key);
+        m.termText[key] = r.text || '';
+        m._termOut = null;
+        if (document.body.contains(box)) apply(m.termRuns[key]);
+        if (m.status === 'done' && !m.contBusy && !m.termContinued) maybeContinueAfterTerm(m);
+      });
     });
     n.querySelectorAll('.imgcard[data-prompt]').forEach(function (box) {
       var prompt = box.getAttribute('data-prompt') || '';
@@ -1243,16 +1269,57 @@
     });
     if (m.kind === 'image') { var ic = n.querySelector('.imgcard-inner'); if (ic) loadImg(ic, m.imagePrompt || '', m.seed); }
   }
-  function termHtml(cmds, outHtml, code) {
+  var TERM_CHEV = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function termHtml(cmds, outHtml, code, folded) {
     var running = code === 'running';
-    return '<div class="term-bar"><span class="term-dot"></span><b>Терминал</b><span class="term-sub">песочница в браузере · ./files — файлы беседы</span><span class="term-code' + (running ? '' : code ? ' is-err' : ' is-ok') + '">' + (running ? 'выполняю…' : 'exit ' + code) + '</span></div>' +
+    var n = (cmds || []).length;
+    return '<button type="button" class="term-bar" data-term-fold aria-expanded="' + (folded ? 'false' : 'true') + '"><span class="term-dot"></span><b>Терминал</b>' +
+      '<span class="term-sub">песочница в браузере · ./files — файлы беседы</span>' +
+      '<span class="term-code' + (running ? '' : code ? ' is-err' : ' is-ok') + '">' + (running ? 'выполняю…' : 'exit ' + code) + '</span>' +
+      '<span class="term-fold-hint">' + (folded ? 'развернуть' : 'свернуть') + '</span>' +
+      '<span class="term-fold">' + TERM_CHEV + '</span></button>' +
       '<pre class="term-body">' + outHtml + (running ? '<span class="tl tl-cmd"><span class="tp">$</span> <span class="cursor"></span></span>' : '') + '</pre>';
+  }
+  /* ---------- обрезка: убираем вотермарк генератора в правом нижнем углу ----------
+     pollinations присылает 768×768 с плашкой внизу справа. Режем нижние ~14% картинки
+     и сдвигаем композицию чуть вверх: видимый результат — чистое изображение без знака.
+     Кроп делается на canvas (клиент), сервер отдаёт как есть — так работает и «Скачать». */
+  var CROP_BOTTOM = 0.145;      /* доля высоты, где лежит вотермарк */
+  var CROP_MIN_W = 384;         /* не режем мельче этого — иначе совсем теряем качество */
+  function cropBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+          var cut = Math.round(h * CROP_BOTTOM), keep = h - cut;
+          if (!w || !keep || w < CROP_MIN_W || keep < CROP_MIN_W) { URL.revokeObjectURL(url); return resolve(blob); }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = keep;
+          var ctx = cv.getContext('2d');
+          /* режем именно нижнюю полосу: верх сохраняем, низ обрезаем ровно по watermark */
+          ctx.drawImage(im, 0, 0, w, keep, 0, 0, w, keep);
+          URL.revokeObjectURL(url);
+          if (cv.toBlob) cv.toBlob(function (b) { resolve(b || blob); }, 'image/jpeg', 0.92);
+          else resolve(blob);
+        } catch (e) { try { URL.revokeObjectURL(url); } catch (e2) {} resolve(blob); }
+      };
+      im.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} resolve(blob); };
+      im.src = url;
+    });
   }
   async function loadImg(card, prompt, seed) {
     if (!card) return;
     var body = card.querySelector('.imgcard-body'), img = body.querySelector('img'), note = body.querySelector('.imgcard-note');
     var key = prompt + '|' + seed;
-    var setUrl = function (url) { body.classList.remove('is-loading'); body.classList.add('is-ready'); img.src = url; img.hidden = false; card.dataset.url = url; };
+    var setUrl = function (url) { body.classList.remove('is-loading', 'is-waiting', 'is-error'); body.classList.add('is-ready'); img.src = url; img.hidden = false; card.dataset.url = url; if (note) note.textContent = '';
+      /* запоминаем реальный размер — его же показываем в подписи под карточкой */
+      img.onload = function () {
+        var n = img.closest('.msg'), mm = n && findMsg(n.getAttribute('data-id'));
+        if (mm && img.naturalWidth) { mm.imgW = img.naturalWidth; mm.imgH = img.naturalHeight; save(); }
+        var st1 = n && n.querySelector('.ai-stats');   /* подпись под карточкой — реальные размеры после обрезки */
+        if (st1 && img.naturalWidth) st1.textContent = img.naturalWidth + ' × ' + img.naturalHeight + (mm && mm.seed != null ? ' · вариант ' + (mm.seed % 1000) : '');
+      };
+    };
     if (imgCache[key]) { setUrl(imgCache[key]); return; }
     card.dataset.load = String((+card.dataset.load || 0) + 1); var token = card.dataset.load;   /* устаревшие попытки (пользователь нажал «Вариант») игнорируем */
     try {
@@ -1271,7 +1338,10 @@
         break;
       }
       if (!r.ok) { var d = await r.json().catch(function () { return {}; }); throw new Error(d.error || ('HTTP ' + r.status)); }
-      var b = await r.blob(); var url = URL.createObjectURL(b); imgCache[key] = url; if (card.dataset.load !== token) { URL.revokeObjectURL(url); return; } setUrl(url);
+      var b = await r.blob();
+      b = await cropBlob(b);                                   /* убираем плашку генератора — каждое изображение чистое */
+      if (card.dataset.load !== token) return;
+      var url = URL.createObjectURL(b); imgCache[key] = url; setUrl(url);
     } catch (e) {
       body.classList.remove('is-loading'); body.classList.add('is-error'); if (note) note.textContent = 'Не удалось: ' + (e.message || 'ошибка');
     }
@@ -1347,10 +1417,92 @@
     if (patch && patch.status) m.artefactReset = false;
     if (patch.status === 'done' && !m.ms) m.ms = Date.now() - (m.at || Date.now());
     refreshNode(m);
+    if (patch.status === 'done') setTimeout(function () { maybeContinueAfterTerm(m); }, 60);   /* даём терминалам выполниться и вернуть вывод */
+  }
+  /* после терминала ассистент продолжает отвечать текстом: отдаём модели вывод команд и просим дописать ответ.
+     Один раз на сообщение, только для настоящей модели (демо и так дописывает всё сразу) и только если текст ответа после
+     команд реально оборвался — иначе продолжение не нужно. */
+  function termOutputOf(m) {
+    if (!m.termText) return '';
+    if (m._termOut != null) return m._termOut;
+    var parts = [];
+    var order = m.termOrder && m.termOrder.length ? m.termOrder : Object.keys(m.termText);
+    order.forEach(function (k) {
+      var t = m.termText[k]; if (t == null) return;
+      var cmds; try { cmds = JSON.parse(k); } catch (e) { cmds = []; }
+      parts.push('$ ' + cmds.join(' ; ') + '\n' + String(t).slice(-4000));
+    });
+    m._termOut = parts.join('\n\n');
+    return m._termOut;
+  }
+  /* вызвать продолжение: тот же ассистент, новые команды уже выполнены — просим дописать текст по их выводу */
+  async function maybeContinueAfterTerm(m) {
+    if (!m || m.kind === 'image' || m.status !== 'done') return;
+    if (m.termContinued || m.contBusy || !m.live) return;      /* демо-режим и повторы не трогаем */
+    if (!m.termText || !Object.keys(m.termText).length) return;
+    var c = findConv(m.convId); if (!c) return;
+    if (!st.cur || st.cur.id !== c.id) return;                  /* беседа уже не открыта — продолжение не запускаем */
+    if (st.streaming) return;
+    /* продолжение только если ответ кончился «никак»: после блока терминала модель не дописала текст */
+    var tail = String(m.content || '').trim();
+    var hasTextAfterLast = /```\s*$/.test(tail) === false && tail.replace(/```[\s\S]*?```/g, '').trim().length > 0;
+    m.termContinued = true;
+    if (hasTextAfterLast && m.answerStarted && tail.length > 40) return;   /* текст есть — не дёргаем модель зря */
+    var out = termOutputOf(m); if (!out) return;
+    m.contBusy = true;
+    st.streaming = true; st.ctrl = new AbortController(); updateSendState();
+    var hist = c.messages.filter(function (x) { return x.id !== m.id; })
+      .filter(function (x) { return x.role === 'user' ? !!x.content : (!!x.content && x.status !== 'error'); })
+      .slice(-HIST).map(function (x) { return { role: x.role, content: x.content }; });
+    var noteText = 'Вывод терминала, команды уже выполнены в песочнице пользователя:\n\n' + out + '\n\nПродолжи ответ: коротко перескажи, что показали команды, и заверши мысль.';
+    var lastU = hist[hist.length - 1];
+    if (lastU && lastU.role === 'user') lastU.content += '\n\n' + noteText;   /* не два user подряд: диалог остаётся user→assistant */
+    else hist.push({ role: 'user', content: noteText });
+    var base; try { base = await apiBase(); } catch (e) { m.contBusy = false; st.streaming = false; st.ctrl = null; updateSendState(); return; }
+    /* продолжение — отдельное сообщение ассистента: терминал и вступление остаются на месте, ниже идёт текст по итогам команд */
+    var m2 = { id: uid(), role: 'assistant', content: '', reasoning: '', actions: {}, status: 'running', model: m.model, modelId: m.modelId, reasoningOn: false, at: Date.now(), convId: c.id, contId: m.id };
+    var at = c.messages.indexOf(m);
+    c.messages.splice(at >= 0 ? at + 1 : c.messages.length, 0, m2);
+    renderThread(); save();
+    fetch(base + '/api/ai/chat', {
+      method: 'POST', headers: Auth.headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ model: m.modelId, reasoning: false, messages: hist, files: [], cont: true }), signal: st.ctrl.signal,
+    }).then(function (r) {
+      if (!r.ok || !r.body) throw new Error('Ошибка ' + r.status);
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = '';
+      var pump = function () {
+        return reader.read().then(function (chunk) {
+          if (chunk.done) return;
+          buf += dec.decode(chunk.value, { stream: true });
+          var i;
+          while ((i = buf.indexOf('\n\n')) >= 0) {
+            var part = buf.slice(0, i); buf = buf.slice(i + 2);
+            part.split('\n').forEach(function (line) {
+              if (line.indexOf('data:') !== 0) return;
+              var ev; try { ev = JSON.parse(line.slice(5).trim()); } catch (e) { return; }
+              if (!ev || !ev.type) return;
+              if (ev.type === 'delta') { if (!m2.answerStarted) m2.answerStarted = true; m2.content += ev.delta; scheduleText(m2); }
+              else if (ev.type === 'done') { m2.status = 'done'; m2.usage = ev.usage; m2.ms = ev.ms; refreshNode(m2); }
+              else if (ev.type === 'error') { m2.status = 'error'; m2.error = ev.error; refreshNode(m2); }
+            });
+          }
+          return pump();
+        });
+      };
+      return pump();
+    }).catch(function () { /* продолжение — необязательный шаг: ошибку не показываем */ })
+      .then(function () {
+        if (m2.status === 'running') m2.status = m2.content ? 'done' : 'error';
+        if (!m2.content) m2.error = m2.error || 'нет ответа';
+        m.contBusy = false; st.streaming = false; st.ctrl = null; updateSendState();
+        c.updatedAt = Date.now(); saveNow(); renderList(); renderThreadMeta();
+        refreshNode(m2); toBottom(false);
+      });
   }
 
   async function stream(c, a, fileIds) {
     st.streaming = true; st.ctrl = new AbortController(); updateSendState();
+    a.initial = { content: a.content || '', reasoning: a.reasoning || '' };   /* если ключи на паузе и провайдер сменится — повтор без дубля текста */
     var hist = c.messages.slice(0, -1)
       .filter(function (m) { return m.role === 'user' ? !!m.content : (!!m.content && m.status !== 'error'); })
       .slice(-HIST).map(function (m) { return { role: m.role, content: m.content }; });
@@ -1373,7 +1525,16 @@
       }
       if (a.status === 'running') finish(a, { status: 'done' });
     } catch (e) {
-      if (st.ctrl && st.ctrl.signal.aborted) finish(a, { status: 'stopped', ms: Date.now() - (a.at || Date.now()) });
+      var aborted = st.ctrl && st.ctrl.signal.aborted;
+      if (aborted) { finish(a, { status: 'stopped', ms: Date.now() - (a.at || Date.now()) }); }
+      else if (!a.answerStarted && !a.retried && /нет связи|ошибка 5|502|503|504|network|fetch/i.test(String(e && e.message || ''))) {
+        /* сеть моргнула до первого слова — один честный повтор сами, без «Ещё раз» от пользователя */
+        a.retried = true; a.status = 'running'; a.actions = {}; a.error = '';
+        refreshNode(a);
+        st.streaming = false; st.ctrl = null; updateSendState();
+        c.updatedAt = Date.now(); saveNow(); renderList(); renderThreadMeta();
+        return stream(c, a, fileIds);
+      }
       else { finish(a, { status: 'error', error: e.message || 'нет связи с сервером' }); toast(e.message || 'нет связи с сервером', true); }
     } finally {
       st.streaming = false; st.ctrl = null; updateSendState();
@@ -1619,6 +1780,20 @@
     el.dirList.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var chip = e.target.closest('[data-file]'); if (chip) { e.preventDefault(); openFile(chip.getAttribute('data-file')); } } });
     el.msgs.addEventListener('click', function (e) {
       var chip = e.target.closest('.msg.user [data-file]'); if (chip) { openFile(chip.getAttribute('data-file')); return; }
+      var fold = e.target.closest('[data-term-fold]');
+      if (fold) {
+        var term = fold.closest('.term'); if (!term) return;
+        var n1 = fold.closest('.msg'), m1 = n1 && findMsg(n1.getAttribute('data-id')); if (!m1) return;
+        var key1 = term.getAttribute('data-cmds') || '';
+        var nowFolded = !term.classList.contains('is-collapsed');
+        term.classList.toggle('is-collapsed', nowFolded);
+        fold.setAttribute('aria-expanded', nowFolded ? 'false' : 'true');
+        var hint = fold.querySelector('.term-fold-hint'); if (hint) hint.textContent = nowFolded ? 'развернуть' : 'свернуть';
+        if (!m1.termFold) m1.termFold = {};
+        m1.termFold[key1] = nowFolded;
+        save();
+        return;
+      }
       var tbtn = e.target.closest('[data-tool]');
       if (tbtn) {
         var n0 = tbtn.closest('.msg'), m0 = n0 && findMsg(n0.getAttribute('data-id')); if (!m0) return;

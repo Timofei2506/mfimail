@@ -229,7 +229,7 @@ body.page-ai { background: var(--bg); }
   height: calc(100vh - var(--top-h));
   min-height: 0;
 }
-.ai-shell.dir-open { grid-template-columns: 300px minmax(0, 1fr) 296px; }
+.ai-shell.dir-open { grid-template-columns: 300px minmax(0, 1fr); }   /* директория — плавающей карточкой поверх беседы, третьей колонки нет */
 
 /* ---------- список бесед и проектов ---------- */
 .ai-side {
@@ -582,7 +582,15 @@ body.page-ai { background: var(--bg); }
   box-shadow: 0 12px 30px -20px rgba(0, 0, 0, .9);
   animation: ai-in .22s var(--ease);
 }
-.term-bar { display: flex; align-items: center; gap: 9px; padding: 7px 12px; border-bottom: 1px solid #111827; background: #0f141e; color: #9ca3af; font-size: 11.5px; }
+.term-bar { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 12px; border: 0; border-bottom: 1px solid #111827; background: #0f141e; color: #9ca3af; font-size: 11.5px; text-align: left; font-family: inherit; cursor: pointer; }
+.term-bar:hover { background: #131a26; }
+.term-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.term.is-collapsed .term-bar { border-bottom-color: transparent; }
+.term.is-collapsed .term-body { display: none; }
+.term-fold { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; color: #9ca3af; transition: transform .18s var(--ease); }
+.term-fold svg { width: 12px; height: 12px; }
+.term.is-collapsed .term-fold { transform: rotate(-90deg); }
+.term-fold-hint { flex: none; color: #6b7280; font-size: 10.5px; }
 .term-bar b { color: #e5e7eb; font-weight: 600; }
 .term-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 12px 0 0 #eab308, 24px 0 0 #ef4444; margin-right: 22px; margin-left: 3px; flex: none; }
 .term-sub { color: #6b7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -608,6 +616,8 @@ body.page-ai { background: var(--bg); }
 .imgcard-tools { margin-left: auto; display: flex; gap: 2px; }
 .imgcard-body { position: relative; aspect-ratio: 1 / 1; max-height: 520px; background: #0d0d10; display: grid; place-items: center; overflow: hidden; }
 .imgcard-body img { max-width: 100%; max-height: 520px; display: block; object-fit: contain; }
+.imgcard-body.is-ready .imgcard-note, .imgcard-body.is-ready .imgcard-shimmer { display: none; }   /* картинка готова — подпись «Рисую…» больше не висит */
+.imgcard-body.is-ready { aspect-ratio: auto; }                /* после обрезки карточка по высоте картинки — без чёрной полосы */
 .imgcard-body.is-loading .imgcard-shimmer { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255, 255, 255, .02) 30%, rgba(224, 181, 102, .09) 50%, rgba(255, 255, 255, .02) 70%); background-size: 200% 100%; animation: shimmer 1.8s linear infinite; }
 .imgcard-note { position: relative; color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; }
 .imgcard-note::before { content: ""; width: 13px; height: 13px; border: 2px solid var(--accent-dim); border-top-color: var(--accent); border-radius: 50%; animation: ai-spin .8s linear infinite; }
@@ -718,6 +728,21 @@ body.page-ai { background: var(--bg); }
   border-left: 1px solid var(--line);
   background: var(--bg-2);
 }
+/* директория — плавающая карточка у правого края беседы: занимает часть правой стороны, не всю высоту */
+.ai-shell.dir-open .ai-dir {
+  position: fixed;
+  top: calc(var(--top-h) + 64px);
+  right: 20px;
+  bottom: auto;
+  width: min(320px, calc(100vw - 40px));
+  max-height: min(62vh, 560px);
+  z-index: 40;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  animation: ai-in .2s var(--ease);
+}
 .ai-shell:not(.dir-open) .ai-dir { display: none; }
 .adir-head { display: grid; gap: 5px; padding: 10px 10px 9px 14px; border-bottom: 1px solid var(--line); color: var(--accent); }
 .adir-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -749,7 +774,7 @@ body.page-ai { background: var(--bg); }
 .adir-empty code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .adir-foot { padding: 10px 14px 12px; border-top: 1px solid var(--line); color: var(--muted-2); font-size: 11px; line-height: 1.5; }
 .adir-foot code { font-family: var(--mono); color: var(--muted); }
-.adir-backdrop { position: fixed; inset: var(--top-h) 0 0 0; z-index: 45; background: rgba(0, 0, 0, .45); }
+.adir-backdrop { position: fixed; inset: var(--top-h) 0 0 0; z-index: 45; background: rgba(0, 0, 0, .28); }
 
 /* чип файла */
 .fchip {
@@ -955,10 +980,15 @@ body.page-ai { background: var(--bg); }
 .dz-card b { color: var(--ink); font-size: 16px; }
 .dz-card span { color: var(--muted-2); font-size: 12.5px; }
 
-/* ---------- узкий экран: директория выезжает справа ---------- */
+/* ---------- узкий экран: директория — карточка поверх беседы ---------- */
 @media (max-width: 1100px) {
   .ai-shell, .ai-shell.dir-open { grid-template-columns: 300px minmax(0, 1fr); }
-  .ai-shell.dir-open .ai-dir { display: flex; position: fixed; top: var(--top-h); right: 0; bottom: 0; width: min(86vw, 320px); z-index: 50; box-shadow: var(--shadow-lg); animation: ai-in .18s var(--ease); }
+  .ai-shell.dir-open .ai-dir {
+    top: auto; bottom: 12px; right: 12px;
+    width: min(88vw, 340px); max-height: min(70vh, 520px);
+    border: 1px solid var(--line-2); border-radius: 14px;
+    z-index: 60; box-shadow: var(--shadow-lg); animation: ai-in .18s var(--ease);
+  }
 }
 
 /* ---------- мобильная раскладка ---------- */
