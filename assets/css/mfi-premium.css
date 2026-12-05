@@ -1,0 +1,20 @@
+/* MfiSerli Premium — additive skin. No application logic changes. */
+html:root {--bg:#111310!important;--bg-2:#151813!important;--surface:#191c17!important;--surface-2:#20251c!important;--surface-3:#2a3024!important;--glass:#111310ed!important;--line:#eeeee618!important;--line-soft:#eeeee610!important;--line-2:#eeeee62b!important;--ink:#eeeee6!important;--ink-2:#c4c9bb!important;--muted:#989f90!important;--muted-2:#7f8878!important;--ink-invert:#202919!important;--accent:#d7e7b2!important;--accent-2:#e2edcc!important;--accent-dim:#d7e7b225!important;--accent-ink:#202919!important;--gold:var(--accent)!important;--gold-soft:var(--accent-2)!important;--gold-dim:var(--accent-dim)!important;--amber:var(--accent)!important;--grad-brand:linear-gradient(130deg,#e5edd7,#b2c78e)!important;--font:Inter,Arial,sans-serif!important;--r:10px;--r-lg:12px;--r-xl:16px;color-scheme:dark}
+html[data-mfi-theme="porcelain"]{--bg:#f4f1ea!important;--bg-2:#efebe2!important;--surface:#eae6dd!important;--surface-2:#e3dfd4!important;--surface-3:#d7d3c8!important;--glass:#f4f1eaed!important;--line:#242c2420!important;--line-soft:#242c2410!important;--line-2:#242c2430!important;--ink:#252d28!important;--ink-2:#4d594d!important;--muted:#71776b!important;--muted-2:#747a6e!important;--ink-invert:#f7f5eb!important;--accent:#314d3c!important;--accent-2:#43664e!important;--accent-dim:#314d3c18!important;--accent-ink:#f7f5eb!important;--grad-brand:linear-gradient(130deg,#314d3c,#58735b)!important;color-scheme:light}
+html[data-mfi-theme="midnight"]{--bg:#0b1220!important;--bg-2:#0e1728!important;--surface:#111e30!important;--surface-2:#182a40!important;--surface-3:#20364f!important;--glass:#0b1220ed!important;--line:#a8c8ff22!important;--line-soft:#a8c8ff12!important;--line-2:#a8c8ff38!important;--ink:#e7edf8!important;--ink-2:#c0cee3!important;--muted:#899eb8!important;--muted-2:#8194ac!important;--ink-invert:#152a4c!important;--accent:#aac8fa!important;--accent-2:#c2d8ff!important;--accent-dim:#aac8fa20!important;--accent-ink:#152a4c!important;--grad-brand:linear-gradient(130deg,#c2d8ff,#7ca6e9)!important}
+body{background:var(--bg)!important;color:var(--ink)!important;font-family:var(--font)!important}
+body::before,body::after,.id-bg{background:none!important}
+.mail-top,.chat-top,.ai-top,.id-top,.site-header,.topbar{background:var(--bg)!important;box-shadow:none!important;border-color:var(--line)!important;backdrop-filter:none!important}
+.ai-sidebar,.mail-sidebar,.chat-sidebar,.id-sidebar,.id-nav,.id-panel,.id-card,.auth-card,.auth-box{background:var(--surface)!important;border-color:var(--line)!important;box-shadow:none!important}
+.id-hero,.id-welcome,.auth-story,.id-story{background:var(--surface)!important;color:var(--ink)!important}
+.id-hero::before,.id-hero::after,.id-story::before,.id-story::after{background:none!important}
+button,input,textarea,select{font-family:inherit}
+input,textarea,select{accent-color:var(--accent)}
+.btn.primary,.btn-primary,button[type="submit"],.auth-submit{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important;box-shadow:none!important}
+h1,h2{letter-spacing:-.035em}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#mfi-theme-picker{position:fixed;right:16px;bottom:12px;display:flex;align-items:center;gap:4px;padding:5px;background:var(--bg);border:1px solid var(--line-2);border-radius:30px;z-index:900;box-shadow:0 6px 20px #0002;font:10px Arial,sans-serif;color:var(--ink)}
+#mfi-theme-picker button{border:0;background:transparent;color:var(--muted);padding:7px 9px;border-radius:20px;font:9px Arial,sans-serif;cursor:pointer}
+#mfi-theme-picker button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
+#mfi-theme-picker>span{font-size:8px;padding:0 6px;color:var(--muted)}
+@media(max-width:600px){#mfi-theme-picker{right:10px;bottom:8px;opacity:.95}#mfi-theme-picker button{padding:6px 8px;font-size:8px}#mfi-theme-picker>span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
