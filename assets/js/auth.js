@@ -118,7 +118,7 @@ var Auth = (function () {
 
   function done(msgEl, text) {
     msgEl.className = 'msg ok';
-    msgEl.innerHTML = text;
+    msgEl.textContent = text;
   }
 
   /* ---------- страницы ---------- */
