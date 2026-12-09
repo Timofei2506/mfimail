@@ -18,7 +18,15 @@ var Auth = (function () {
   /* хранилище может быть недоступно (песочница без same-origin, приватный режим) — не падаем */
   function store() { try { return window.localStorage; } catch (e) { return null; } }
   function token() { try { return (store() && store().getItem(KEY)) || ''; } catch (e) { return ''; } }
-  function setToken(t) { try { var s = store(); if (!s) return; if (t) s.setItem(KEY, t); else s.removeItem(KEY); } catch (e) {} }
+  function setToken(t) {
+    try { var s = store(); if (!s) return; if (t) s.setItem(KEY, t); else s.removeItem(KEY); } catch (e) {}
+    /* дублируем в cookie: без этого сервер не узнаёт вошедшего при обычном
+       переходе по адресу (браузер не шлёт Authorization на навигацию) */
+    try {
+      if (t) document.cookie = 'mfs_token=' + encodeURIComponent(t) + '; path=/; max-age=2592000; samesite=lax';
+      else document.cookie = 'mfs_token=; path=/; max-age=0; samesite=lax';
+    } catch (e) {}
+  }
 
   function host() { return location.hostname; }
 
@@ -117,8 +125,10 @@ var Auth = (function () {
   }
 
   function done(msgEl, text) {
+    if (!msgEl) return;
     msgEl.className = 'msg ok';
-    msgEl.textContent = text;
+    /* Тексты API могут содержать данные пользователя; не исполняем их как HTML. */
+    msgEl.textContent = text || '';
   }
 
   /* ---------- страницы ---------- */
@@ -135,7 +145,7 @@ var Auth = (function () {
       call('auth/login', { method: 'POST', body: { email: login, password: f.val('password') } })
         .then(function (d) {
           setToken(d.token);
-          done(msg, 'Готово. Открываем ящик ' + d.user.alias + '…');
+          done(msg, 'Готово. Открываем ящик ' + String(d.user.alias || '') + '…');
           setTimeout(goNext, 450);
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
@@ -159,9 +169,8 @@ var Auth = (function () {
         .then(function (d) {
           setToken(d.token);
           done(msg,
-            'Ящик <code>' + d.user.alias + '</code> создан и уже принимает почту.<br>' +
-            'Подтвердите адрес входа: <a href="' + d.verifyLink + '">подтвердить</a>.<br>' +
-            'Переходим в почту…');
+            'Ящик ' + String(d.user.alias || '') + ' создан и уже принимает почту. ' +
+            'Подтвердите адрес входа письмом. Переходим в почту…');
           setTimeout(goNext, 1800);
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
@@ -178,11 +187,9 @@ var Auth = (function () {
       busy(f.btn, true);
       say(msg, 'Отправляем…');
       call('auth/forgot', { method: 'POST', body: { email: f.val('email') } })
-        .then(function (d) {
-          var extra = d.resetLink
-            ? '<br>Письма пока не отправляются — ссылка для смены пароля: <a href="' + d.resetLink + '">открыть</a> (действует час).'
-            : (d.mail && d.mail.sent ? '<br>Письмо отправлено на ' + f.val('email').replace(/[@]/g, '&#64;') + ' — проверьте ящик.' : '');
-          done(msg, 'Если такой адрес зарегистрирован, ссылка для сброса отправлена на него.' + extra);
+        .then(function () {
+          /* ответ всегда одинаковый — не выдаём, зарегистрирован адрес или нет */
+          done(msg, 'Если такой адрес зарегистрирован, ссылка для сброса отправлена на него. Проверьте почту — письмо может прийти через пару минут.');
         })
         .catch(function (err) { say(msg, err.message, 'err'); })
         .then(function () { busy(f.btn, false); });
@@ -209,7 +216,7 @@ var Auth = (function () {
     if (!f) return;
     var msg = document.getElementById('msg');
     var t = new URLSearchParams(location.search).get('t');
-    if (!t) say(msg, 'В ссылке нет токена восстановления.', 'err');
+    if (!t) { say(msg, 'В ссылке нет токена восстановления.', 'err'); return; }
     f.el.addEventListener('submit', function (e) {
       e.preventDefault();
       busy(f.btn, true);
@@ -241,7 +248,7 @@ var Auth = (function () {
         setToken(d.token);
         history.replaceState(null, '', location.pathname);
         if (lead) lead.textContent = 'Готово, открываем ящик ' + d.user.alias;
-        done(msg, 'Ваш ящик: ' + d.user.alias);
+        done(msg, 'Ваш ящик: ' + String(d.user.alias || ''));
         setTimeout(function () { location.href = '/mail/'; }, 600);
       })
       .catch(function (e) { fail(e.message); });
@@ -256,8 +263,11 @@ var Auth = (function () {
   /* куда возвращаться после входа/регистрации: ?next=/ai/ — принимаем только внутренние пути */
   function goNext() {
     var m = /[?&]next=([^&]+)/.exec(location.search || '');
-    var to = m ? decodeURIComponent(m[1]) : '';
-    if (!/^\/(?!\/)[^\s]*$/.test(to)) to = '/mail/';
+    var to = '';
+    try { to = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
+    /* Только внутренний абсолютный путь; обратные слеши тоже запрещены,
+       иначе браузер может трактовать /\example как протокол-relative URL. */
+    if (!/^\/(?![/\\])[^\s\\]*$/.test(to)) to = '/mail/';
     location.href = to;
   }
 
