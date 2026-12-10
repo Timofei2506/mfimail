@@ -177,7 +177,7 @@ var Auth = (function () {
         body: {
           alias: f.val('alias'), displayName: f.val('displayName'), email: f.val('email'),
           password: f.val('password'), birthYear: f.val('birthYear'),
-          parentConsent: f.val('parentConsent'), role: f.val('role') || 'member',
+          parentConsent: f.val('parentConsent'),
         },
       })
         .then(function (d) {
