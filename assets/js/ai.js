@@ -359,7 +359,7 @@
       if (n.text != null) return n.text;
       if (n.conv) {
         if (n.conv.textChars == null || !TEXT_EXT.test(n.conv.name)) return null;
-        var r = await fetch((await apiBase()) + '/api/ai/files/' + encodeURIComponent(n.conv.id), { headers: Auth.headers() });
+        var r = await fetch((await apiBase()) + '/api/ai/files/' + encodeURIComponent(n.conv.id), { headers: Auth.headers(), credentials: 'include' });
         return r.ok ? await r.text() : null;
       }
       return '';
@@ -1038,7 +1038,7 @@
   async function openFile(id) {
     var f = findFile(id); if (!f) return;
     try {
-      var r = await fetch((await apiBase()) + '/api/ai/files/' + encodeURIComponent(id), { headers: Auth.headers() });
+      var r = await fetch((await apiBase()) + '/api/ai/files/' + encodeURIComponent(id), { headers: Auth.headers(), credentials: 'include' });
       if (!r.ok) throw new Error('не удалось открыть файл');
       var b = await r.blob(); var url = URL.createObjectURL(b);
       if (/^(image\/|application\/pdf|text\/)/.test(b.type)) window.open(url, '_blank');
@@ -1324,7 +1324,7 @@
     card.dataset.load = String((+card.dataset.load || 0) + 1); var token = card.dataset.load;   /* устаревшие попытки (пользователь нажал «Вариант») игнорируем */
     try {
       for (var attempt = 0; attempt < 2; attempt++) {
-        var r = await fetch((await apiBase()) + '/api/ai/image?prompt=' + encodeURIComponent(prompt) + '&seed=' + seed + '&w=1024&h=1024', { headers: Auth.headers() });
+        var r = await fetch((await apiBase()) + '/api/ai/image?prompt=' + encodeURIComponent(prompt) + '&seed=' + seed + '&w=1024&h=1024', { headers: Auth.headers(), credentials: 'include' });
         if (r.status === 429 && attempt === 0) {                            /* бесплатный генератор: одна картинка в 45 с — ждём и повторяем сами */
           var d429 = await r.json().catch(function () { return {}; });
           var wait = Math.min(60, Math.max(5, +d429.retryAfter || 45));
@@ -1465,7 +1465,7 @@
     c.messages.splice(at >= 0 ? at + 1 : c.messages.length, 0, m2);
     renderThread(); save();
     fetch(base + '/api/ai/chat', {
-      method: 'POST', headers: Auth.headers({ 'Content-Type': 'application/json' }),
+      method: 'POST', headers: Auth.headers({ 'Content-Type': 'application/json' }), credentials: 'include',
       body: JSON.stringify({ model: m.modelId, reasoning: false, messages: hist, files: [], cont: true }), signal: st.ctrl.signal,
     }).then(function (r) {
       if (!r.ok || !r.body) throw new Error('Ошибка ' + r.status);
@@ -1508,7 +1508,7 @@
       .slice(-HIST).map(function (m) { return { role: m.role, content: m.content }; });
     try {
       var r = await fetch((await apiBase()) + '/api/ai/chat', {
-        method: 'POST', headers: Auth.headers({ 'Content-Type': 'application/json' }),
+        method: 'POST', headers: Auth.headers({ 'Content-Type': 'application/json' }), credentials: 'include',
         body: JSON.stringify({ model: a.modelId, reasoning: a.reasoningOn, messages: hist, files: fileIds || [] }), signal: st.ctrl.signal,
       });
       if (!r.ok || !r.body) { var d = await r.json().catch(function () { return {}; }); throw new Error(d.error || 'Ошибка ' + r.status); }
@@ -1897,7 +1897,11 @@
   /* ---------- запуск ---------- */
   async function init() {
     bind(); load(); renderComposerTools(); renderModelMenu(); updateSendState(); syncTabs();
-    if (!Auth.token()) {
+    var hasSession = !!Auth.token();
+    if (!hasSession) {
+      try { await Auth.call('auth/me'); hasSession = true; } catch (e) {}
+    }
+    if (!hasSession) {
       if (el.gate) el.gate.hidden = false;
       if (el.shell) el.shell.hidden = true;
       return;

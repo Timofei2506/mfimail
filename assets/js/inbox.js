@@ -677,7 +677,11 @@
     bind();
     applyPrefs();
 
-    if (!Auth.token()) {
+    var hasSession = !!Auth.token();
+    if (!hasSession) {
+      try { await Auth.call('auth/me'); hasSession = true; } catch (e) {}
+    }
+    if (!hasSession) {
       if (el.gate) el.gate.hidden = false;
       if (el.shell) el.shell.hidden = true;
       if (el.autoTop) el.autoTop.hidden = true;

@@ -19,13 +19,9 @@ var Auth = (function () {
   function store() { try { return window.localStorage; } catch (e) { return null; } }
   function token() { try { return (store() && store().getItem(KEY)) || ''; } catch (e) { return ''; } }
   function setToken(t) {
+    /* mfimail.de5.net — соседний домен, поэтому здесь остаётся Bearer в
+       localStorage. JS-доступную cookie с токеном больше не создаём. */
     try { var s = store(); if (!s) return; if (t) s.setItem(KEY, t); else s.removeItem(KEY); } catch (e) {}
-    /* дублируем в cookie: без этого сервер не узнаёт вошедшего при обычном
-       переходе по адресу (браузер не шлёт Authorization на навигацию) */
-    try {
-      if (t) document.cookie = 'mfs_token=' + encodeURIComponent(t) + '; path=/; max-age=2592000; samesite=lax';
-      else document.cookie = 'mfs_token=; path=/; max-age=0; samesite=lax';
-    } catch (e) {}
   }
 
   function host() { return location.hostname; }
@@ -84,6 +80,7 @@ var Auth = (function () {
         method: opts.method || 'GET',
         headers: headers(opts.body ? { 'Content-Type': 'application/json' } : null),
         body: opts.body ? JSON.stringify(opts.body) : undefined,
+        credentials: 'include',
       });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
@@ -156,15 +153,32 @@ var Auth = (function () {
   function bindRegister() {
     var f = formOf('form');
     if (!f) return;
+    var yearInput = f.el.elements.birthYear;
+    var parentRow = document.getElementById('parentRow');
+    if (yearInput && parentRow) {
+      var syncParent = function () {
+        var year = Number(yearInput.value);
+        parentRow.hidden = !(year && new Date().getFullYear() - year < 14);
+      };
+      yearInput.addEventListener('input', syncParent);
+      syncParent();
+    }
     f.el.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = document.getElementById('msg');
       if (f.el.elements.agree && !f.val('agree')) { say(msg, 'Нужно принять условия использования.', 'err'); return; }
       busy(f.btn, true);
+      var year = Number(f.val('birthYear'));
+      var parentRow = document.getElementById('parentRow');
+      if (parentRow) parentRow.hidden = !(year && new Date().getFullYear() - year < 14);
       say(msg, 'Создаём аккаунт…');
       call('auth/register', {
         method: 'POST',
-        body: { alias: f.val('alias'), displayName: f.val('displayName'), email: f.val('email'), password: f.val('password') },
+        body: {
+          alias: f.val('alias'), displayName: f.val('displayName'), email: f.val('email'),
+          password: f.val('password'), birthYear: f.val('birthYear'),
+          parentConsent: f.val('parentConsent'), role: f.val('role') || 'member',
+        },
       })
         .then(function (d) {
           setToken(d.token);
@@ -267,18 +281,33 @@ var Auth = (function () {
     try { to = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
     /* Только внутренний абсолютный путь; обратные слеши тоже запрещены,
        иначе браузер может трактовать /\example как протокол-relative URL. */
-    if (!/^\/(?![/\\])[^\s\\]*$/.test(to)) to = '/mail/';
+    if (!/^\/(?![/\\])[^\s\\]*$/.test(to)) {
+      /* Возврат в приложение экосистемы после регистрации/входа.
+         Разрешаем только известные HTTPS-origins, чтобы не сделать open redirect. */
+      if (/^https:\/\/(?:edu|chess|design|maps|music|games)\.mfiserli\.de5\.net(?:\/|$)/.test(to)) {
+        location.href = to;
+        return;
+      }
+      to = '/mail/';
+    }
     location.href = to;
   }
 
   function boot() {
-    var p = location.pathname.replace(/\/+$/, '') || '/';
+    var p = location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
     if (/\/login$/.test(p)) bindLogin();
-    else if (/\/register$/.test(p)) bindRegister();
+    else if (/\/register$/.test(p) || /\/signup$/.test(p)) bindRegister();
     else if (/\/forgot$/.test(p)) bindForgot();
     else if (/\/reset$/.test(p)) resetPage();
     else if (/\/verify$/.test(p)) verifyPage();
     else if (/\/auth$/.test(p)) exchangePage();
+    var next = new URLSearchParams(location.search).get('next');
+    if (next) {
+      document.querySelectorAll('a[href="/login/"], a[href="/register/"], a[href="/forgot/"]').forEach(function (a) {
+        var href = a.getAttribute('href');
+        a.setAttribute('href', href + '?next=' + encodeURIComponent(next));
+      });
+    }
     document.querySelectorAll('[data-year]').forEach(function (n) { n.textContent = String(new Date().getFullYear()); });
     /* mfimail.de5.net — только почта: ссылки «на главную» ведут на основной сайт */
     if (/(^|\.)mfimail\.de5\.net$/i.test(location.hostname)) {

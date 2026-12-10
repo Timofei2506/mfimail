@@ -22,8 +22,8 @@
   </a>
 
   <div class="eyebrow">Новый аккаунт</div>
-  <h1>Создать почтовый ящик</h1>
-  <p class="lead">Выберите имя — ящик начинает принимать письма сразу после регистрации. Адрес постоянный, повторно регистрироваться на сторонних сервисах не требуется.</p>
+  <h1>Создать аккаунт MfiSerli</h1>
+  <p class="lead">Один аккаунт открывает почту, ИИ, шахматы, Edu, игры, музыку и студию релизов. Повторная регистрация в каждом сервисе не нужна.</p>
 
   <form id="form" novalidate>
     <label>Имя ящика
@@ -43,11 +43,26 @@
     <label>Пароль
       <input type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8">
     </label>
+    <label>Тип аккаунта
+      <select name="role" required>
+        <option value="member">Обычный аккаунт — все сервисы</option>
+        <option value="teacher">Я учитель — кабинет и ученики в Edu</option>
+      </select>
+      <span class="hint">Ученические аккаунты создаёт только учитель в кабинете MfiSerli Edu.</span>
+    </label>
+    <label>Год рождения
+      <input type="number" name="birthYear" inputmode="numeric" min="1900" max="2026" placeholder="2010" required>
+      <span class="hint">Сервис доступен с 12 лет. До 14 лет нужен согласие родителя или опекуна.</span>
+    </label>
+    <label class="check" id="parentRow" hidden>
+      <input type="checkbox" name="parentConsent">
+      <span>Мне меньше 14 лет, и родитель или опекун согласен на регистрацию и обработку данных.</span>
+    </label>
     <label class="check">
       <input type="checkbox" name="agree" required>
       <span>Согласен с <a href="/docs/terms.html">условиями использования</a>. Письма на пробном тарифе хранятся не дольше семи дней.</span>
     </label>
-    <button class="btn primary" type="submit">Создать ящик</button>
+    <button class="btn primary" type="submit">Создать аккаунт</button>
   </form>
 
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
