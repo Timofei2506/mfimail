@@ -254,8 +254,11 @@ var Auth = (function () {
       if (lead) lead.textContent = 'Вход не удался.';
       say(msg, text, 'err');
     }
-    var t = new URLSearchParams((location.hash || '').replace(/^#/, '')).get('t');
+    var params = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    var t = params.get('t');
     if (!t) return fail('В ссылке нет токена. Войдите на странице входа.');
+    var next = params.get('next') || '/';
+    if (!/^https:\/\/mfimail\.de5\.net(?:\/|$)/.test(next)) next = '/';
     say(msg, 'Подтверждаем вход…');
     call('auth/exchange', { method: 'POST', body: { token: t }, reloadOn401: false })
       .then(function (d) {
@@ -263,15 +266,14 @@ var Auth = (function () {
         history.replaceState(null, '', location.pathname);
         if (lead) lead.textContent = 'Готово, открываем ящик ' + d.user.alias;
         done(msg, 'Ваш ящик: ' + String(d.user.alias || ''));
-        setTimeout(function () { location.href = '/mail/'; }, 600);
+        setTimeout(function () { location.href = next; }, 600);
       })
       .catch(function (e) { fail(e.message); });
   }
 
   function logout() {
-    call('auth/logout', { method: 'POST', reloadOn401: false }).catch(function () {});
     setToken(null);
-    location.href = '/login/';
+    location.href = 'https://mfiserli.de5.net/logout/?next=' + encodeURIComponent('https://mfimail.de5.net/login/');
   }
 
   /* куда возвращаться после входа/регистрации: ?next=/ai/ — принимаем только внутренние пути */
@@ -295,6 +297,19 @@ var Auth = (function () {
 
   function boot() {
     var p = location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+    /* Почта — соседний домен. Если локального Bearer нет, проверяем
+       центральную сессию через одноразовый handoff, не показывая лишний вход. */
+    if (/(^|\.)mfimail\.de5\.net$/i.test(location.hostname) && !token() &&
+        !/^\/(?:login|register|signup|auth|forgot|reset|verify)(?:\/|$)/.test(location.pathname)) {
+      var next = location.origin + location.pathname + location.search;
+      location.replace('https://mfiserli.de5.net/auth/?to=mail&next=' + encodeURIComponent(next));
+      return;
+    }
+    if (/(^|\.)mfimail\.de5\.net$/i.test(location.hostname) && /^\/(?:login|register|signup)$/.test(p)) {
+      var mailNext = 'https://mfimail.de5.net/';
+      location.replace('https://mfiserli.de5.net' + (/\/register$/.test(p) || /\/signup$/.test(p) ? '/register/' : '/login/') + '?next=' + encodeURIComponent(mailNext));
+      return;
+    }
     if (/\/login$/.test(p)) bindLogin();
     else if (/\/register$/.test(p) || /\/signup$/.test(p)) bindRegister();
     else if (/\/forgot$/.test(p)) bindForgot();
