@@ -11,7 +11,7 @@ var Auth = (function () {
   'use strict';
 
   var KEY = 'mfimail.token';
-  var REMOTE = 'https://mfiserli.de5.net/api';
+  var REMOTE = 'https://mfiserli.de5.net';
   var BASE = null;          /* определённый базовый адрес без /api/auth */
   var probing = null;
 
@@ -268,7 +268,10 @@ var Auth = (function () {
         done(msg, 'Ваш ящик: ' + String(d.user.alias || ''));
         setTimeout(function () { location.href = next; }, 600);
       })
-      .catch(function (e) { fail(e.message); });
+      .catch(function (e) {
+        history.replaceState(null, '', location.pathname);
+        fail(e.message || 'Не удалось подтвердить переход. Войдите ещё раз.');
+      });
   }
 
   function logout() {
