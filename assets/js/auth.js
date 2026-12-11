@@ -167,6 +167,7 @@ var Auth = (function () {
       e.preventDefault();
       var msg = document.getElementById('msg');
       if (f.el.elements.agree && !f.val('agree')) { say(msg, 'Нужно принять условия использования.', 'err'); return; }
+      if (f.el.elements.serviceEmailConsent && !f.val('serviceEmailConsent')) { say(msg, 'Нужно отдельно согласиться на получение служебных писем.', 'err'); return; }
       busy(f.btn, true);
       var year = Number(f.val('birthYear'));
       var parentRow = document.getElementById('parentRow');
@@ -178,6 +179,7 @@ var Auth = (function () {
           alias: f.val('alias'), displayName: f.val('displayName'), email: f.val('email'),
           password: f.val('password'), birthYear: f.val('birthYear'),
           parentConsent: f.val('parentConsent'),
+          serviceEmailConsent: f.val('serviceEmailConsent') === true,
         },
       })
         .then(function (d) {

@@ -83,9 +83,21 @@
           </span>
           <span class="meter"><span class="bars" data-s="0"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></span>
         </label>
+        <label>Год рождения
+          <input type="number" name="birthYear" inputmode="numeric" min="1900" max="2026" placeholder="2010" required>
+          <span class="hint">Сервис доступен с 12 лет. До 14 лет нужен согласие родителя или опекуна.</span>
+        </label>
+        <label class="check" id="parentRow" hidden>
+          <input type="checkbox" name="parentConsent">
+          <span>Мне меньше 14 лет, и родитель или опекун согласен на регистрацию и обработку данных.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="serviceEmailConsent" required>
+          <span>Согласен получать необходимые письма MfiSerli: подтверждение регистрации, восстановление доступа и сообщения о занятиях. Рекламные рассылки не отправляются. Отозвать согласие можно через поддержку.</span>
+        </label>
         <label class="check">
           <input type="checkbox" name="agree" required>
-          <span>Согласен с <a href="/docs/terms.html">условиями</a> и <a href="/docs/privacy.html">политикой конфиденциальности</a></span>
+          <span>Согласен с <a href="https://mfiserli.de5.net/docs/terms.html">условиями</a> и <a href="https://mfiserli.de5.net/docs/privacy.html">политикой конфиденциальности</a></span>
         </label>
         <button class="btn primary" type="submit">Создать ящик</button>
       </form>
@@ -334,6 +346,15 @@
   var kvAlias = $('kvAlias'), kvAddress = $('kvAddress'), kvEmail = $('kvEmail'), kvVerified = $('kvVerified'), kvCreated = $('kvCreated'), kvId = $('kvId');
   var appMailHint = $('appMailHint'), idToast = $('idToast');
   var user = null;
+  var regYear = regForm.elements.birthYear;
+  var regParentRow = $('parentRow');
+  function syncRegParent() {
+    if (!regYear || !regParentRow) return;
+    var year = Number(regYear.value);
+    regParentRow.hidden = !(year && new Date().getFullYear() - year < 14);
+  }
+  if (regYear) regYear.addEventListener('input', syncRegParent);
+  syncRegParent();
 
   /* ---------- мелочи ---------- */
   var toastTimer;
@@ -549,12 +570,21 @@
     if (!/^[a-zA-Z0-9._-]{2,32}$/.test(alias)) { say(msg2, 'Имя ящика: 2–32 латинские буквы, цифры, точка или дефис.', 'err'); return; }
     if (!email || email.indexOf('@') < 0) { say(msg2, 'Укажите почту для восстановления.', 'err'); return; }
     if (password.length < 8) { say(msg2, 'Пароль должен быть не короче 8 символов.', 'err'); return; }
+    var birthYear = Number(regForm.elements.birthYear.value);
+    var age = new Date().getFullYear() - birthYear;
+    if (!birthYear || birthYear < 1900 || birthYear > new Date().getFullYear()) { say(msg2, 'Укажите год рождения.', 'err'); return; }
+    if (age < 12) { say(msg2, 'Сервис доступен с 12 лет.', 'err'); return; }
+    syncRegParent();
+    if (age < 14 && !regForm.elements.parentConsent.checked) { say(msg2, 'До 14 лет нужно согласие родителя или опекуна.', 'err'); return; }
+    if (!regForm.elements.serviceEmailConsent.checked) { say(msg2, 'Нужно отдельно согласиться на получение служебных писем.', 'err'); return; }
     if (regForm.elements.agree && !regForm.elements.agree.checked) { say(msg2, 'Нужно принять условия использования.', 'err'); return; }
     var btn = regForm.querySelector('button[type="submit"]');
     busy(btn, true); say(msg2, 'Создаём ящик…');
     Auth.call('auth/register', {
       method: 'POST', reloadOn401: false,
-      body: { alias: alias, displayName: regForm.elements.displayName.value.trim(), email: email, password: password },
+      body: { alias: alias, displayName: regForm.elements.displayName.value.trim(), email: email, password: password,
+        birthYear: birthYear, parentConsent: regForm.elements.parentConsent.checked,
+        serviceEmailConsent: regForm.elements.serviceEmailConsent.checked },
     })
       .then(function (d) {
         Auth.setToken(d.token);
