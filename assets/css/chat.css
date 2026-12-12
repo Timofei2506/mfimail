@@ -19,7 +19,7 @@ body.page-chat { background: var(--bg); }
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line-2); }
 .icon-btn svg { width: 14px; height: 14px; }
-.icon-btn.is-on { color: var(--accent); border-color: var(--accent-dim); background: rgba(224, 181, 102, .06); }
+.icon-btn.is-on { color: var(--accent); border-color: var(--accent-dim); background: rgba(255, 91, 36, .06); }
 
 .toast {
   position: fixed;
@@ -92,14 +92,14 @@ body.page-chat { background: var(--bg); }
 .ct-avatar {
   width: 32px; height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f6e3b4, #d9b26a 55%, #e8894a);
+  background: linear-gradient(135deg, #ff8a3d, #ff4d1c 55%, #b9240b);
   color: #1a1407;
   font-weight: 700;
   font-size: 13px;
   text-transform: uppercase;
   transition: transform .14s, box-shadow .14s;
 }
-.ct-avatar:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(224, 181, 102, .18); }
+.ct-avatar:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(255, 91, 36, .18); }
 
 .ct-menu {
   position: absolute;
@@ -193,7 +193,7 @@ body.page-chat { background: var(--bg); }
   color: var(--muted-2);
   transition: border-color .14s, box-shadow .14s;
 }
-.cs-search:focus-within { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(224, 181, 102, .1); }
+.cs-search:focus-within { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(255, 91, 36, .1); }
 .cs-search svg { width: 14px; height: 14px; flex: none; }
 .cs-search input {
   flex: 1;
@@ -495,7 +495,7 @@ body.page-chat { background: var(--bg); }
   transition: border-color .14s, box-shadow .14s;
 }
 .tc-field textarea::placeholder { color: var(--muted-2); }
-.tc-field textarea:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(224, 181, 102, .1); }
+.tc-field textarea:focus { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(255, 91, 36, .1); }
 .tc-count { position: absolute; right: 12px; bottom: 12px; font-size: 11px; color: var(--muted-2); font-family: var(--mono); pointer-events: none; }
 .tc-count.is-near { color: var(--warn); }
 .tc-send { flex: none; height: 41px; padding: 0 16px; }
@@ -634,7 +634,7 @@ body.page-chat { background: var(--bg); }
 .call-tile { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--surface-2, #17171c); border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; }
 .call-tile.has-video .call-tile-av { display: none; }
 .call-tile-vid { width: 100%; height: 100%; object-fit: cover; }
-.call-tile-av, .call-self-av { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-dim, rgba(224, 181, 102, .3)); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
+.call-tile-av, .call-self-av { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-dim, rgba(255, 91, 36, .3)); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
 .call-tile-name { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--ink); background: rgba(0, 0, 0, .45); padding: 2px 8px; border-radius: 8px; }
 .call-self { position: absolute; right: 26px; top: 26px; width: 180px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--surface-2, #17171c); border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; z-index: 2; }
 .call-self video { width: 100%; height: 100%; object-fit: cover; }
@@ -649,6 +649,33 @@ body.page-chat { background: var(--bg); }
 .call-btn.call-end { background: #d5453c; border-color: #d5453c; color: #fff; }
 .call-btn.call-end:hover { background: #e0554c; }
 .call-in-modal .call-in-card { align-items: center; text-align: center; padding: 26px 20px; gap: 8px; }
-.call-in-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-dim, rgba(224, 181, 102, .3)); color: var(--accent, #e0b566); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.call-in-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-dim, rgba(255, 91, 36, .3)); color: var(--accent, #e0b566); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
 .call-in-sub { color: var(--muted); font-size: 13px; }
 .call-in-actions { margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
+
+/* ===== единый хром MfiSerli (стиль основного сайта) ===== */
+.chat-top {
+  height: 64px;
+  padding: 0 22px;
+  background: rgba(10, 10, 12, .78);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+.ct-brand {
+  gap: 11px;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.055em;
+  text-transform: none;
+}
+.ct-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+.ct-brand .bw-acc { color: var(--accent); }
+.ct-brand .bw-sub { color: var(--muted); font-weight: 500; font-size: 15px; letter-spacing: 0; }
+.ct-link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-weight: 550;
+}
+.ct-link:hover { border-color: var(--line-2); background: rgba(255, 255, 255, .05); }

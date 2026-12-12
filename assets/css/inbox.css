@@ -206,7 +206,7 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.rail-item.is-active .num { background: rgba(224, 181, 102, .14); color: var(--accent); }
+.rail-item.is-active .num { background: rgba(255, 91, 36, .14); color: var(--accent); }
 .rail-item .num:empty, .rail-item .num[data-zero="1"] { background: transparent; color: var(--muted-2); }
 
 .rail-card {
@@ -291,7 +291,7 @@
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line-2); }
 .icon-btn svg { width: 14px; height: 14px; }
-.icon-btn.is-on { color: var(--accent); border-color: var(--accent-dim); background: rgba(224, 181, 102, .06); }
+.icon-btn.is-on { color: var(--accent); border-color: var(--accent-dim); background: rgba(255, 91, 36, .06); }
 .icon-btn[hidden] { display: none; }
 
 .list-search {
@@ -361,7 +361,7 @@
   border-radius: 50%;
   background: transparent;
 }
-.msg.is-unread .msg-dot { background: var(--accent); box-shadow: 0 0 8px rgba(224, 181, 102, .55); }
+.msg.is-unread .msg-dot { background: var(--accent); box-shadow: 0 0 8px rgba(255, 91, 36, .55); }
 .msg-main { min-width: 0; display: grid; gap: 2px; }
 .msg-from {
   display: flex;
@@ -571,7 +571,7 @@
   min-height: 0;
   padding: 32px 20px;
   background:
-    radial-gradient(700px 380px at 50% -10%, rgba(224, 181, 102, .08), transparent 70%),
+    radial-gradient(700px 380px at 50% -10%, rgba(255, 91, 36, .08), transparent 70%),
     var(--bg);
 }
 .gate-card {
@@ -733,7 +733,7 @@
   padding: 10px 14px;
   border: 1px solid var(--accent-dim);
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(224, 181, 102, .12), rgba(224, 181, 102, .04));
+  background: linear-gradient(135deg, rgba(255, 91, 36, .12), rgba(255, 91, 36, .04));
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -866,7 +866,7 @@
   background: var(--muted);
   transition: transform .15s, background .15s;
 }
-.switch[aria-pressed="true"] { background: rgba(224, 181, 102, .22); border-color: var(--accent-dim); }
+.switch[aria-pressed="true"] { background: rgba(255, 91, 36, .22); border-color: var(--accent-dim); }
 .switch[aria-pressed="true"] i { transform: translateX(14px); background: var(--accent); }
 .set-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .kv { display: grid; gap: 0; }

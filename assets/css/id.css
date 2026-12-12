@@ -19,7 +19,7 @@ body.p-id::after { display: none; }
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 500px at 18% -10%, rgba(224, 181, 102, .10), transparent 70%),
+    radial-gradient(900px 500px at 18% -10%, rgba(255, 91, 36, .10), transparent 70%),
     radial-gradient(700px 400px at 100% 110%, rgba(232, 137, 74, .06), transparent 70%),
     linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px),
@@ -178,7 +178,7 @@ body.p-id::after { display: none; }
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -.02em;
-  box-shadow: 0 14px 34px -16px rgba(224, 181, 102, .6);
+  box-shadow: 0 14px 34px -16px rgba(255, 91, 36, .6);
   user-select: none;
 }
 .avatar.sm { width: 30px; height: 30px; border-radius: 9px; font-size: 12px; margin-left: 8px; box-shadow: none; }

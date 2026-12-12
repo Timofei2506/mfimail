@@ -23,7 +23,7 @@
   left: 50%; top: -22vmax;
   width: 70vmax; height: 46vmax;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(224, 181, 102, .13), transparent 62%);
+  background: radial-gradient(ellipse at center, rgba(255, 91, 36, .13), transparent 62%);
   filter: blur(20px);
 }
 
@@ -224,12 +224,12 @@
   font-size: 12px;
 }
 .mock-row i { width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: transparent; }
-.mock-row.unread i { background: var(--accent); box-shadow: 0 0 8px rgba(224, 181, 102, .6); }
+.mock-row.unread i { background: var(--accent); box-shadow: 0 0 8px rgba(255, 91, 36, .6); }
 .mock-row .f { color: var(--muted); }
 .mock-row.unread .f { color: var(--ink); font-weight: 600; }
 .mock-row .s { margin-top: 2px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mock-row .t { font-family: var(--mono); font-size: 10px; color: var(--muted-2); }
-.mock-row.sel { background: rgba(224, 181, 102, .05); }
+.mock-row.sel { background: rgba(255, 91, 36, .05); }
 
 .mock-read { padding: 18px 20px; background: var(--surface); display: flex; flex-direction: column; gap: 12px; }
 .mock-read .from { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
@@ -253,7 +253,7 @@
   padding: 9px 14px;
   border: 1px dashed var(--accent-dim);
   border-radius: 8px;
-  background: rgba(224, 181, 102, .05);
+  background: rgba(255, 91, 36, .05);
   font-family: var(--mono);
   font-size: 15px;
   letter-spacing: .32em;
@@ -408,7 +408,7 @@ a.product-cell:hover .p-go { color: var(--accent); gap: 10px; }
   inset: 0;
   opacity: 0;
   transition: opacity .45s var(--ease);
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0), rgba(224, 181, 102, .08), transparent 60%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0), rgba(255, 91, 36, .08), transparent 60%);
   pointer-events: none;
 }
 .dir:hover::before { opacity: 1; }
@@ -584,7 +584,7 @@ a.product-cell:hover .p-go { color: var(--accent); gap: 10px; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(640px circle at 50% 120%, rgba(224, 181, 102, .12), transparent 64%);
+  background: radial-gradient(640px circle at 50% 120%, rgba(255, 91, 36, .12), transparent 64%);
 }
 .final .h-xl { margin-top: 14px; }
 .final .lead { margin: 20px auto 0; max-width: 52ch; }
