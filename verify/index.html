@@ -1,30 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Подтверждение адреса — MfiSerli ID</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#09090b">
+<title>Подтверждение — MfiSerli ID</title>
+<meta name="description" content="Подтверждение почты MfiSerli ID.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://mfiserli.de5.net/verify/">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/auth.css">
+<link rel="stylesheet" href="/assets/css/brand-auth.css">
 </head>
-<body class="p-verify">
+<body class="auth-page">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
-<main id="main" class="card">
-  <a class="brand" href="/" aria-label="MfiSerli — на главную">
-    <img class="brand-mark" src="/assets/img/logo-64.png" width="28" height="28" alt="">
-    <span>MfiSerli<span>&nbsp;ID</span></span>
-  </a>
-
-  <div class="eyebrow">Подтверждение адреса</div>
-  <h1>Проверяем ссылку…</h1>
-  <p class="lead" id="lead">Осталось секунда — сверяем токен из письма с аккаунтом.</p>
-  <p class="msg" id="msg" role="status" aria-live="polite"></p>
-  <nav class="links"><a href="/mail/">Перейти в почту</a><a href="/login/" class="right">Войти</a></nav>
+<main class="auth-split" id="main">
+  <section class="auth-hero">
+    <a class="auth-brand" href="https://mfiserli.de5.net/">
+      <img src="/assets/img/logo-192.png" alt="">
+      <span>Mfi<span class="acc">Serli</span></span>
+    </a>
+    <div>
+      <span class="auth-kicker">MfiSerli ID</span>
+      <h1>Подтверждение<br><em>почты</em></h1>
+      <p>Один аккаунт открывает почту, мессенджер, ИИ и все сервисы MfiSerli. Входите один раз — везде будете залогинены.</p>
+    </div>
+    <ul class="auth-perks">
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Единая учётная запись</strong><small>Почта, чат, ИИ, игры и учёба — под одним входом</small></span></li>
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Вход сохраняется</strong><small>Между всеми сервисами — без повторного ввода пароля</small></span></li>
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Ваш профиль</strong><small>Имя, аватар и настройки — во всех сервисах сразу</small></span></li>
+    </ul>
+  </section>
+  <section class="auth-panel">
+    <form class="auth-card" id="form" novalidate>
+      <span class="auth-kicker">MfiSerli ID</span>
+      <h2>Проверяем ссылку</h2>
+      <p><span id="lead">Секунду — подтверждаем вашу почту…</span></p>
+      
+      <p class="msg" id="msg"></p>
+      <div class="auth-links"><a href="/login/">Перейти ко входу</a></div>
+      <p class="auth-foot"><a href="https://mfiserli.de5.net/">← На сайт MfiSerli</a></p>
+    </form>
+  </section>
 </main>
 <script src="/assets/js/auth.js"></script>
 </body>

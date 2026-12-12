@@ -1,73 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Создание аккаунта — MfiSerli ID</title>
-<meta name="description" content="Создание MfiSerli ID: личный почтовый ящик на домене компании без ожидания.">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#09090b">
+<title>Регистрация — MfiSerli ID</title>
+<meta name="description" content="Создание единого аккаунта MfiSerli ID.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://mfiserli.de5.net/register/">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/auth.css">
+<link rel="stylesheet" href="/assets/css/brand-auth.css">
 </head>
-<body class="p-signup">
+<body class="auth-page">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
-<main id="main" class="card">
-  <a class="brand" href="/" aria-label="MfiSerli — на главную">
-    <img class="brand-mark" src="/assets/img/logo-64.png" width="28" height="28" alt="">
-    <span>MfiSerli<span>&nbsp;ID</span></span>
-  </a>
-
-  <div class="eyebrow">Новый аккаунт</div>
-  <h1>Создать аккаунт MfiSerli</h1>
-  <p class="lead">Один аккаунт открывает почту, ИИ, шахматы, Edu, игры, музыку и студию релизов. Повторная регистрация в каждом сервисе не нужна.</p>
-
-  <form id="form" novalidate>
-    <label>Имя ящика
-      <div class="row">
-        <input type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._\-]{2,32}">
-        <span class="at">@mfimail.de5.net</span>
-      </div>
-      <span class="hint">Латинские буквы, цифры, точка и дефис. Служебные имена зарезервированы.</span>
-    </label>
-    <label>Имя и фамилия
-      <input type="text" name="displayName" autocomplete="name" placeholder="Как к вам обращаться" maxlength="60">
-    </label>
-    <label>Почта для восстановления
-      <input type="email" name="email" autocomplete="email" placeholder="name@example.com" required>
-      <span class="hint">Нужна для входа и восстановления доступа. Может отличаться от выдаваемого ящика.</span>
-    </label>
-    <label>Пароль
-      <input type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8">
-    </label>
-    <label>Год рождения
-      <input type="number" name="birthYear" inputmode="numeric" min="1900" max="2026" placeholder="2010" required>
-      <span class="hint">Сервис доступен с 12 лет. До 14 лет нужен согласие родителя или опекуна.</span>
-    </label>
-    <label class="check" id="parentRow" hidden>
-      <input type="checkbox" name="parentConsent">
-      <span>Мне меньше 14 лет, и родитель или опекун согласен на регистрацию и обработку данных.</span>
-    </label>
-    <label class="check">
-      <input type="checkbox" name="serviceEmailConsent" required>
-      <span>Согласен получать необходимые письма MfiSerli: подтверждение регистрации, восстановление доступа и сообщения о занятиях. Рекламные рассылки не отправляются. Отозвать согласие можно через поддержку.</span>
-    </label>
-    <label class="check">
-      <input type="checkbox" name="agree" required>
-      <span>Согласен с <a href="net/docs/terms">условиями использования</a>. Письма на пробном тарифе хранятся не дольше семи дней.</span>
-    </label>
-    <button class="btn primary" type="submit">Создать аккаунт</button>
-  </form>
-
-  <p class="msg" id="msg" role="status" aria-live="polite"></p>
-
-  <nav class="links">
-    <a href="/login/">Уже есть аккаунт</a>
-    <a href="/" class="right">На сайт</a>
-  </nav>
+<main class="auth-split" id="main">
+  <section class="auth-hero">
+    <a class="auth-brand" href="https://mfiserli.de5.net/">
+      <img src="/assets/img/logo-192.png" alt="">
+      <span>Mfi<span class="acc">Serli</span></span>
+    </a>
+    <div>
+      <span class="auth-kicker">MfiSerli ID</span>
+      <h1>Создайте аккаунт<br><em>MfiSerli ID</em></h1>
+      <p>Один аккаунт открывает почту, мессенджер, ИИ и все сервисы MfiSerli. Входите один раз — везде будете залогинены.</p>
+    </div>
+    <ul class="auth-perks">
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Единая учётная запись</strong><small>Почта, чат, ИИ, игры и учёба — под одним входом</small></span></li>
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Вход сохраняется</strong><small>Между всеми сервисами — без повторного ввода пароля</small></span></li>
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Ваш профиль</strong><small>Имя, аватар и настройки — во всех сервисах сразу</small></span></li>
+    </ul>
+  </section>
+  <section class="auth-panel">
+    <form class="auth-card" id="form" novalidate>
+      <span class="auth-kicker">MfiSerli ID</span>
+      <h2>Регистрация</h2>
+      <p>Ящик mfimail.de5.net и доступ ко всем сервисам открываются сразу после создания аккаунта.</p>
+      <label class="field-label" for="f-alias">Логин</label><input id="f-alias" type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._\-]{2,32}"><p class="hint">2–32 символа: латиница, цифры, точка, дефис, подчёркивание</p><label class="field-label" for="f-displayName">Имя</label><input id="f-displayName" type="text" name="displayName" autocomplete="name" placeholder="Как к вам обращаться" maxlength="60"><label class="field-label" for="f-email">Почта</label><input id="f-email" type="email" name="email" autocomplete="email" placeholder="name@example.com" required><label class="field-label" for="f-password">Пароль</label><input id="f-password" type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8"><label class="field-label" for="f-birthYear">Год рождения</label><input id="f-birthYear" type="number" name="birthYear" inputmode="numeric" min="1900" max="2026" placeholder="2010" required><div id="parentRow" hidden><label class="check-row"><input type="checkbox" name="parentConsent" id="f-parentConsent"><span>Есть согласие родителя на регистрацию (для младше 14 лет)</span></label></div><label class="check-row"><input type="checkbox" name="serviceEmailConsent" id="f-serviceEmailConsent"><span>Согласен на сервисные письма MfiSerli</span></label><label class="check-row"><input type="checkbox" name="agree" id="f-agree"><span>Согласен с <a href="/docs/terms" target="_blank" rel="noreferrer">условиями</a> и <a href="/docs/privacy" target="_blank" rel="noreferrer">политикой конфиденциальности</a></span></label>
+      <p class="msg" id="msg"></p>
+      <div class="auth-links"><a href="/login/">Уже есть аккаунт — войти</a><a href="/forgot/">Забыли пароль?</a></div>
+      <p class="auth-foot"><a href="https://mfiserli.de5.net/">← На сайт MfiSerli</a></p>
+    </form>
+  </section>
 </main>
 <script src="/assets/js/auth.js"></script>
 </body>

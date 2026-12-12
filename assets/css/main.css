@@ -664,3 +664,15 @@ section { position: relative; }
 .mt-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
 .mt-brand .bw-acc { color: var(--accent); }
 .mt-brand .bw-sub { color: var(--muted); font-weight: 500; font-size: 15px; letter-spacing: 0; }
+
+/* ===== фирменный эффект свечения (как на главном сайте) ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1000px 460px at 12% -12%, rgba(255, 91, 36, .08), transparent 60%),
+    radial-gradient(820px 420px at 112% 110%, rgba(255, 77, 28, .05), transparent 55%);
+}

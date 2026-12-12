@@ -1,29 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Переход в почту — MfiSerli</title>
+<title>Переход в сервис — MfiSerli ID</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/auth.css">
+<link rel="stylesheet" href="/assets/css/brand-auth.css">
 </head>
-<body class="p-signin">
-<main class="card">
-  <a class="brand" href="/" aria-label="MfiSerli — на главную">
-    <img class="brand-mark" src="/assets/img/logo-64.png" width="28" height="28" alt="">
-    <span>MfiSerli<span>&nbsp;ID</span></span>
-  </a>
-
-  <div class="eyebrow">Переход</div>
-  <h1>Открываем почту</h1>
-  <p class="lead" id="lead">Подтверждаем вход, выданный MfiSerli ID.</p>
-  <p class="msg" id="msg" role="status" aria-live="polite"></p>
-  <nav class="links"><a href="/id/">MfiSerli ID</a><a href="/login/" class="right">Войти заново</a></nav>
+<body class="auth-page">
+<main class="auth-split" id="main">
+  <section class="auth-hero">
+    <a class="auth-brand" href="https://mfiserli.de5.net/">
+      <img src="/assets/img/logo-192.png" alt="">
+      <span>Mfi<span class="acc">Serli</span></span>
+    </a>
+    <div>
+      <span class="auth-kicker">MfiSerli ID</span>
+      <h1>Единый вход<br><em>в сервисы</em></h1>
+      <p>Секунду — переносим ваш вход в сервис. Входить заново не придётся.</p>
+    </div>
+    <ul class="auth-perks">
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Без повторного ввода</strong><small>Один вход — все сервисы MfiSerli</small></span></li>
+    </ul>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <span class="auth-kicker">MfiSerli ID</span>
+      <h2>Открываем сервис</h2>
+      <p><span id="lead">Подтверждаем вход, выданный MfiSerli ID…</span></p>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <div class="auth-links"><a href="/login/">Войти заново</a><a href="https://mfiserli.de5.net/">На сайт MfiSerli</a></div>
+    </div>
+  </section>
 </main>
 <script src="/assets/js/auth.js"></script>
 </body>

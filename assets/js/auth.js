@@ -300,7 +300,56 @@ var Auth = (function () {
     location.href = to;
   }
 
+  /* Единый вход: локального токена нет, но центральная HttpOnly-сессия на
+     *.mfiserli.de5.net есть — молча поднимаем токен через handoff→exchange. */
+  function ssoBootstrap() {
+    if (token()) { try { sessionStorage.removeItem('mfi-sso-try'); } catch (e) {} return; }
+    if (!/(^|\.)mfiserli\.de5\.net$/i.test(location.hostname)) return;
+    if (/^\/(?:login|register|signup|auth|forgot|reset|verify)(?:\/|$)/.test(location.pathname)) return;
+    var tried = false;
+    try { tried = !!sessionStorage.getItem('mfi-sso-try'); sessionStorage.setItem('mfi-sso-try', '1'); } catch (e) {}
+    if (tried) return;
+    call('auth/handoff', { method: 'POST', body: {}, reloadOn401: false }).then(function (d) {
+      return call('auth/exchange', { method: 'POST', body: { token: d.token }, reloadOn401: false });
+    }).then(function (d) {
+      setToken(d.token);
+      location.reload();
+    }).catch(function () {
+      try { sessionStorage.removeItem('mfi-sso-try'); } catch (e) {}
+    });
+  }
+
+  /* Мост единого входа /auth/:
+     ?next=<адрес соседнего сервиса> — выдаём одноразовый handoff и уходим туда с #t=;
+     #t=<handoff> — принимаем вход (страница соседнего домена) и открываем next. */
+  var NEIGHBOR_RE = /^https:\/\/(?:mfimail\.de5\.net|[a-z0-9-]+\.mfiserli\.de5\.net)(?:\/|$)/i;
+
+  function authBridgePage() {
+    var hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    if (hash.get('t')) return exchangePage();
+    var params = new URLSearchParams(location.search);
+    var next = params.get('next') || '';
+    var lead = document.getElementById('lead');
+    var msg = document.getElementById('msg');
+    if (!NEIGHBOR_RE.test(next)) {
+      if (lead) lead.textContent = 'Переход не удался.';
+      say(msg, 'Адрес возврата не разрешён. Войдите на странице входа.', 'err');
+      return;
+    }
+    if (lead) lead.textContent = 'Подтверждаем вход и открываем сервис…';
+    call('auth/handoff', { method: 'POST', body: {}, reloadOn401: false })
+      .then(function (d) {
+        var origin = new URL(next).origin;
+        location.replace(origin + '/auth/#t=' + encodeURIComponent(d.token) + '&next=' + encodeURIComponent(next));
+      })
+      .catch(function () {
+        if (lead) lead.textContent = 'Нужен вход MfiSerli ID.';
+        location.replace('/login/?next=' + encodeURIComponent(location.href));
+      });
+  }
+
   function boot() {
+    ssoBootstrap();
     var p = location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
     /* Почта — соседний домен. Если локального Bearer нет, проверяем
        центральную сессию через одноразовый handoff, не показывая лишний вход. */
@@ -320,7 +369,7 @@ var Auth = (function () {
     else if (/\/forgot$/.test(p)) bindForgot();
     else if (/\/reset$/.test(p)) resetPage();
     else if (/\/verify$/.test(p)) verifyPage();
-    else if (/\/auth$/.test(p)) exchangePage();
+    else if (/\/auth$/.test(p)) authBridgePage();
     var next = new URLSearchParams(location.search).get('next');
     if (next) {
       document.querySelectorAll('a[href="/login/"], a[href="/register/"], a[href="/forgot/"]').forEach(function (a) {
