@@ -1,5 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "mess.mfiserli.de5.net" }],
+      "destination": "/chat/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/:path*",
