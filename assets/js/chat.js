@@ -30,6 +30,12 @@
     convTabs: $('convTabs'), createGroupBtn: $('createGroupBtn'), createChannelBtn: $('createChannelBtn'), catalogBtn: $('catalogBtn'),
     threadEmpty: $('threadEmpty'), threadOpen: $('threadOpen'), peerAv: $('peerAv'), peerName: $('peerName'), peerStatus: $('peerStatus'),
     convInfoBtn: $('convInfoBtn'),
+    callVoiceBtn: $('callVoiceBtn'), callVideoBtn: $('callVideoBtn'),
+    callOverlay: $('callOverlay'), callGrid: $('callGrid'), callSelf: $('callSelf'),
+    callTitle: $('callTitle'), callStatus: $('callStatus'),
+    callMicBtn: $('callMicBtn'), callCamBtn: $('callCamBtn'), callEndBtn: $('callEndBtn'),
+    callInModal: $('callInModal'), callInName: $('callInName'), callInSub: $('callInSub'),
+    callAcceptBtn: $('callAcceptBtn'), callDeclineBtn: $('callDeclineBtn'),
     msgs: $('msgs'), typingBar: $('typingBar'),
     composer: $('composer'), input: $('textInput'), sendBtn: $('sendBtn'), count: $('textCount'), emojiBtn: $('emojiBtn'), emojiRow: $('emojiRow'),
     stickerBtn: $('stickerBtn'), stickerPanel: $('stickerPanel'),
@@ -72,6 +78,11 @@
     createKind: 'group',
     catalog: [],
     avFileObj: null,
+    calls: {},              /* звонки с сервера (поле calls в sync) */
+    call: null,             /* текущий звонок: { id, video } */
+    callRoom: null,         /* объект LiveKit Room */
+    callMicOn: true,
+    callCamOn: false,
   };
 
   /* ---------- мелочи ---------- */
@@ -200,6 +211,7 @@
        но пока запрос «прочитано» летит, держим счётчик у себя */
     if (st.active && unreadOf(st.active) === 0 && d.unread) delete st.unread[unreadKey(st.active)];
     st.typing = d.typing || [];
+    if (Array.isArray(d.calls)) processCalls(d.calls);
     st.since = d.now;
     Object.keys(d.peers || {}).forEach(function (id) { st.peers[id] = d.peers[id]; });
     Object.keys(d.presence || {}).forEach(function (id) { st.presence[id] = d.presence[id]; });
@@ -328,6 +340,260 @@
     st.lastTypingSent = Date.now();
     var body = isDmId(st.active) ? { with: dmPeer(st.active) } : { conv: st.active };
     Auth.call('chat/typing', { method: 'POST', body: body }).catch(function () {});
+  }
+
+  /* ---------- звонки (LiveKit) ---------- */
+  function callPeerId(c) {
+    if (st.me && c.from === st.me.id) return c.to || (isDmId(c.conv) ? dmPeer(c.conv) : '');
+    return c.from;
+  }
+  function callName(c) {
+    if (c.conv && !isDmId(c.conv)) {
+      var g = st.convs[c.conv];
+      return g ? convTitle(convInfo({ id: c.conv, conv: g })) : 'Групповой звонок';
+    }
+    return nameOf(peerOf(callPeerId(c)));
+  }
+  function callStatusText(t) { if (el.callStatus) el.callStatus.textContent = t; }
+
+  function processCalls(list) {
+    var seen = {};
+    list.forEach(function (c) {
+      seen[c.id] = 1;
+      st.calls[c.id] = c;
+    });
+    Object.keys(st.calls).forEach(function (id) { if (!seen[id]) delete st.calls[id]; });
+
+    /* входящий звонок, если я не занят другим */
+    var incoming = null;
+    Object.keys(st.calls).forEach(function (id) {
+      var c = st.calls[id];
+      if (c.state === 'ringing' && st.me && c.from !== st.me.id && !st.call) incoming = c;
+    });
+    if (incoming) {
+      if (!el.callInModal || el.callInModal.getAttribute('data-call') !== incoming.id) showIncoming(incoming);
+    } else if (el.callInModal && !el.callInModal.hidden) {
+      var inId = el.callInModal.getAttribute('data-call');
+      var inc = st.calls[inId];
+      if (!inc || inc.state !== 'ringing' || st.call) hideIncoming();
+    }
+
+    /* мой текущий звонок закрыли на той стороне */
+    if (st.call) {
+      var cur = st.calls[st.call.id];
+      if (!cur || cur.state === 'ended') {
+        hangupLocal(true, cur ? cur.outcome : 'ended');
+      } else if (cur.state === 'active') {
+        callStatusText('Идёт звонок');
+      } else {
+        callStatusText('Гудки…');
+      }
+    }
+  }
+
+  function showIncoming(c) {
+    if (!el.callInModal) return;
+    el.callInModal.setAttribute('data-call', c.id);
+    if (el.callInName) el.callInName.textContent = callName(c);
+    if (el.callInSub) el.callInSub.textContent = c.video ? 'Видеозвонок' : 'Аудиозвонок';
+    el.callInModal.hidden = false;
+    ringStart();
+  }
+  function hideIncoming() {
+    if (el.callInModal) el.callInModal.hidden = true;
+    ringStop();
+  }
+
+  /* звонок-сигнал: две ноты каждые 1.6 с, всё на WebAudio, без файлов */
+  var ringTimer = null, ringCtx = null;
+  function ringStart() {
+    if (ringTimer) return;
+    try {
+      ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var beep = function () {
+        try {
+          if (ringCtx.state === 'suspended') ringCtx.resume();
+          var o = ringCtx.createOscillator(), g = ringCtx.createGain();
+          o.type = 'sine'; o.frequency.value = 660; g.gain.value = 0.05;
+          o.connect(g); g.connect(ringCtx.destination);
+          o.start();
+          setTimeout(function () { try { o.frequency.value = 520; } catch (e) {} }, 220);
+          setTimeout(function () { try { o.stop(); } catch (e) {} }, 440);
+        } catch (e) {}
+      };
+      beep();
+      ringTimer = setInterval(beep, 1600);
+    } catch (e) {}
+  }
+  function ringStop() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } }
+
+  function lk() { return window.LivekitClient; }
+  function lkReady() {
+    return new Promise(function (resolve) {
+      var n = 0;
+      (function wait() {
+        if (lk()) return resolve(lk());
+        if (++n > 30) return resolve(null);
+        setTimeout(wait, 200);
+      })();
+    });
+  }
+
+  function selfAvatarHtml() {
+    return '<div class="call-self-av">' + initial(st.me ? nameOf(st.me) : '?') + '</div>';
+  }
+
+  function openCallOverlay(title, video) {
+    if (!el.callOverlay) return;
+    if (el.callTitle) el.callTitle.textContent = title;
+    callStatusText('Соединение…');
+    if (el.callMicBtn) el.callMicBtn.classList.remove('is-off');
+    if (el.callCamBtn) el.callCamBtn.classList.toggle('is-off', !video);
+    if (el.callSelf) el.callSelf.innerHTML = selfAvatarHtml();
+    if (el.callGrid) el.callGrid.innerHTML = '';
+    el.callOverlay.hidden = false;
+  }
+
+  async function joinCall(data, video) {
+    var LK = await lkReady();
+    if (!LK) { toast('Не удалось загрузить голосовой движок', true); hangupLocal(false); return; }
+    try {
+      var room = new LK.Room({ adaptiveStream: true, dynacast: true });
+      st.callRoom = room;
+      room.on(LK.RoomEvent.TrackSubscribed, function (track, pub, participant) { attachTrack(track, participant); });
+      room.on(LK.RoomEvent.TrackUnsubscribed, function (track, pub, participant) { detachTrack(participant); });
+      room.on(LK.RoomEvent.LocalTrackPublished, function (pub) {
+        if (!el.callSelf) return;
+        var isVideo = pub.kind === 'video' || (pub.track && pub.track.mediaStreamTrack && pub.track.mediaStreamTrack.kind === 'video');
+        if (isVideo && pub.track) {
+          var v = document.createElement('video');
+          v.autoplay = true; v.muted = true; v.playsInline = true;
+          pub.track.attach(v);
+          el.callSelf.innerHTML = '';
+          el.callSelf.appendChild(v);
+        }
+      });
+      room.on(LK.RoomEvent.LocalTrackUnpublished, function (pub) {
+        if (pub.kind === 'video' && el.callSelf) el.callSelf.innerHTML = selfAvatarHtml();
+      });
+      room.on(LK.RoomEvent.ParticipantConnected, function () { callStatusText('Идёт звонок'); });
+      room.on(LK.RoomEvent.ParticipantDisconnected, function () { callStatusText('Собеседник вышел'); });
+      await room.connect(data.url, data.token);
+      await room.localParticipant.setMicrophoneEnabled(true);
+      if (video) await room.localParticipant.setCameraEnabled(true);
+      st.callMicOn = true; st.callCamOn = !!video;
+      callStatusText(room.remoteParticipants.size ? 'Идёт звонок' : 'Гудки…');
+    } catch (e) {
+      toast('Не удалось подключиться к звонку', true);
+      hangupLocal(false);
+    }
+  }
+
+  function attachTrack(track, participant) {
+    if (!el.callGrid) return;
+    var id = participant.identity || participant.sid;
+    var tile = el.callGrid.querySelector('[data-p="' + CSS.escape(id) + '"]');
+    if (!tile) {
+      tile = document.createElement('div');
+      tile.className = 'call-tile';
+      tile.setAttribute('data-p', id);
+      tile.innerHTML = '<div class="call-tile-av">' + initial(participant.name || id) + '</div><span class="call-tile-name"></span>';
+      el.callGrid.appendChild(tile);
+    }
+    var label = tile.querySelector('.call-tile-name');
+    if (label) label.textContent = participant.name || id;
+    var isVideo = track.kind === 'video' || (track.mediaStreamTrack && track.mediaStreamTrack.kind === 'video');
+    if (isVideo) {
+      var v = tile.querySelector('video') || document.createElement('video');
+      v.autoplay = true; v.playsInline = true; v.className = 'call-tile-vid';
+      track.attach(v);
+      if (!v.parentNode) tile.insertBefore(v, tile.firstChild);
+      tile.classList.add('has-video');
+    } else {
+      var a = tile.querySelector('audio') || document.createElement('audio');
+      a.autoplay = true;
+      track.attach(a);
+      if (!a.parentNode) tile.appendChild(a);
+    }
+  }
+  function detachTrack(participant) {
+    if (!el.callGrid) return;
+    var id = participant.identity || participant.sid;
+    var tile = el.callGrid.querySelector('[data-p="' + CSS.escape(id) + '"]');
+    if (tile && tile.parentNode) tile.parentNode.removeChild(tile);
+  }
+
+  async function startCall(video) {
+    if (st.call) { toast('Звонок уже идёт'); return; }
+    if (!st.active) return;
+    if (infoIsChannel(st.active)) return;
+    var body = { video: !!video };
+    if (isDmId(st.active)) body.to = dmPeer(st.active);
+    else body.conv = st.active;
+    var d;
+    try { d = await Auth.call('chat/call/start', { method: 'POST', body: body }); }
+    catch (e) { toast('Не удалось начать звонок', true); return; }
+    if (!d || !d.ok) { toast((d && d.error) || 'Не удалось начать звонок', true); return; }
+    st.call = { id: d.call.id, video: !!video };
+    st.calls[d.call.id] = d.call;
+    openCallOverlay('Звоним — ' + callName(d.call), !!video);
+    joinCall(d, !!video);
+  }
+  function infoIsChannel(convId) {
+    var c = st.convs[convId];
+    return !!(c && convInfo({ id: convId, conv: c }).kind === 'channel');
+  }
+
+  async function acceptIncoming() {
+    var id = el.callInModal && el.callInModal.getAttribute('data-call');
+    if (!id || st.call) return;
+    var d;
+    try { d = await Auth.call('chat/call/accept', { method: 'POST', body: { id: id } }); }
+    catch (e) { toast('Не удалось принять звонок', true); return; }
+    if (!d || !d.ok) { toast((d && d.error) || 'Не удалось принять звонок', true); hideIncoming(); return; }
+    hideIncoming();
+    st.call = { id: d.call.id, video: !!d.call.video };
+    st.calls[d.call.id] = d.call;
+    openCallOverlay(callName(d.call), !!d.call.video);
+    joinCall(d, !!d.call.video);
+  }
+
+  function declineIncoming() {
+    var id = el.callInModal && el.callInModal.getAttribute('data-call');
+    hideIncoming();
+    if (id) Auth.call('chat/call/reject', { method: 'POST', body: { id: id } }).catch(function () {});
+  }
+
+  async function toggleMic() {
+    if (!st.callRoom) return;
+    st.callMicOn = !st.callMicOn;
+    try { await st.callRoom.localParticipant.setMicrophoneEnabled(st.callMicOn); } catch (e) {}
+    if (el.callMicBtn) el.callMicBtn.classList.toggle('is-off', !st.callMicOn);
+  }
+  async function toggleCam() {
+    if (!st.callRoom) return;
+    st.callCamOn = !st.callCamOn;
+    try { await st.callRoom.localParticipant.setCameraEnabled(st.callCamOn); } catch (e) {}
+    if (el.callCamBtn) el.callCamBtn.classList.toggle('is-off', !st.callCamOn);
+    if (!st.callCamOn && el.callSelf) el.callSelf.innerHTML = selfAvatarHtml();
+  }
+
+  function hangupLocal(remoteEnded, outcome) {
+    ringStop();
+    hideIncoming();
+    var was = st.call;
+    st.call = null;
+    if (st.callRoom) { try { st.callRoom.disconnect(); } catch (e) {} st.callRoom = null; }
+    if (el.callOverlay) el.callOverlay.hidden = true;
+    if (el.callGrid) el.callGrid.innerHTML = '';
+    if (el.callSelf) el.callSelf.innerHTML = '';
+    if (was && remoteEnded) {
+      toast(outcome === 'missed' ? 'Пропущенный звонок'
+        : outcome === 'declined' ? 'Звонок отклонён' : 'Звонок завершён');
+    }
+    if (was && !remoteEnded) {
+      Auth.call('chat/call/end', { method: 'POST', body: { id: was.id } }).catch(function () {});
+    }
   }
 
   /* ---------- список бесед ---------- */
@@ -460,6 +726,8 @@
       (p && p.verified ? '<svg class="verified" viewBox="0 0 24 24" fill="none" aria-label="почта подтверждена"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') +
       (isGroupLike && info.isPublic ? '<span class="role-tag" style="margin-left:8px">публичный</span>' : '');
     renderStatus();
+    if (el.callVoiceBtn) el.callVoiceBtn.hidden = !!info.isSelf || info.kind === 'channel';
+    if (el.callVideoBtn) el.callVideoBtn.hidden = !!info.isSelf || info.kind === 'channel';
 
     var list = messagesOf(convId);
     var wasNear = nearBottom() || st.firstRender;
@@ -965,6 +1233,13 @@
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cf-spoiler')) { e.preventDefault(); e.target.classList.toggle('is-open'); }
     });
     if (el.backBtn) el.backBtn.addEventListener('click', closeThread);
+    if (el.callVoiceBtn) el.callVoiceBtn.addEventListener('click', function () { startCall(false); });
+    if (el.callVideoBtn) el.callVideoBtn.addEventListener('click', function () { startCall(true); });
+    if (el.callEndBtn) el.callEndBtn.addEventListener('click', function () { hangupLocal(false); });
+    if (el.callMicBtn) el.callMicBtn.addEventListener('click', toggleMic);
+    if (el.callCamBtn) el.callCamBtn.addEventListener('click', toggleCam);
+    if (el.callAcceptBtn) el.callAcceptBtn.addEventListener('click', acceptIncoming);
+    if (el.callDeclineBtn) el.callDeclineBtn.addEventListener('click', declineIncoming);
     if (el.threadClose) el.threadClose.addEventListener('click', closeThread);
     if (el.accountBtn && el.accountMenu) {
       el.accountBtn.addEventListener('click', function (e) { e.stopPropagation(); el.accountMenu.hidden = !el.accountMenu.hidden; });
@@ -980,6 +1255,7 @@
         if (el.catalogModal && !el.catalogModal.hidden) { closeModal(); return; }
         if (el.convModal && !el.convModal.hidden) { closeModal(); return; }
         if (el.profileModal && !el.profileModal.hidden) { closeModal(); return; }
+        if (el.callInModal && !el.callInModal.hidden) { declineIncoming(); return; }
         if (el.accountMenu && !el.accountMenu.hidden) { el.accountMenu.hidden = true; return; }
         if (typing) { e.target.blur(); return; }
         if (el.emojiRow && !el.emojiRow.hidden) { el.emojiRow.hidden = true; return; }

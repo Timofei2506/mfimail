@@ -123,6 +123,12 @@
             <div class="th-status" id="peerStatus">—</div>
           </div>
           <div class="th-tools">
+            <button class="icon-btn" id="callVoiceBtn" type="button" title="Аудиозвонок" aria-label="Аудиозвонок">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h3.2l1.6 4-2 1.6a12.5 12.5 0 006.1 6.1l1.6-2 4 1.6v3.2a2 2 0 01-2.2 2A16.8 16.8 0 013 6.7a2 2 0 012-2.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="icon-btn" id="callVideoBtn" type="button" title="Видеозвонок" aria-label="Видеозвонок">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 11l5-2.8v7.6l-5-2.8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </button>
             <button class="icon-btn" id="convInfoBtn" type="button" title="О диалоге" aria-label="О диалоге">
               <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
             </button>
@@ -265,8 +271,47 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- звонок: оверлей -->
+<div class="call-overlay" id="callOverlay" hidden>
+  <div class="call-stage">
+    <div class="call-grid" id="callGrid"></div>
+    <div class="call-self" id="callSelf"></div>
+    <div class="call-info">
+      <b id="callTitle">Звонок</b>
+      <span id="callStatus">Соединение…</span>
+    </div>
+    <div class="call-controls">
+      <button class="call-btn" id="callMicBtn" type="button" title="Микрофон" aria-label="Микрофон">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="call-btn" id="callCamBtn" type="button" title="Камера" aria-label="Камера">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 11l5-2.8v7.6l-5-2.8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="call-btn call-end" id="callEndBtn" type="button" title="Завершить" aria-label="Завершить">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5c4.8-4.2 11.2-4.2 16 0l-1.6 2.6c-.6 1-2 1.3-3 .7l-1.9-1.2c-.7-.4-1.2-1-1.5-1.7-.5-1-1.2-1-1.7-.1-.4.7-.9 1.3-1.6 1.7L7 16.8c-1 .6-2.4.3-3-.7z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- звонок: входящий -->
+<div class="modal call-in-modal" id="callInModal" hidden>
+  <div class="modal-card call-in-card" role="dialog" aria-modal="true" aria-label="Входящий звонок">
+    <div class="call-in-ico">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M5 4.5h3.2l1.6 4-2 1.6a12.5 12.5 0 006.1 6.1l1.6-2 4 1.6v3.2a2 2 0 01-2.2 2A16.8 16.8 0 013 6.7a2 2 0 012-2.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </div>
+    <b id="callInName">Звонок</b>
+    <span class="call-in-sub" id="callInSub">Аудиозвонок</span>
+    <div class="modal-actions call-in-actions">
+      <button class="btn btn-ghost" id="callDeclineBtn" type="button">Отклонить</button>
+      <button class="btn btn-primary" id="callAcceptBtn" type="button">Принять</button>
+    </div>
+  </div>
+</div>
+
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/chatfmt.js"></script>
+<script src="/assets/js/vendor/livekit-client.umd.js"></script>
 <script src="/assets/js/chat.js"></script>
 </body>
 </html>

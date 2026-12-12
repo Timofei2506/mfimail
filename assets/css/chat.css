@@ -625,3 +625,30 @@ body.page-chat { background: var(--bg); }
   .tc-send span { display: none; }
   .tc-send { padding: 0 12px; }
 }
+
+/* ---------- звонки (LiveKit) ---------- */
+.call-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(6, 6, 9, .96); display: flex; align-items: center; justify-content: center; }
+.call-overlay[hidden] { display: none; }
+.call-stage { position: relative; width: min(100%, 980px); height: min(100%, 720px); display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.call-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-content: center; overflow: auto; }
+.call-tile { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--surface-2, #17171c); border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; }
+.call-tile.has-video .call-tile-av { display: none; }
+.call-tile-vid { width: 100%; height: 100%; object-fit: cover; }
+.call-tile-av, .call-self-av { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-dim, rgba(224, 181, 102, .3)); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
+.call-tile-name { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--ink); background: rgba(0, 0, 0, .45); padding: 2px 8px; border-radius: 8px; }
+.call-self { position: absolute; right: 26px; top: 26px; width: 180px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--surface-2, #17171c); border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; z-index: 2; }
+.call-self video { width: 100%; height: 100%; object-fit: cover; }
+.call-info { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.call-info b { font-size: 17px; }
+.call-info span { color: var(--muted); font-size: 13px; }
+.call-controls { display: flex; justify-content: center; gap: 14px; padding-bottom: 8px; }
+.call-btn { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface-2, #17171c); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform .15s ease, background .15s; }
+.call-btn svg { width: 22px; height: 22px; }
+.call-btn:hover { transform: translateY(-1px); background: var(--surface-3, #1e1e25); }
+.call-btn.is-off { color: var(--muted); background: rgba(255, 255, 255, .05); }
+.call-btn.call-end { background: #d5453c; border-color: #d5453c; color: #fff; }
+.call-btn.call-end:hover { background: #e0554c; }
+.call-in-modal .call-in-card { align-items: center; text-align: center; padding: 26px 20px; gap: 8px; }
+.call-in-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-dim, rgba(224, 181, 102, .3)); color: var(--accent, #e0b566); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.call-in-sub { color: var(--muted); font-size: 13px; }
+.call-in-actions { margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
