@@ -904,3 +904,14 @@
 
 .rail-item:disabled { display: none; }
 @media (max-width: 1280px) { .kbd-row span:nth-child(n+5) { display: none; } }
+
+/* ===== фирменная CTA-кнопка (стиль основного сайта) ===== */
+.rail-btn {
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a35, #ff4d1c 70%, #ec3b13);
+  box-shadow: 0 12px 30px rgba(255, 75, 25, .22), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.rail-btn:hover {
+  background: linear-gradient(135deg, #ff8a48, #ff5a28 70%, #f04517);
+  box-shadow: 0 16px 38px rgba(255, 75, 25, .3), inset 0 1px 0 rgba(255, 255, 255, .2);
+}

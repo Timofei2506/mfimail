@@ -457,3 +457,14 @@ code {
   transition: transform .15s;
 }
 .skip-link:focus { transform: translateY(0); outline-offset: 2px; }
+
+/* ===== фирменная CTA-кнопка (стиль основного сайта) ===== */
+.btn.primary, .btn.cta {
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a35, #ff4d1c 70%, #ec3b13);
+  box-shadow: 0 12px 30px rgba(255, 75, 25, .22), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.btn.primary:hover, .btn.cta:hover {
+  background: linear-gradient(135deg, #ff8a48, #ff5a28 70%, #f04517);
+  box-shadow: 0 16px 38px rgba(255, 75, 25, .3), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
