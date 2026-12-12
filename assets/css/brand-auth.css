@@ -1,28 +1,49 @@
 /* ============================================================
-   MfiSerli ID — единый стиль страниц входа (бренд-система сайта)
+   MfiSerli ID — страницы входа v2 (красивый фон + переливание)
    ============================================================ */
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+@property --sheen { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
 body.auth-page {
   min-height: 100vh;
-  background: #0a0a0c;
+  background: #0b0a10;
   color: #f6f6f7;
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
-/* фирменный эффект: мягкое оранжевое свечение вместо фиолетового */
+/* ===== красивый фон: тёплые и фиолетовые ауры ===== */
 body.auth-page::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(1100px 520px at 14% -14%, rgba(255, 91, 36, .12), transparent 62%),
-    radial-gradient(900px 480px at 112% 112%, rgba(255, 77, 28, .07), transparent 58%),
-    radial-gradient(700px 360px at 50% 130%, rgba(255, 122, 53, .05), transparent 60%);
+    radial-gradient(1100px 560px at 12% -12%, rgba(255, 122, 53, .16), transparent 60%),
+    radial-gradient(1000px 540px at 108% 112%, rgba(168, 85, 247, .13), transparent 58%),
+    radial-gradient(760px 420px at 82% -8%, rgba(236, 72, 153, .08), transparent 60%),
+    radial-gradient(680px 400px at -6% 96%, rgba(99, 102, 241, .08), transparent 58%);
+}
+body.auth-page::after {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(340px 340px at 22% 30%, rgba(255, 140, 60, .10), transparent 70%),
+    radial-gradient(300px 300px at 78% 68%, rgba(168, 85, 247, .10), transparent 70%),
+    radial-gradient(260px 260px at 55% 108%, rgba(236, 72, 153, .07), transparent 70%);
+  filter: blur(18px);
+  animation: auraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auraDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 .auth-split {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1.05fr .95fr;
   min-height: 100vh;
@@ -44,7 +65,10 @@ body.auth-page::before {
   font-weight: 750;
   letter-spacing: -.055em;
 }
-.auth-brand img { width: 44px; height: 44px; border-radius: 12px; }
+.auth-brand img {
+  width: 44px; height: 44px; border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(255, 110, 40, .35);
+}
 .auth-brand .acc { color: var(--accent); }
 .auth-kicker {
   font-family: var(--mono);
@@ -62,7 +86,10 @@ body.auth-page::before {
 }
 .auth-hero h1 em {
   font-style: normal;
-  color: var(--accent);
+  background: linear-gradient(100deg, #ff8a3d, #ff4d1c 55%, #c053ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .auth-hero p {
   margin: 0;
@@ -89,15 +116,52 @@ body.auth-page::before {
   place-items: center;
   padding: 40px 48px;
 }
+/* ===== карточка формы: стекло + переливание при наведении ===== */
 .auth-card {
+  position: relative;
   width: min(460px, 100%);
   padding: 36px 36px 30px;
   border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, .09);
-  background: rgba(18, 18, 22, .82);
+  background: rgba(18, 17, 24, .82);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: box-shadow .35s ease, border-color .35s ease, transform .35s ease;
+}
+/* переливающаяся градиентная рамка (фиолетово-розово-оранжевая) */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 23px;
+  padding: 1.5px;
+  background: conic-gradient(from var(--sheen),
+    #a855f7, #ec4899, #ff7a35, #6366f1, #c053ff, #a855f7);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.auth-card:hover::before,
+.auth-card:focus-within::before {
+  opacity: 1;
+  animation: sheenSpin 4.5s linear infinite;
+}
+@keyframes sheenSpin { to { --sheen: 360deg; } }
+.auth-card:hover,
+.auth-card:focus-within {
+  transform: translateY(-3px);
+  border-color: transparent;
+  box-shadow:
+    0 0 46px rgba(168, 85, 247, .30),
+    0 0 110px rgba(192, 83, 255, .14),
+    0 34px 90px rgba(0, 0, 0, .5),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .auth-card .auth-kicker { display: block; margin-bottom: 10px; }
 .auth-card h2 { margin: 0 0 10px; font-size: 27px; letter-spacing: -.03em; }
@@ -112,7 +176,7 @@ body.auth-page::before {
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, .12);
-  background: #0e0e12;
+  background: #0e0d14;
   color: #f6f6f7;
   font: inherit;
   outline: none;
@@ -136,6 +200,8 @@ body.auth-page::before {
 .check-row a, .auth-card a { color: var(--accent); text-decoration: none; }
 .check-row a:hover, .auth-card a:hover { text-decoration: underline; }
 .btn-primary-cta {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -154,6 +220,16 @@ body.auth-page::before {
   box-shadow: 0 14px 34px rgba(255, 75, 25, .28), inset 0 1px 0 rgba(255, 255, 255, .22);
   transition: transform .12s, box-shadow .15s, filter .15s;
 }
+.btn-primary-cta::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent);
+  transform: skewX(-18deg);
+  transition: left .5s ease;
+}
+.btn-primary-cta:hover::after { left: 130%; }
 .btn-primary-cta:hover {
   filter: brightness(1.06);
   box-shadow: 0 18px 44px rgba(255, 75, 25, .36), inset 0 1px 0 rgba(255, 255, 255, .22);
@@ -185,6 +261,19 @@ body.auth-page::before {
 .auth-foot a { color: #c8c8cf; text-decoration: none; }
 .auth-foot a:hover { color: var(--accent); }
 .hint { margin: 8px 2px 0; font-size: 12px; color: #6c6c78; line-height: 1.5; }
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 99;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.skip-link:focus { left: 12px; }
 @media (max-width: 920px) {
   .auth-split { grid-template-columns: 1fr; }
   .auth-hero { padding: 32px 24px 8px; gap: 26px; }

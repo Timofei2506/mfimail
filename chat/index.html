@@ -15,7 +15,6 @@
 <link rel="stylesheet" href="/assets/css/tokens.css?v=12">
 <link rel="stylesheet" href="/assets/css/main.css?v=12">
 <link rel="stylesheet" href="/assets/css/chat.css?v=12">
-<link rel="stylesheet" href="/assets/css/chat5.css?v=12">
 </head>
 <body class="page-chat">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -27,9 +26,15 @@
   </a>
   <div class="ct-right">
     <span class="ct-net" id="netDot" hidden title="Обновление приостановлено"><i></i><span id="netText">нет связи</span></span>
-    <a class="ct-link" href="https://mfimail.de5.net/">Почта</a>
-    <a class="ct-link" href="/ai/">ИИ</a>
-    <a class="ct-link" href="/id/">MfiSerli ID</a>
+    <div class="app-switch">
+      <button class="app-switch-btn" type="button" title="Сервисы MfiSerli" aria-haspopup="menu" aria-label="Сервисы MfiSerli"><svg viewBox="0 0 24 24" fill="none" width="17" height="17"><rect x="4" y="4" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <div class="app-switch-menu" role="menu">
+        <a href="https://mfimail.de5.net/" role="menuitem"><i>✉️</i>Почта</a>
+        <a href="https://mess.mfiserli.de5.net/chat/" role="menuitem"><i>💬</i>Чат</a>
+        <a href="https://mess.mfiserli.de5.net/ai/" role="menuitem"><i>✨</i>ИИ</a>
+        <a href="https://mfiserli.de5.net/#services" role="menuitem"><i>🧩</i>Все сервисы</a>
+      </div>
+    </div>
     <button class="ct-avatar" id="accountBtn" type="button" title="Аккаунт" aria-haspopup="menu" hidden>?</button>
   </div>
 </header>
@@ -313,5 +318,21 @@
 <script src="/assets/js/chatfmt.js"></script>
 <script src="/assets/js/vendor/livekit-client.umd.js"></script>
 <script src="/assets/js/chat.js"></script>
-</body>
+
+<script>
+(function () {
+  document.querySelectorAll('.app-switch').forEach(function (sw) {
+    var btn = sw.querySelector('.app-switch-btn');
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = sw.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    sw.querySelector('.app-switch-menu').addEventListener('click', function (e) { e.stopPropagation(); });
+  });
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.app-switch.is-open').forEach(function (sw) { sw.classList.remove('is-open'); });
+  });
+})();
+</script></body>
 </html>

@@ -676,3 +676,51 @@ body::before {
     radial-gradient(1000px 460px at 12% -12%, rgba(255, 91, 36, .08), transparent 60%),
     radial-gradient(820px 420px at 112% 110%, rgba(255, 77, 28, .05), transparent 55%);
 }
+
+/* ===== app-switch: компактный переключатель сервисов в шапке ===== */
+.app-switch { position: relative; display: inline-flex; }
+.app-switch-btn {
+  display: grid; place-items: center;
+  width: 34px; height: 34px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--ink-2, #c8c8cf);
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.app-switch-btn:hover, .app-switch.is-open .app-switch-btn {
+  border-color: var(--accent, #ff7a35);
+  color: var(--accent, #ff7a35);
+  background: rgba(255, 91, 36, .10);
+}
+.app-switch-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  min-width: 176px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 13px;
+  background: rgba(20, 19, 26, .96);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(-6px) scale(.98);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 60;
+}
+.app-switch.is-open .app-switch-menu { opacity: 1; transform: none; pointer-events: auto; }
+.app-switch-menu a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: var(--ink, #f6f6f7);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-switch-menu a i { font-style: normal; font-size: 14px; }
+.app-switch-menu a:hover { background: rgba(255, 91, 36, .12); color: var(--accent, #ff7a35); }
