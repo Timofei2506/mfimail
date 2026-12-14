@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mfiserli.de5.net/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://mfiserli.de5.net/docs/privacy.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mfiserli.de5.net/docs/terms.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mfiserli.de5.net/docs/offer.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mfiserli.de5.net/docs/cookies.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://mfiserli.de5.net/docs/security.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://mfiserli.de5.net/docs/legal.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url>
+    <loc>https://mfiserli.de5.net/video/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>

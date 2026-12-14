@@ -1,0 +1,19 @@
+name: MfiSerli Mail CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
+      - run: test -f index.html && test -f robots.txt && test -f sitemap.xml
+      - run: git diff --check

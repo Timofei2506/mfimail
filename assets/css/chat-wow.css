@@ -1,0 +1,467 @@
+/* MfiSerli Chat — WOW-редизайн v2: космос с огненными акцентами, стиль главной MfiSerli */
+
+/* ——— ФИКС: SVG без явных размеров не должны растягиваться ——— */
+svg:not([width]) {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ——— Фон: глубокий космос с огненными сферами (как на главной) ——— */
+.page-chat, .chat-page {
+  background:
+    radial-gradient(1100px 520px at 12% -10%, rgba(255, 122, 53, 0.22), transparent 60%),
+    radial-gradient(900px 500px at 108% 12%, rgba(122, 82, 255, 0.18), transparent 55%),
+    radial-gradient(760px 620px at 50% 128%, rgba(255, 77, 28, 0.16), transparent 60%),
+    linear-gradient(168deg, #0b0a10 0%, #12101a 52%, #0d0b12 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* ——— Гейт входа: ИИ-арт фон + фирменная карточка (стиль login) ——— */
+.chat-gate {
+  min-height: calc(100vh - 120px);
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0b0a10 url('/assets/img/auth-bg.jpg') center / cover no-repeat;
+}
+.chat-gate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(11, 10, 16, 0.88) 0%, rgba(11, 10, 16, 0.55) 55%, rgba(20, 12, 8, 0.75) 100%);
+}
+.chat-gate > * {
+  position: relative;
+  z-index: 1;
+}
+.chat-gate .gate-card, .chat-gate form, .chat-gate .card {
+  background: rgba(18, 16, 24, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 40px 100px -24px rgba(0, 0, 0, 0.8), 0 0 80px -20px rgba(255, 110, 45, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  padding: 42px 44px !important;
+  max-width: 460px;
+  width: calc(100% - 48px);
+  animation: wow-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes wow-card-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-gate h1, .chat-gate h2 {
+  font-size: 34px !important;
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, #fff 30%, #ffd9c4 70%, #ffb38a 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  margin-bottom: 10px !important;
+}
+
+/* ——— Оболочка: стеклянная панель ——— */
+.chat-shell {
+  background: rgba(16, 14, 22, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 34px 90px -30px rgba(0, 0, 0, 0.75), 0 0 60px -18px rgba(255, 110, 45, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(22px) saturate(1.25) !important;
+  overflow: hidden !important;
+}
+
+/* ——— Шапка: стекло + огненная нить ——— */
+.chat-top {
+  background: rgba(14, 12, 20, 0.8) !important;
+  backdrop-filter: blur(18px) saturate(1.2) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  position: relative;
+}
+.chat-top::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 122, 53, 0.8), rgba(122, 82, 255, 0.5), transparent);
+}
+
+/* ——— Заголовки и тексты ——— */
+.th-name, .cs-title, .chat-gate b {
+  background: linear-gradient(120deg, #fff 30%, #ffd9c4 80%);
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent;
+}
+
+/* ——— Пузыри сообщений ——— */
+.bubble {
+  border-radius: 20px 20px 20px 6px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(10px) !important;
+  padding: 11px 15px !important;
+}
+.bubble.is-self {
+  border-radius: 20px 20px 6px 20px !important;
+  background: linear-gradient(135deg, #ff7a35 0%, #ff4d1c 62%, #ec3b13 100%) !important;
+  border: 1px solid rgba(255, 190, 150, 0.4) !important;
+  box-shadow: 0 14px 34px -12px rgba(255, 90, 30, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+.bubble.is-self .msg, .bubble.is-self time { color: rgba(255, 255, 255, 0.92) !important; }
+
+.msg:last-child .bubble, .bubble:last-child {
+  animation: wow-msg-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes wow-msg-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.94) rotate(-0.6deg); }
+  to   { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+/* ——— Список бесед ——— */
+.cs-item.active, .conv.active, .cs-item.is-active, .conv.is-active {
+  background: linear-gradient(100deg, rgba(255, 122, 53, 0.22), rgba(255, 77, 28, 0.1)) !important;
+  border-left: 3px solid #ff7a35 !important;
+  box-shadow: 0 10px 30px -14px rgba(255, 110, 45, 0.5) !important;
+}
+.cs-item, .conv, .cs-conv {
+  border-radius: 14px !important;
+  margin: 2px 8px !important;
+}
+.cs-item:hover, .conv:hover, .cs-conv:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+.th-av, .cs-av, .conv-av {
+  border: 2px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.55) !important;
+}
+.th-av, .conv-av { border-color: rgba(255, 122, 53, 0.55) !important; }
+
+/* ——— Композер ——— */
+.th-composer {
+  background: rgba(14, 12, 20, 0.7) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px) !important;
+  padding: 14px 16px !important;
+}
+.th-composer textarea, .th-composer input {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 16px !important;
+  padding: 12px 16px !important;
+  font-size: 15px !important;
+}
+.th-composer textarea:focus, .th-composer input:focus {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 122, 53, 0.7) !important;
+  box-shadow: 0 0 0 4px rgba(255, 122, 53, 0.16), 0 8px 30px -8px rgba(255, 90, 30, 0.4) !important;
+}
+.tc-send {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #ff7a35, #ff4d1c 70%, #ec3b13) !important;
+  border: 0 !important;
+  box-shadow: 0 12px 30px -8px rgba(255, 90, 30, 0.6) !important;
+}
+.tc-send:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 18px 40px -8px rgba(255, 90, 30, 0.75) !important;
+}
+.tc-send:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* ——— Переключение диалога ——— */
+.th-open:not([hidden]) {
+  animation: wow-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes wow-panel-in {
+  from { opacity: 0; transform: translateX(26px) scale(0.99); filter: blur(6px); }
+  to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+}
+.th-empty, .th-start {
+  animation: wow-fade 500ms ease both;
+}
+@keyframes wow-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ——— Кнопки шапки ——— */
+.icon-btn {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 12px !important;
+}
+.icon-btn:hover {
+  background: rgba(255, 122, 53, 0.2) !important;
+  border-color: rgba(255, 122, 53, 0.5) !important;
+}
+
+/* ——— Дни и скроллбары ——— */
+.day, .day-sep, .th-day {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(8px) !important;
+}
+.th-msgs::-webkit-scrollbar, .cs-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.th-msgs::-webkit-scrollbar-thumb, .cs-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 122, 53, 0.5), rgba(122, 82, 255, 0.4));
+  border-radius: 999px;
+}
+
+/* ——— Reduced motion ——— */
+@media (prefers-reduced-motion: reduce) {
+  .msg:last-child .bubble, .bubble:last-child, .th-open:not([hidden]), .th-empty, .th-start,
+  .chat-gate .gate-card, .chat-gate form, .chat-gate .card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* ——— Ответы, закрепления, действия ——— */
+.reply-quote {
+  display: grid; gap: 1px;
+  margin: 0 0 6px; padding: 6px 10px;
+  border-left: 3px solid #ff7a35;
+  border-radius: 8px;
+  background: rgba(255, 122, 53, 0.12);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.reply-quote b { color: #ffb38a; font-size: 11.5px; }
+.reply-quote span { opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+.msg.me .reply-quote { background: rgba(255, 255, 255, 0.18); border-left-color: #fff; }
+.msg.me .reply-quote b { color: #fff; }
+
+.reply-bar, .pin-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; margin: 0 0 8px;
+  border-radius: 12px;
+  background: rgba(255, 122, 53, 0.12);
+  border: 1px solid rgba(255, 122, 53, 0.28);
+}
+.pin-bar {
+  margin: 10px 14px 0;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.reply-bar > svg, .pin-bar > svg { width: 17px; height: 17px; color: #ff7a35; flex: none; }
+.rb-text, .pb-text { flex: 1; min-width: 0; display: grid; gap: 1px; cursor: pointer; }
+.rb-text b, .pb-text b { color: #ff9b6a; font-size: 12px; }
+.rb-text span, .pb-text span { font-size: 12.5px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.msg { position: relative; }
+.msg-actions {
+  position: absolute; top: -12px; right: 8px;
+  display: flex; gap: 4px;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--mx-fast, 150ms) ease;
+}
+.msg.peer .msg-actions { right: auto; left: 8px; }
+.msg:hover .msg-actions, .msg:focus-within .msg-actions {
+  opacity: 1; pointer-events: auto;
+}
+.msg-act {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(22, 20, 28, 0.92);
+  color: #fff; cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+}
+.msg-act:hover { background: rgba(255, 122, 53, 0.85); border-color: transparent; }
+.msg-act svg { width: 14px; height: 14px; }
+
+.msg.flash .bubble {
+  animation: msg-flash 1.2s ease;
+}
+@keyframes msg-flash {
+  0%, 100% { box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.5); }
+  30% { box-shadow: 0 0 0 3px rgba(255, 122, 53, 0.7); }
+}
+
+/* ——— Профиль пользователя ——— */
+.user-card { max-width: 380px; }
+.um-body { display: grid; justify-items: center; gap: 6px; padding: 26px 24px 18px; text-align: center; }
+.um-av, .um-av-fallback {
+  width: 96px; height: 96px; border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 122, 53, 0.5);
+  box-shadow: 0 18px 44px -14px rgba(255, 90, 30, 0.5);
+  margin-bottom: 8px;
+}
+.um-av-fallback {
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #ff7a35, #ec3b13);
+  color: #fff; font-size: 36px; font-weight: 800;
+}
+.um-name { font-size: 21px; letter-spacing: -0.01em; background: linear-gradient(120deg, #fff 30%, #ffd9c4 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.um-user { color: #ff9b6a; font-weight: 700; font-size: 14px; }
+.um-alias { opacity: 0.6; font-size: 12.5px; }
+.um-bio { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13.5px; line-height: 1.5; opacity: 0.92; }
+
+/* Кликабельность */
+.author { cursor: pointer; }
+.author:hover { color: #ff9b6a; }
+.th-av { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msg.flash .bubble { animation: none !important; }
+  .msg-actions { transition: none !important; }
+}
+
+.about-edit { display: grid; gap: 8px; margin: 10px 0; }
+.about-edit textarea {
+  width: 100%; box-sizing: border-box;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05); color: inherit; padding: 10px 12px;
+  font: inherit; font-size: 13.5px; resize: vertical;
+}
+
+/* ——— РЕДИЗАЙН v3: компоновка и удобство ——— */
+.chat-side {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 12px;
+}
+.cs-search {
+  order: -1;
+  width: 100%; box-sizing: border-box;
+  height: 42px;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding: 0 14px !important;
+  font-size: 13.5px !important;
+}
+.cs-row { display: flex !important; gap: 8px !important; padding: 0 !important; }
+.cs-new { flex: 1; height: 42px; border-radius: 14px !important; }
+.cs-pill {
+  width: 42px; height: 42px; flex: none;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+.cs-pill svg { width: 17px; height: 17px; }
+
+/* Табы — крупные чипсы с индикатором */
+.cs-tabs {
+  display: flex; gap: 6px;
+  padding: 2px !important;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 13px;
+}
+.cs-tabs button {
+  flex: 1;
+  padding: 8px 4px !important;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12.5px; font-weight: 700;
+  cursor: pointer;
+  transition: background var(--mx-fast, 150ms) ease, color var(--mx-fast, 150ms) ease, transform var(--mx-instant, 100ms) ease;
+}
+.cs-tabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.cs-tabs button.is-on, .cs-tabs button[aria-selected="true"] {
+  background: linear-gradient(135deg, #ff7a35, #ff4d1c);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(255, 90, 30, 0.6);
+}
+.cs-tabs button:active { transform: scale(0.96); }
+
+/* Список бесед — карточки */
+.cs-scroll { display: grid; gap: 4px; align-content: start; padding: 2px 0 !important; }
+.cs-item, .conv, .cs-conv {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  cursor: pointer;
+}
+.cs-item .avatar, .conv .avatar { width: 46px; height: 46px; font-size: 17px; }
+
+/* Пустое состояние центра */
+.th-empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 40px 30px !important; }
+.th-empty-sticker {
+  width: 120px; height: 120px;
+  filter: drop-shadow(0 20px 40px rgba(255, 110, 45, 0.35));
+  animation: empty-float 4s ease-in-out infinite;
+  margin-bottom: 8px;
+}
+@keyframes empty-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+.th-empty b { font-size: 21px; letter-spacing: -0.01em; background: linear-gradient(120deg, #fff 30%, #ffd9c4 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.th-empty p { max-width: 380px; opacity: 0.75; line-height: 1.6; margin: 0; }
+.th-empty code { background: rgba(255, 122, 53, 0.15); color: #ff9b6a; padding: 2px 7px; border-radius: 7px; font-size: 12.5px; }
+.th-empty .btn { margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .th-empty-sticker { animation: none !important; }
+}
+
+/* v3.1: точечные фиксы */
+.cs-search { display: flex; align-items: center; gap: 8px; }
+.cs-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: inherit; font: inherit; }
+.cs-empty {
+  display: grid; gap: 6px; justify-items: center; text-align: center;
+  padding: 26px 16px !important;
+}
+.cs-empty b { font-size: 15px; opacity: 0.9; }
+.cs-empty p, .cs-empty span { opacity: 0.6; font-size: 12.5px; line-height: 1.6; margin: 0; }
+.cs-empty code { background: rgba(255, 122, 53, 0.15); color: #ff9b6a; padding: 1px 7px; border-radius: 7px; }
+
+/* ——— Мобильная адаптация (удобство под большой палец) ——— */
+@media (max-width: 860px) {
+  .chat-page, .page-chat { padding: 0 !important; }
+  .chat-shell {
+    border-radius: 0 !important;
+    border-left: 0 !important; border-right: 0 !important;
+    min-height: 100vh;
+  }
+  .chat-top { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .chat-side {
+    width: 100%;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+  .cs-search { height: 46px; font-size: 16px !important; }
+  .cs-new, .cs-pill { height: 46px; }
+  .cs-pill { width: 46px; }
+  .cs-tabs button { padding: 10px 4px !important; font-size: 13px; }
+  .cs-item, .conv, .cs-conv { padding: 12px !important; }
+  .th-composer {
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .th-composer textarea, .th-composer input { font-size: 16px !important; }
+  .tc-send { width: 48px; height: 48px; }
+  .msg-actions { opacity: 1; pointer-events: auto; }
+  .msg-act { width: 32px; height: 32px; }
+  .bubble { max-width: 88%; }
+  .th-down { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+}
+
+.chat-side .cs-search { flex: none !important; height: 42px; }
+
+/* стикер-паки: табы */
+.stk-tabs { display: flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid rgba(255,122,53,.14); overflow-x: auto; scrollbar-width: none; }
+.stk-tabs::-webkit-scrollbar { display: none; }
+.stk-tab { width: 38px; height: 38px; flex: none; border-radius: 11px; border: 1px solid transparent; background: rgba(255,255,255,.045); cursor: pointer; padding: 4px; transition: all .15s cubic-bezier(.16,1,.3,1); }
+.stk-tab img { width: 100%; height: 100%; object-fit: contain; }
+.stk-tab:hover { background: rgba(255,122,53,.12); }
+.stk-tab.on { border-color: #ff7a35; background: rgba(255,122,53,.18); box-shadow: 0 0 14px rgba(255,122,53,.25); }
+.stk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; max-height: 320px; overflow-y: auto; }
+.stk-grid button { aspect-ratio: 1; border: 0; background: transparent; border-radius: 10px; cursor: pointer; padding: 5px; transition: transform .12s cubic-bezier(.34,1.56,.64,1), background .15s; }
+.stk-grid button:hover { background: rgba(255,122,53,.14); transform: scale(1.12); }
+.stk-grid img { width: 100%; height: 100%; object-fit: contain; }
+.stk-empty { padding: 18px; text-align: center; color: #8b8794; font-size: 13px; }
+
+.tc-stickers { display: flex !important; flex-direction: column; width: 330px; grid-template-columns: none !important; padding: 0 !important; max-height: 420px; }
+.tc-stickers .stk-tabs { flex: none; }
+.tc-stickers .stk-grid { grid-template-columns: repeat(6, 1fr) !important; }

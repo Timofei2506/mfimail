@@ -1,0 +1,265 @@
+/* MfiSerli Chat — мирового уровня motion-система
+   Токены и приёмы: Linear (ease-out-expo, stagger 40ms), Vercel (сдержанность, <250ms),
+   Apple (spring damping .7-.85), Motion-гайды 2026 (transform/opacity only, exit быстрее входа).
+   Микро-интеракции 100-160ms, UI 150-250ms, модалки <300ms. Ни одного layout-свойства в анимациях. */
+
+:root {
+  /* Кривые: вход тормозит плавно, выход ускоряется, движение — симметрично */
+  --mx-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --mx-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --mx-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --mx-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* лёгкий overshoot — только для «игривых» моментов */
+  /* Длительности */
+  --mx-instant: 100ms;
+  --mx-fast: 150ms;
+  --mx-base: 240ms;
+  --mx-slow: 320ms;
+}
+
+/* ——— Появление последнего сообщения: scale(0.97)+сдвиг, без scale(0) ——— */
+.msg:last-child {
+  animation: mx-msg-in var(--mx-base) var(--mx-enter) both;
+}
+@keyframes mx-msg-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ——— День-разделитель: мягкий pop ——— */
+.day, .day-sep, .th-day {
+  animation: mx-pop var(--mx-base) var(--mx-spring) both;
+}
+@keyframes mx-pop {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ——— Карточки диалогов: каскадный вход (stagger 35ms, кап ~320ms) ——— */
+.cs-item, .conv, .cs-conv {
+  animation: mx-rise var(--mx-base) var(--mx-enter) both;
+}
+.cs-item:nth-child(1), .conv:nth-child(1), .cs-conv:nth-child(1) { animation-delay: 0ms; }
+.cs-item:nth-child(2), .conv:nth-child(2), .cs-conv:nth-child(2) { animation-delay: 35ms; }
+.cs-item:nth-child(3), .conv:nth-child(3), .cs-conv:nth-child(3) { animation-delay: 70ms; }
+.cs-item:nth-child(4), .conv:nth-child(4), .cs-conv:nth-child(4) { animation-delay: 105ms; }
+.cs-item:nth-child(5), .conv:nth-child(5), .cs-conv:nth-child(5) { animation-delay: 140ms; }
+.cs-item:nth-child(6), .conv:nth-child(6), .cs-conv:nth-child(6) { animation-delay: 175ms; }
+.cs-item:nth-child(7), .conv:nth-child(7), .cs-conv:nth-child(7) { animation-delay: 210ms; }
+.cs-item:nth-child(8), .conv:nth-child(8), .cs-conv:nth-child(8) { animation-delay: 245ms; }
+.cs-item:nth-child(9), .conv:nth-child(9), .cs-conv:nth-child(9) { animation-delay: 280ms; }
+.cs-item:nth-child(n+10), .conv:nth-child(n+10), .cs-conv:nth-child(n+10) { animation-delay: 315ms; }
+@keyframes mx-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ——— Панель переписки: въезд целиком, затем контент ——— */
+.th-open:not([hidden]) {
+  animation: mx-panel-in var(--mx-base) var(--mx-enter) both;
+}
+@keyframes mx-panel-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ——— Микро-интеракции (hover-гейт: только там, где есть курсор) ——— */
+@media (hover: hover) {
+  .btn, .icon-btn, .cs-pill, .tc-send, .tc-ic, .th-back {
+    transition: transform var(--mx-instant) var(--mx-move),
+                background var(--mx-fast) ease,
+                box-shadow var(--mx-fast) ease,
+                border-color var(--mx-fast) ease;
+    will-change: transform;
+  }
+  .btn:hover, .icon-btn:hover, .cs-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  }
+  .btn:active, .icon-btn:active, .cs-pill:active, .tc-send:active, .tc-ic:active {
+    transform: scale(0.96);
+    transition-duration: var(--mx-instant);
+    transition-timing-function: var(--mx-exit);
+  }
+  /* Карточки диалогов: едва заметный подъём + подсветка */
+  .cs-item:hover, .conv:hover, .cs-conv:hover {
+    transform: translateY(-1px);
+    transition: transform var(--mx-fast) var(--mx-move), background var(--mx-fast) ease;
+  }
+  .cs-item:active, .conv:active, .cs-conv:active {
+    transform: scale(0.985);
+    transition-duration: var(--mx-instant);
+  }
+  /* Сообщения: при наведении мягко проявляется метка времени */
+  .msg:hover .msg-time, .msg:hover time, .msg:hover .mt {
+    opacity: 1;
+  }
+}
+.msg-time, .msg time, .msg .mt {
+  opacity: 0.55;
+  transition: opacity var(--mx-fast) ease;
+}
+
+/* ——— Кнопка отправки: свечение и «пружинный» отклик ——— */
+.tc-send {
+  position: relative;
+  overflow: hidden;
+}
+.tc-send:hover {
+  box-shadow: 0 8px 26px -6px rgba(255, 122, 53, 0.55);
+}
+.tc-send:not(:disabled):active {
+  animation: mx-send-press 320ms var(--mx-spring);
+}
+@keyframes mx-send-press {
+  0%   { transform: scale(0.94); }
+  60%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* ——— Поле ввода: фокус-свечение фирменным градиентом ——— */
+.th-composer textarea, .th-composer input {
+  transition: border-color var(--mx-fast) ease, box-shadow var(--mx-base) var(--mx-enter), background var(--mx-fast) ease;
+}
+.th-composer textarea:focus, .th-composer input:focus {
+  border-color: rgba(255, 122, 53, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 122, 53, 0.14), 0 2px 20px -6px rgba(255, 77, 28, 0.35);
+}
+
+/* ——— Индикатор набора текста: живой пульс ——— */
+.th-status.typing, .th-status[data-typing] {
+  animation: mx-pulse 1.4s ease-in-out infinite;
+}
+@keyframes mx-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* ——— Скелетоны загрузки: shimmer по градиенту ——— */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: mx-shimmer 1.4s infinite;
+}
+@keyframes mx-shimmer {
+  100% { transform: translateX(100%); }
+}
+.skel-conv { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+.skel-av { width: 42px; height: 42px; border-radius: 50%; flex: none; }
+.skel-lines { flex: 1; display: grid; gap: 8px; }
+.skel-l1 { height: 12px; width: 55%; }
+.skel-l2 { height: 10px; width: 85%; }
+
+/* ——— Toast-уведомления: выезжают снизу с лёгким пружинным эффектом ——— */
+.toast-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(24, 22, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 18px 46px -12px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(14px) saturate(1.2);
+  animation: mx-toast-in 300ms var(--mx-spring) both;
+}
+.toast.out { animation: mx-toast-out 200ms var(--mx-exit) both; }
+@keyframes mx-toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mx-toast-out {
+  to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
+/* ——— Кнопка «к новым сообщениям»: появление снизу ——— */
+.th-down {
+  position: absolute;
+  right: 18px;
+  bottom: 92px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(22, 20, 26, 0.9);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px) scale(0.9);
+  pointer-events: none;
+  transition: opacity var(--mx-base) var(--mx-enter), transform var(--mx-base) var(--mx-spring), background var(--mx-fast) ease;
+  box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.6);
+  z-index: 5;
+}
+.th-down.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.th-down:hover { background: rgba(255, 122, 53, 0.92); }
+.th-down:active { transform: scale(0.92); transition-duration: var(--mx-instant); }
+.th-down svg { width: 18px; height: 18px; }
+
+/* ——— Въезд сообщений в стикер-панели и меню ——— */
+.tc-stickers:not([hidden]) .sticker, .ct-menu:not([hidden]) > * {
+  animation: mx-rise var(--mx-fast) var(--mx-enter) both;
+}
+.ct-menu:not([hidden]) > *:nth-child(2) { animation-delay: 30ms; }
+.ct-menu:not([hidden]) > *:nth-child(3) { animation-delay: 60ms; }
+.ct-menu:not([hidden]) > *:nth-child(4) { animation-delay: 90ms; }
+.ct-menu:not([hidden]) > *:nth-child(n+5) { animation-delay: 110ms; }
+
+/* ——— Кольца фокуса для клавиатуры (доступность) ——— */
+.btn:focus-visible, .icon-btn:focus-visible, .cs-pill:focus-visible, .tc-send:focus-visible, .th-down:focus-visible {
+  outline: 2px solid #ff7a35;
+  outline-offset: 2px;
+}
+
+/* ——— View Transitions: плавная смена состояний там, где поддерживается ——— */
+@supports (view-transition-name: none) {
+  ::view-transition-old(root) { animation: mx-vt-out var(--mx-fast) var(--mx-exit) both; }
+  ::view-transition-new(root) { animation: mx-vt-in var(--mx-base) var(--mx-enter) both; }
+}
+@keyframes mx-vt-out { to { opacity: 0; transform: scale(0.99); } }
+@keyframes mx-vt-in { from { opacity: 0; } }
+
+/* ——— Уважение к prefers-reduced-motion: состояние видно, движение нет ——— */
+@media (prefers-reduced-motion: reduce) {
+  .msg:last-child, .day, .day-sep, .th-day,
+  .cs-item, .conv, .cs-conv, .th-open:not([hidden]),
+  .tc-send:not(:disabled):active, .toast, .toast.out,
+  .tc-stickers:not([hidden]) .sticker, .ct-menu:not([hidden]) > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: opacity 120ms ease !important;
+  }
+  .th-status.typing, .th-status[data-typing], .skel::after {
+    animation: none !important;
+  }
+  .btn:hover, .icon-btn:hover, .cs-pill:hover, .cs-item:hover, .conv:hover, .cs-conv:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .th-down { transition: opacity 120ms ease !important; transform: none !important; }
+}
