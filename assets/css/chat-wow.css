@@ -513,3 +513,9 @@ html, body { overflow-x: clip; }
 
 /* 9. без вертикального скролла страницы: страница минус шапка */
 .page-chat, .chat-page { min-height: calc(100vh - 64px) !important; }
+
+/* 10. кнопка «Отправить» с текстом, без обрезки */
+.tc-send { width: auto !important; min-width: 46px !important; padding: 0 16px !important; gap: 8px; display: inline-flex !important; align-items: center; justify-content: center; white-space: nowrap; }
+.tc-send svg { width: 20px; height: 20px; flex: none; }
+.tc-send span { font-size: 13.5px; font-weight: 700; }
+@media (max-width: 900px) { .tc-send { width: 48px !important; padding: 0 !important; } .tc-send span { display: none !important; } }
