@@ -4,8 +4,10 @@
    ============================================================ */
 
 /* ---------- каркас ---------- */
+/* ПОЧИНКА ЛИСТАНИЯ (2026-12-14): min-height:100vh давал doc-скролл 841px при
+   шапке 64px — хватало calc(100vh - 64px). */
 .page-mail, .mail-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 64px);
   background: #0a0a0c;
   color: var(--ink, #f6f6f7);
   font-family: var(--font);
@@ -13,6 +15,11 @@
 .mail-shell {
   display: grid;
   grid-template-columns: 232px 380px 1fr;
+  /* ПОЧИНКА ЛИСТАНИЯ (2026-12-14): строка grid была auto и росла по контенту
+     (1538px вместо 713px) — список и чтение переполняли обрезанный shell и не
+     прокручивались. minmax(0,1fr) прижимает строку к высоте shell; детям ниже
+     нужен min-height:0, чтобы их flex-скроллеры (flex:1) могли сжиматься. */
+  grid-template-rows: minmax(0, 1fr);
   height: calc(100vh - 64px);
   overflow: hidden;
 }
@@ -26,11 +33,13 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   overflow-y: auto;
+  min-height: 0;
 }
 .mail-list-col {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   border-right: 1px solid rgba(255, 255, 255, .07);
   background: rgba(12, 12, 15, .6);
 }
@@ -38,6 +47,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background:
     radial-gradient(900px 420px at 85% -10%, rgba(255, 91, 36, .05), transparent 60%),
     #0c0c0f;
@@ -210,7 +220,7 @@
   outline: none;
 }
 .list-search:focus { border-color: var(--accent, #ff7a35); box-shadow: 0 0 0 3px rgba(255, 91, 36, .15); }
-.list-scroll { flex: 1; overflow-y: auto; padding: 4px 8px 12px; }
+.list-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px; }
 .msg-list { display: grid; gap: 3px; }
 .msg {
   position: relative;
@@ -315,6 +325,7 @@
 .read-pos { flex: 1; min-width: 0; }
 .read-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 20px 24px 30px;
   font-size: 14px;
