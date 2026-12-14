@@ -596,6 +596,20 @@
       if (me.avatar) av.innerHTML = '<img src="' + esc(me.avatar) + '" alt="">';
       else av.textContent = initial(me.displayName || me.alias);
     }
+    /* экран звонка: подтягиваем имя из callTitle (его заполняет chat.js) */
+    var co = $('callOverlay');
+    if (co && !co.hidden) {
+      var ct = $('callTitle');
+      var t2 = ct ? ct.textContent : '';
+      if (t2 && t2 !== 'Звонок') {
+        var sn = $('callSideName');
+        if (sn) sn.textContent = t2;
+        var big = $('callBigAv');
+        if (big && !big.querySelector('img')) big.textContent = initial(t2);
+        var mAv = document.querySelector('#callMembers .mem-av');
+        if (mAv && !mAv.querySelector('img')) mAv.textContent = initial(t2);
+      }
+    }
   };
 
   /* ═══════════ ФОРМА СОЗДАНИЯ: доп. поля по концепту ═══════════ */
