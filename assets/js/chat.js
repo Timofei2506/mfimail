@@ -1567,6 +1567,22 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* Экспорт для chat-ui.js (оболочка редизайна). Только чтение + open/send. */
+  window.ChatAPI = {
+    open: open,
+    state: st,
+    convInfo: function (id) { return convInfo({ id: id, conv: st.convs[id] || null }); },
+    infoOfActive: function () { return st.active ? convInfo({ id: st.active, conv: st.convs[st.active] || null }) : null; },
+    sendText: function (t) {
+      if (!el.input || !st.active) return false;
+      el.input.value = String(t || '');
+      send();
+      return true;
+    },
+    toast: toast,
+    me: function () { return st.me; },
+  };
 })();
 
 /* ——— MfiSerli Chat motion: toast, кнопка «вниз», скелетоны ——— */
@@ -1634,20 +1650,4 @@
   } else {
     initDownBtn(); initSkeletons();
   }
-
-  /* Экспорт для chat-ui.js (оболочка редизайна). Только чтение + open/send. */
-  window.ChatAPI = {
-    open: open,
-    state: st,
-    convInfo: function (id) { return convInfo({ id: id, conv: st.convs[id] || null }); },
-    infoOfActive: function () { return st.active ? convInfo({ id: st.active, conv: st.convs[st.active] || null }) : null; },
-    sendText: function (t) {
-      if (!el.input || !st.active) return false;
-      el.input.value = String(t || '');
-      send();
-      return true;
-    },
-    toast: toast,
-    me: function () { return st.me; },
-  };
 })();
