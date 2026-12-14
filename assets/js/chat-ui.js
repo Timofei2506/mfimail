@@ -85,6 +85,13 @@
     closeScreens();
     var s = $(id);
     if (s) s.hidden = false;
+    /* подсветка рельса по концептам: экраны настроек — «Настройки», бот — «Чаты» */
+    var rail = (id === 'botChat') ? 'chats' : 'settings';
+    railBtns.forEach(function (b) {
+      var on = b.getAttribute('data-view') === rail;
+      b.classList.toggle('is-on', on);
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
   }
   function closeScreens() {
     screens.forEach(function (s) { s.hidden = true; });
