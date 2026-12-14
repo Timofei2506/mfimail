@@ -876,6 +876,7 @@
     var u = totalUnread();
     document.title = (u ? '(' + u + ') ' : '') + 'Чат — MfiSerli';
     paintIcon();
+    try { if (window.ChatPanel) window.ChatPanel(); } catch (e) {}
     if (st.me && el.accountBtn) {
       el.accountBtn.hidden = false;
       if (st.me.avatar) el.accountBtn.innerHTML = '<img src="' + esc(st.me.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
@@ -1633,4 +1634,20 @@
   } else {
     initDownBtn(); initSkeletons();
   }
+
+  /* Экспорт для chat-ui.js (оболочка редизайна). Только чтение + open/send. */
+  window.ChatAPI = {
+    open: open,
+    state: st,
+    convInfo: function (id) { return convInfo({ id: id, conv: st.convs[id] || null }); },
+    infoOfActive: function () { return st.active ? convInfo({ id: st.active, conv: st.convs[st.active] || null }) : null; },
+    sendText: function (t) {
+      if (!el.input || !st.active) return false;
+      el.input.value = String(t || '');
+      send();
+      return true;
+    },
+    toast: toast,
+    me: function () { return st.me; },
+  };
 })();
