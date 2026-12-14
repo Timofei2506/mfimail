@@ -502,3 +502,11 @@ html, body { overflow-x: clip; }
 /* 7. строка грида = ровно высоте окна (не растёт контентом) */
 .chat-shell { grid-template-rows: minmax(0, 1fr) !important; }
 .chat-side, .chat-thread { min-height: 0 !important; height: 100% !important; overflow: hidden !important; }
+
+/* 8. обёртка открытого чата (v3.1) — flex-колонка во всю высоту */
+.chat-thread > .th-open {
+  display: flex !important; flex-direction: column !important;
+  height: 100% !important; min-height: 0 !important; overflow: hidden !important;
+}
+.th-open .th-msgs { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; }
+.th-open .th-composer, .th-open .th-hint, .th-open .chat-top, .th-open .pin-bar, .th-open .th-typing { flex: none !important; }
