@@ -510,3 +510,6 @@ html, body { overflow-x: clip; }
 }
 .th-open .th-msgs { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; }
 .th-open .th-composer, .th-open .th-hint, .th-open .chat-top, .th-open .pin-bar, .th-open .th-typing { flex: none !important; }
+
+/* 9. без вертикального скролла страницы: страница минус шапка */
+.page-chat, .chat-page { min-height: calc(100vh - 64px) !important; }
