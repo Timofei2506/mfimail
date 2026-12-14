@@ -46,7 +46,11 @@
 
   function showView(name) {
     closeScreens();
-    views.forEach(function (v) { v.classList.toggle('is-on', v.getAttribute('data-view') === name); });
+    views.forEach(function (v) {
+      var on = v.getAttribute('data-view') === name;
+      v.classList.toggle('is-on', on);
+      v.hidden = !on;
+    });
     railBtns.forEach(function (b) {
       var on = b.getAttribute('data-view') === name;
       b.classList.toggle('is-on', on);
