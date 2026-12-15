@@ -225,10 +225,10 @@
       return Object.assign({}, m, { _folder: f === 'trash' || f === 'spam' ? f : 'inbox' });
     });
     var w = welcomeLetter();
-    if (w && state.folders[w.id] !== 'trash' && state.folders[w.id] !== 'spam' && state.folder !== 'sent' && state.folder !== 'drafts') {
-      items.push(Object.assign(w, { _folder: 'inbox' }));
-    } else if (w && (state.folders[w.id] === 'trash' || state.folders[w.id] === 'spam') && state.folder === state.folders[w.id]) {
-      items.push(Object.assign(w, { _folder: state.folders[w.id] }));
+    if (w) {
+      var wf = state.folders[w.id];
+      w._folder = (wf === 'trash' || wf === 'spam') ? wf : 'inbox';
+      items.push(w);
     }
     return items;
   }
