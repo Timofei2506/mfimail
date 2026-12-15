@@ -30,6 +30,7 @@
     convTabs: $('convTabs'), createGroupBtn: $('createGroupBtn'), createChannelBtn: $('createChannelBtn'), catalogBtn: $('catalogBtn'),
     threadEmpty: $('threadEmpty'), threadOpen: $('threadOpen'), peerAv: $('peerAv'), peerName: $('peerName'), peerStatus: $('peerStatus'),
     convInfoBtn: $('convInfoBtn'),
+    botQuick: $('botQuick'),
     callVoiceBtn: $('callVoiceBtn'), callVideoBtn: $('callVideoBtn'),
     callOverlay: $('callOverlay'), callGrid: $('callGrid'), callSelf: $('callSelf'),
     callTitle: $('callTitle'), callStatus: $('callStatus'),
@@ -162,10 +163,59 @@
       if (!map[id]) put(id, { id: id, conv: c, last: null });
       else map[id].conv = c;
     });
+    /* локальный бот — как обычный чат в списке */
+    var bl = botStore();
+    if (bl.length && !map[BOT_ID]) put(BOT_ID, { id: BOT_ID, conv: { id: BOT_ID, kind: 'dm', title: 'MfiSerli Bot' }, last: botView(bl[bl.length - 1]) });
     if (st.active && !map[st.active] && (isDmId(st.active) || st.convs[st.active])) { put(st.active, { id: st.active, conv: st.convs[st.active] || null, last: null }); }
     return order.map(function (id) { return map[id]; });
   }
+  /* ---------- локальный бот (заготовки без ИИ) ---------- */
+  var BOT_ID = 'bot:mfi';
+  function isBot(id) { return id === BOT_ID; }
+  function botStore() {
+    try {
+      var l = JSON.parse(localStorage.getItem('mfiserli.bot') || '[]');
+      return Array.isArray(l) ? l : [];
+    } catch (e) { return []; }
+  }
+  function botSave(list) {
+    try { localStorage.setItem('mfiserli.bot', JSON.stringify(list.slice(-400))); } catch (e) {}
+  }
+  function botView(m) {
+    return {
+      id: m.id, from: m.from === 'me' ? (st.me ? st.me.id : 'me') : BOT_ID,
+      to: BOT_ID, text: m.text || '', at: m.at, seenAt: m.at, conv: BOT_ID, convId: BOT_ID,
+      replyTo: null, sticker: '', seenBy: [], buttons: m.buttons || null,
+    };
+  }
+  var BOT_MENU = [
+    { t: 'Профиль', v: '/profile' }, { t: 'Премиум', v: '/premium' },
+    { t: 'Новости', v: '/news' }, { t: 'Помощь', v: '/help' },
+  ];
+  function botReply(text) {
+    var s = String(text || '').trim().toLowerCase().replace(/^\//, '');
+    if (s === 'start' || s === 'старт') return { text: 'Привет! Я MfiSerli Bot — помогу с профилем, премиумом и новостями. Напишите команду или нажмите кнопку.', buttons: BOT_MENU };
+    if (s === 'help' || s === 'помощь' || s === 'команды') return { text: 'Команды бота: /start — приветствие, /profile — профиль, /premium — тариф, /news — новости, /help — помощь. Команды можно писать в чат или нажимать кнопки.', buttons: BOT_MENU };
+    if (s === 'profile' || s === 'профиль') return { text: 'Профиль MfiSerli: ник, аватар, био и статус. Откройте «Настройки» слева или раздел MfiSerli ID, чтобы всё изменить.', buttons: BOT_MENU };
+    if (s === 'premium' || s === 'премиум') return { text: 'MfiSerli Premium — расширенные возможности экосистемы. Подробности на странице «Тарифы».', buttons: BOT_MENU };
+    if (s === 'news' || s === 'новости') return { text: 'Свежие новости MfiSerli: обновления чата, почты и поиска. Подпишитесь на канал MfiSerli News, чтобы ничего не пропустить.', buttons: BOT_MENU };
+    return { text: 'Не совсем понял. Напишите /help — покажу команды.', buttons: BOT_MENU };
+  }
+  function sendBot(text) {
+    var list = botStore();
+    var now = Date.now();
+    list.push({ id: 'b' + now.toString(36), from: 'me', text: text, at: new Date(now).toISOString() });
+    var r = botReply(text);
+    list.push({ id: 'b' + (now + 1).toString(36), from: 'bot', text: r.text, at: new Date(now + 400).toISOString(), buttons: r.buttons || null });
+    botSave(list);
+    renderAll(true);
+    if (el.input) { el.input.value = ''; updateSendState(); }
+  }
+
   function convInfo(c) {
+    if (isBot(c.id)) {
+      return { id: BOT_ID, kind: 'dm', title: 'MfiSerli Bot', peer: '', isSelf: false, avatar: '', presence: { online: true }, pinnedAt: 0, muted: false };
+    }
     /* описание диалога для шапки/списка: личный строим по собеседнику —
        у серверной записи dm нет ни имени, ни присутствия */
     if (isDmId(c.id)) {
@@ -296,6 +346,7 @@
   async function send() {
     var text = el.input.value.replace(/\s+$/g, '');
     if (!text.trim() || !st.active) return;
+    if (isBot(st.active)) { el.input.value = ''; grow(); updateSendState(); sendBot(text); return; }
     el.input.value = '';
     grow();
     updateSendState();
@@ -319,6 +370,7 @@
 
   async function sendSticker(id) {
     if (!st.active) return;
+    if (isBot(st.active)) { if (el.stickerPanel) el.stickerPanel.hidden = true; toast('Стикеры боту недоступны', true); return; }
     if (el.stickerPanel) el.stickerPanel.hidden = true;
     var body = isDmId(st.active) ? { to: dmPeer(st.active), sticker: id } : { conv: st.active, sticker: id };
     try {
@@ -705,6 +757,7 @@
 
   /* ---------- переписка ---------- */
   function messagesOf(convId) {
+    if (isBot(convId)) return botStore().map(botView);
     return st.msgs.filter(function (m) { return convOfMsg(m) === convId; });
   }
 
@@ -721,7 +774,23 @@
     if (!convId) {
       el.threadOpen.hidden = true; el.threadEmpty.hidden = false;
       if (el.shell) el.shell.classList.remove('is-thread');
+      if (el.botQuick) el.botQuick.hidden = true;
       return;
+    }
+    /* кнопки бота под композером — только в чате с ботом */
+    if (el.botQuick) {
+      if (isBot(convId)) {
+        el.botQuick.hidden = false;
+        if (!el.botQuick.getAttribute('data-filled')) {
+          el.botQuick.setAttribute('data-filled', '1');
+          el.botQuick.innerHTML = BOT_MENU.map(function (b) {
+            return '<button type="button" class="bot-btn" data-val="' + esc(b.v) + '">' + esc(b.t) + '</button>';
+          }).join('');
+          Array.prototype.forEach.call(el.botQuick.querySelectorAll('.bot-btn'), function (b) {
+            b.addEventListener('click', function () { sendBot(b.getAttribute('data-val')); });
+          });
+        }
+      } else el.botQuick.hidden = true;
     }
     if (el.shell) el.shell.classList.add('is-thread');
     el.threadEmpty.hidden = true; el.threadOpen.hidden = false;
@@ -776,13 +845,23 @@
       } else {
         body = '<span class="text">' + Fmt.md(m.text || '') + '</span>';
       }
-      html += '<div class="msg ' + (mine ? 'me' : 'peer') + (group ? ' group' : '') + (m.sticker ? ' is-sticker' : '') + '" data-id="' + esc(m.id) + '">' +
-        '<div class="bubble">' + author + quote + body + '<span class="meta">' + esc(fmtTime(m.at)) + seen + '</span></div>' +
-        '<div class="msg-actions">' +
+      var btns = '';
+      if (m.buttons && m.buttons.length) {
+        btns = '<div class="bot-btns">' + m.buttons.map(function (b) {
+          return '<button type="button" class="bot-btn" data-val="' + esc(b.v) + '">' + esc(b.t) + '</button>';
+        }).join('') + '</div>';
+      }
+      var actions = '';
+      if (!isBot(convId)) {
+        actions = '<div class="msg-actions">' +
           '<button type="button" class="msg-act msg-reply" title="Ответить" aria-label="Ответить"><svg viewBox="0 0 24 24" fill="none"><path d="M9 7L4 12l5 5M4 12h9a6 6 0 016 6v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
           '<button type="button" class="msg-act msg-pin" title="Закрепить" aria-label="Закрепить"><svg viewBox="0 0 24 24" fill="none"><path d="M12 17v5M7 4h10l-1.5 7.5L18 14H6l2.5-2.5L7 4z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
           (mine ? '<button type="button" class="msg-act msg-del" title="Удалить сообщение" aria-label="Удалить сообщение"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>' : '') +
-        '</div>' +
+        '</div>';
+      }
+      html += '<div class="msg ' + (mine ? 'me' : 'peer') + (group ? ' group' : '') + (m.sticker ? ' is-sticker' : '') + '" data-id="' + esc(m.id) + '">' +
+        '<div class="bubble">' + author + quote + body + '<span class="meta">' + esc(fmtTime(m.at)) + seen + '</span></div>' +
+        btns + actions +
       '</div>';
       prev = m;
     });
@@ -815,6 +894,9 @@
         } catch (err) { toast('Не удалось закрепить', true); }
       });
     });
+    Array.prototype.forEach.call(el.msgs.querySelectorAll('.bot-btn'), function (b) {
+      b.addEventListener('click', function () { sendBot(b.getAttribute('data-val')); });
+    });
     Array.prototype.forEach.call(el.msgs.querySelectorAll('.reply-quote'), function (q) {
       q.addEventListener('click', function () {
         var target = el.msgs.querySelector('.msg[data-id="' + q.getAttribute('data-goto') + '"]');
@@ -832,6 +914,12 @@
   function renderStatus() {
     var convId = st.active;
     if (!convId) return;
+    if (isBot(convId)) {
+      el.peerStatus.textContent = 'бот · всегда на связи';
+      el.peerStatus.classList.remove('is-typing');
+      if (el.typingBar) el.typingBar.hidden = true;
+      return;
+    }
     var info = convInfo({ id: convId, conv: st.convs[convId] || null });
     var parts = [];
     var typingIds = st.typing.filter(function (uid) { return uid && uid !== st.me.id; });
@@ -895,6 +983,11 @@
     st.active = convId;
     st.firstRender = true;
     st.threadSig = '';
+    /* первое открытие бота — приветствие */
+    if (isBot(convId) && !botStore().length) {
+      var r0 = botReply('/start');
+      botSave([{ id: 'bseed' + Date.now().toString(36), from: 'bot', text: r0.text, at: new Date().toISOString(), buttons: r0.buttons || null }]);
+    }
     closeModal();
     renderAll(true);
     markRead(convId);

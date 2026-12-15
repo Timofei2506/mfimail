@@ -56,6 +56,20 @@
   }
   function showView(name) {
     closeScreens();
+    /* «Контакты» и «Звонки» — боковые панели: чаты остаются, панель сдвигает их */
+    if (name === 'contacts' || name === 'calls') {
+      var panel = document.querySelector('.view[data-view="' + name + '"]');
+      var wasOn = panel && !panel.hidden;
+      views.forEach(function (v) {
+        var n = v.getAttribute('data-view');
+        if (n === 'contacts' || n === 'calls' || n === 'settings') { v.classList.remove('is-on'); v.hidden = true; }
+      });
+      if (!wasOn && panel) { panel.classList.add('is-on'); panel.hidden = false; }
+      var chats = document.querySelector('.view[data-view="chats"]');
+      if (chats) { chats.classList.add('is-on'); chats.hidden = false; }
+      setRail(wasOn ? 'chats' : name);
+      return;
+    }
     views.forEach(function (v) {
       var on = v.getAttribute('data-view') === name;
       v.classList.toggle('is-on', on);
@@ -73,7 +87,7 @@
     closeScreens();
     var s = $(id);
     if (s) s.hidden = false;
-    setRail(id === 'botChat' ? 'chats' : 'settings');
+    setRail('settings');
   }
   function closeScreens() {
     screens.forEach(function (s) { s.hidden = true; });
@@ -783,34 +797,11 @@
   }
 
   var botContact = $('botContact');
-  if (botContact) botContact.addEventListener('click', function () { openScreen('botChat'); botSay('start'); });
-
-  /* ═══════════ БОТ ═══════════ */
-  var botMsgs = $('botMsgs');
-  var BOT_ANSWERS = {
-    'Профиль': 'Профиль MfiSerli: ник, аватар, био и статус. Откройте «Настройки» слева или раздел MfiSerli ID, чтобы всё изменить.',
-    'Премиум': 'MfiSerli Premium — расширенные возможности экосистемы. Сейчас ваш тариф: Бесплатно. Подробности на странице «Преимущества».',
-    'Новости': 'Свежие новости MfiSerli: обновления чата, почты и поиска. Подпишитесь на канал MfiSerli News, чтобы ничего не пропустить.',
-    'Команды': 'Команды бота: /start — приветствие, /profile — профиль, /premium — тариф, /help — помощь. Или просто нажимайте кнопки ниже.',
-    'Игры': 'Игровые команды скоро появятся в MfiSerli. Следите за новостями!',
-    'Помощь': 'Помощь MfiSerli: ответы на вопросы — в разделе «Помощь» и в MfiSerli ID. Поддержка: support@mfimail.de5.net.',
-    'start': 'Привет! Я MfiSerli Bot — помогу с профилем, премиумом и новостями. Выберите действие на кнопках ниже.'
-  };
-  function botSay(key) {
-    if (!botMsgs) return;
-    if (key !== 'start') {
-      botMsgs.insertAdjacentHTML('beforeend', '<div class="bot-msg">' + esc(key) + '</div>');
-    }
-    var answer = BOT_ANSWERS[key] || 'Я на связи! Выберите действие ниже.';
-    setTimeout(function () {
-      botMsgs.insertAdjacentHTML('beforeend',
-        '<div class="bot-card"><b>MfiSerli Bot</b><p>' + esc(answer) + '</p></div>');
-      botMsgs.scrollTop = botMsgs.scrollHeight;
-    }, 160);
-    botMsgs.scrollTop = botMsgs.scrollHeight;
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-bot]'), function (b) {
-    b.addEventListener('click', function () { botSay(b.getAttribute('data-bot')); });
+  if (botContact) botContact.addEventListener('click', function () {
+    var A = api();
+    if (!A) return;
+    A.open('bot:mfi');
+    showView('chats');
   });
 
   /* ═══════════ ЗВОНОК: доп. кнопки ═══════════ */

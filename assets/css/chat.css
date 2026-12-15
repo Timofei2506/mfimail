@@ -381,6 +381,7 @@ textarea.field { resize: vertical; }
 /* ═══════════ ВИДЫ (вкладки рельса) ═══════════ */
 .stage {
   position: relative;
+  display: flex;
   min-width: 0;
   height: 100vh;
   height: 100dvh;
@@ -393,7 +394,26 @@ textarea.field { resize: vertical; }
   min-width: 0;
 }
 .view.is-on { display: block; }
-.view[data-view="chats"].is-on { display: block; padding: 0; }
+.view[data-view="chats"].is-on { display: block; padding: 0; flex: 1 1 auto; min-width: 0; }
+/* «Контакты» и «Звонки» — боковые панели: сдвигают список и окно чата, не перекрывая их */
+.view[data-view="contacts"].is-on,
+.view[data-view="calls"].is-on {
+  order: -1;
+  flex: 0 0 340px;
+  width: 340px;
+  overflow-y: auto;
+  border-right: 1px solid var(--em-line);
+  background: rgba(255, 255, 255, 0.02);
+}
+/* «Настройки» — перекрывают рабочую область (как раньше) */
+.view[data-view="settings"].is-on {
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  overflow-y: auto;
+  background: rgba(11, 5, 7, 0.92);
+  backdrop-filter: blur(18px);
+}
 
 /* ═══════════ ГЕЙТ ВХОДА ═══════════ */
 .chat-gate {
@@ -1725,59 +1745,31 @@ textarea.field { resize: vertical; }
   font-size: 11px;
 }
 
-/* ═══════════ БОТ ═══════════ */
-.bot-msgs {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px;
+/* ═══════════ БОТ (кнопки в сообщениях и под композером) ═══════════ */
+.bot-btns {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 2px 2px;
 }
-.bot-av {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: var(--em-grad-soft);
-}
-.bot-card {
-  align-self: flex-start;
-  max-width: 420px;
-  padding: 14px 16px;
-  border-radius: 17px;
-  background: var(--em-panel3);
-  border: 1px solid var(--em-line);
-}
-.bot-card b { display: block; margin-bottom: 5px; font-size: 14.5px; }
-.bot-card p { margin: 0; font-size: 13.5px; color: var(--em-muted); }
-.bot-msg {
-  align-self: flex-end;
-  padding: 10px 15px;
-  border-radius: 16px 16px 6px 16px;
-  background: var(--em-grad);
-  color: #26100a;
-  font-weight: 700;
-  font-size: 13.5px;
-}
-.bot-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  padding: 13px 16px 16px;
-  border-top: 1px solid var(--em-line);
-}
+.msg.me .bot-btns { justify-content: flex-end; }
 .bot-btn {
-  padding: 12px 10px;
-  border-radius: 13px;
+  padding: 9px 15px;
+  border-radius: 12px;
   background: rgba(255, 122, 53, 0.1);
   border: 1px solid var(--em-line-strong);
   font-weight: 700;
   font-size: 13px;
+  color: var(--em-text);
   transition: transform 0.16s var(--em-ease), background 0.16s;
 }
 .bot-btn:hover { transform: translateY(-1px); background: rgba(255, 122, 53, 0.18); }
+.bot-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 14px 12px;
+}
 
 /* ═══════════ МОДАЛКИ ═══════════ */
 .msr-modal {
@@ -2399,7 +2391,15 @@ textarea.field { resize: vertical; }
   .th-back { display: grid; }
   .call-overlay { grid-template-columns: 1fr; }
   .call-side { display: none; }
-  .bot-grid { grid-template-columns: repeat(2, 1fr); }
+  /* на узком экране панели занимают всю сцену */
+  .view[data-view="contacts"].is-on,
+  .view[data-view="calls"].is-on {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    width: 100%;
+    flex: none;
+  }
 }
 
 @media (max-width: 560px) {
