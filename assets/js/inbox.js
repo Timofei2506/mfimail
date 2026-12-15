@@ -191,14 +191,13 @@
     var hero = location.origin + '/assets/img/mail-hero.jpg';
     var html =
       '<div style="background:#140b0d;color:#f4ede9;font-family:Manrope,Arial,sans-serif;padding:28px;max-width:640px;margin:0 auto">' +
-      '<div style="border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#ff4d1c,#c81a08);text-align:center;padding:52px 24px">' +
-      '<img src="' + hero + '" alt="" style="position:absolute;opacity:0;width:0;height:0">' +
-      '<div style="background:linear-gradient(135deg,#ff4d1c,#c81a08)">' +
+      '<div style="border-radius:16px;overflow:hidden;position:relative;background:#c81a08 url(\'' + hero + '\') center/cover no-repeat;text-align:center;padding:52px 24px">' +
+      '<div style="position:relative">' +
       '<div style="width:72px;height:72px;margin:0 auto 14px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center">' +
       '<svg viewBox="0 0 48 48" width="46" height="46"><path d="M11 35.5V12.5l13 15.2 13-15.2v23" stroke="#e2231a" stroke-width="5.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</div>' +
-      '<div style="font-size:36px;font-weight:800;letter-spacing:-0.5px">MfiMail</div>' +
-      '<div style="font-size:15px;opacity:0.92;margin-top:6px">Почта нового поколения</div>' +
+      '<div style="font-size:36px;font-weight:800;letter-spacing:-0.5px;color:#fff">MfiMail</div>' +
+      '<div style="font-size:15px;opacity:0.92;margin-top:6px;color:#fff">Почта нового поколения</div>' +
       '</div></div>' +
       '<h2 style="margin:26px 0 12px;font-size:24px">Привет, ' + esc(firstName()) + '!</h2>' +
       '<p style="margin:0 0 18px;font-size:15px;line-height:1.7;color:#cfc2bc">Спасибо, что выбрали MfiMail — нашу современную почтовую платформу с максимальной скоростью, безопасностью и стильным дизайном.</p>' +
