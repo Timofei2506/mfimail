@@ -727,10 +727,10 @@
       var title = convTitle(info);
       var isSticker = c.last && c.last.sticker;
       var lastText = c.last
-        ? ((c.last.from === st.me.id ? '<span class="draft">Вы: </span>' : '') + (isSticker ? '<span class="draft">Стикер</span>' : esc(Fmt.plain(c.last.text || '', 120))))
+        ? ((st.me && c.last.from === st.me.id ? '<span class="draft">Вы: </span>' : '') + (isSticker ? '<span class="draft">Стикер</span>' : esc(Fmt.plain(c.last.text || '', 120))))
         : '<span class="draft">Нет сообщений</span>';
       var time = c.last ? fmtListTime(c.last.at) : '';
-      var tick = c.last && c.last.from === st.me.id && info.kind === 'dm' && !info.isSelf ? ticks(c.last) : '';
+      var tick = c.last && st.me && c.last.from === st.me.id && info.kind === 'dm' && !info.isSelf ? ticks(c.last) : '';
       var av;
       if (info.kind === 'dm' && info.isSelf) {
         av = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M6 4h12v17l-6-4-6 4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
