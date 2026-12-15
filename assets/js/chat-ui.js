@@ -134,21 +134,43 @@
   }
 
   /* удалить (владелец) или покинуть (участник) */
+  /* полная очистка чата на клиенте: сообщения, запись, активный */
+  function purgeLocal(A, id) {
+    if (!A) return;
+    A.state.msgs = (A.state.msgs || []).filter(function (m) {
+      var cid = m.convId || m.conv;
+      if (!cid) { cid = 'dm:' + [m.from, m.to].sort().join('|'); }
+      return cid !== id;
+    });
+    delete A.state.convs[id];
+    if (A.state.active === id) A.close();
+    A.refresh();
+    if (A.renderList) A.renderList();
+  }
+
   async function leaveOrDelete(info) {
     if (!info) return;
+    var A = api();
     var owner = isOwner(info);
     var word = info.kind === 'channel' ? 'канал' : 'группу';
-    if (!confirm(owner ? 'Удалить ' + word + ' без возможности восстановления?' : 'Покинуть ' + word + '?')) return;
+    var hasRecord = !!(A && A.state.convs[info.id]);
+    if (!confirm(owner ? 'Удалить ' + word + ' без возможности восстановления?' : (hasRecord ? 'Покинуть ' + word + '?' : 'Удалить чат? Сообщения исчезнут только у вас.'))) return;
+    if (!hasRecord) {
+      /* записи о диалоге уже нет (вышли/удалили раньше) — убираем остатки локально */
+      purgeLocal(A, info.id);
+      toast('Чат удалён');
+      return;
+    }
     try {
       var path = owner ? 'chat/convs/' + info.id + '/delete' : 'chat/convs/' + info.id + '/leave';
       var r = await window.Auth.call(path, { method: 'POST', body: {} });
-      if (!r || !r.ok) { toast((r && r.error) || 'не получилось', true); return; }
-      var A = api();
-      if (A) {
-        delete A.state.convs[info.id];
-        A.close();
-        A.refresh();
+      if (!r || !r.ok) {
+        var err = String((r && r.error) || '');
+        if (/не найден|не участник|не ваш/.test(err)) { purgeLocal(A, info.id); toast('Чат удалён'); return; }
+        toast(err || 'не получилось', true);
+        return;
       }
+      purgeLocal(A, info.id);
       closeScreens();
       showView('chats');
       toast(owner ? 'Удалено' : 'Вы покинули ' + word);

@@ -151,6 +151,8 @@
     function put(id, c) { if (!map[id]) { map[id] = c; order.push(id); } }
     st.msgs.forEach(function (m) {
       var id = convOfMsg(m);
+      /* фантом: сообщения остались после выхода/удаления, записи о диалоге уже нет */
+      if (!isDmId(id) && !st.convs[id]) return;
       var cur = map[id];
       if (!cur) put(id, { id: id, last: m });
       else if (Date.parse(m.at) >= Date.parse(cur.last ? cur.last.at : 0)) cur.last = m;
@@ -160,7 +162,7 @@
       if (!map[id]) put(id, { id: id, conv: c, last: null });
       else map[id].conv = c;
     });
-    if (st.active && !map[st.active]) { put(st.active, { id: st.active, conv: st.convs[st.active] || null, last: null }); }
+    if (st.active && !map[st.active] && (isDmId(st.active) || st.convs[st.active])) { put(st.active, { id: st.active, conv: st.convs[st.active] || null, last: null }); }
     return order.map(function (id) { return map[id]; });
   }
   function convInfo(c) {
