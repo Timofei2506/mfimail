@@ -908,6 +908,7 @@
         if (!r || !r.ok) { toast((r && r.error) || 'не получилось', true); return; }
         cv.pinnedAt = on ? (r.pinnedAt || Date.now()) : 0;
         A.refresh();
+        if (A.renderList) A.renderList();
         toast(on ? 'Чат закреплён' : 'Чат откреплён');
       } catch (err) { toast('не получилось', true); }
       return;
@@ -920,6 +921,7 @@
         if (!r3 || !r3.ok) { toast((r3 && r3.error) || 'не получилось', true); return; }
         cv2.muted = on2;
         A.refresh();
+        if (A.renderList) A.renderList();
         toast(on2 ? 'Уведомления выключены' : 'Уведомления включены');
       } catch (err) { toast('не получилось', true); }
       return;
@@ -935,6 +937,7 @@
           A.state.convs[id] = { id: id, kind: 'dm', archived: on };
         }
         A.refresh();
+        if (A.renderList) A.renderList();
         toast(on ? 'Чат убран в архив' : 'Чат возвращён из архива');
       } catch (err) { toast('не получилось', true); }
       return;
@@ -957,6 +960,7 @@
         delete A.state.convs[id];
         if (A.state.active === id) A.close();
         A.refresh();
+        if (A.renderList) A.renderList();
         toast('Чат удалён');
       } catch (err) { toast('не получилось', true); }
     }

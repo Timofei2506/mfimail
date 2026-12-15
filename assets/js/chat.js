@@ -1585,6 +1585,7 @@
     },
     toast: toast,
     me: function () { return st.me; },
+    renderList: renderList,
     openUser: openUser,
     close: function () { closeThread(); },
     refresh: function () { sync(false); },
