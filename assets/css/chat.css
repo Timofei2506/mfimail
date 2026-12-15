@@ -55,17 +55,15 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 ::selection { background: rgba(255, 122, 53, 0.35); }
 
-/* ——— фон: угасающая магма ——— */
+/* ——— фон: AI-магма (сгенерированное изображение) + мягкий скрим ——— */
 .ember-bg {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(900px 460px at 8% -12%, rgba(255, 110, 45, 0.20), transparent 62%),
-    radial-gradient(760px 520px at 108% 6%, rgba(236, 59, 19, 0.16), transparent 58%),
-    radial-gradient(1000px 700px at 50% 128%, rgba(255, 77, 28, 0.14), transparent 62%),
-    radial-gradient(600px 420px at 78% 88%, rgba(255, 122, 53, 0.08), transparent 60%);
+    linear-gradient(rgba(11, 5, 7, 0.38), rgba(11, 5, 7, 0.50)),
+    url('/assets/img/chat-bg.jpg') center / cover no-repeat;
 }
 
 /* тонкие скроллбары */
