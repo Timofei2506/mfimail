@@ -2078,6 +2078,13 @@ textarea.field { resize: vertical; }
 }
 .person[data-pick] { cursor: pointer; }
 
+/* контекстное меню чатов (правый клик) */
+.ctx-menu {
+  position: fixed;
+  z-index: 150;
+  min-width: 220px;
+}
+
 /* ═══════════ ЗВОНОК ═══════════ */
 .msr-modal--call { display: none; }
 

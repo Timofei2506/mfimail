@@ -214,6 +214,9 @@
   /* ═══════════ ПРОФИЛЬ (всплывающее окно) ═══════════ */
   window.UserModalHook = function (uid, p, st) {
     var me = !!(st.me && st.me.id === uid);
+    /* адрес («номер») не показываем — вместо него статус «был(а) в сети» */
+    var aliasEl = $('umAlias');
+    if (aliasEl) aliasEl.hidden = true;
     /* когда был в сети */
     var seen = $('umSeen');
     if (seen) {
@@ -665,7 +668,10 @@
           var users = (d.users || []).filter(function (u) { return !cmSelected[u.id]; });
           cmResults.innerHTML = users.length ? users.map(function (u) {
             var name = u.displayName || String(u.alias || '').split('@')[0] || '—';
-            var extra = u.username ? '@' + esc(u.username) + ' · ' + esc(u.alias || '') : esc(u.alias || '');
+            var pr2 = u.presence || {};
+            var extra = pr2.online ? 'в сети'
+              : (pr2.lastSeenAt ? 'был(а) в сети ' + fmtSeen(pr2.lastSeenAt)
+              : (u.username ? '@' + esc(u.username) : esc(u.alias || '')));
             return '<button type="button" class="person" data-pick="' + esc(u.id) + '" data-alias="' + esc(u.alias || '') + '" data-name="' + esc(name) + '" data-av="' + esc(u.avatar || '') + '">' +
               '<span class="person-av">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : initial(name)) + '</span>' +
               '<span class="person-main"><b>' + esc(name) + '</b><span>' + extra + '</span></span>' +
@@ -711,11 +717,14 @@
   /* ═══════════ КОНТАКТЫ ═══════════ */
   function personCard(u) {
     var name = u.displayName || String(u.alias || '').split('@')[0] || '—';
-    var extra = u.username ? '@' + esc(u.username) + ' · ' + esc(u.alias || '') : esc(u.alias || '');
-    var online = u.presence && u.presence.online ? '<i class="dot-on" style="margin-right:5px"></i>' : '';
+    var pr = u.presence || {};
+    /* вместо адреса — статус «был(а) в сети» */
+    var extra = pr.online ? 'в сети'
+      : (pr.lastSeenAt ? 'был(а) в сети ' + fmtSeen(pr.lastSeenAt)
+      : (u.username ? '@' + esc(u.username) : esc(u.alias || '')));
     return '<button type="button" class="person" data-uid="' + esc(u.id) + '">' +
       '<span class="person-av">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : initial(name)) + '</span>' +
-      '<span class="person-main"><b>' + esc(name) + '</b><span>' + online + extra + '</span></span>' +
+      '<span class="person-main"><b>' + esc(name) + '</b><span>' + extra + '</span></span>' +
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H12l-4.6 3.6A.6.6 0 016 20.1V17h-.5A2.5 2.5 0 014 14.5v-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>' +
       '</button>';
   }
@@ -811,6 +820,122 @@
   if (setSounds) setSounds.addEventListener('click', function () {
     var sw = setSounds.querySelector('.msr-switch');
     if (sw) { sw.classList.toggle('is-on'); toast(sw.classList.contains('is-on') ? 'Звуки включены' : 'Звуки выключены'); }
+  });
+
+  /* ═══════════ ПРАВЫЙ КЛИК ПО ЧАТАМ ═══════════ */
+  var ctxMenu = document.createElement('div');
+  ctxMenu.className = 'msr-menu ctx-menu';
+  ctxMenu.id = 'ctxMenu';
+  ctxMenu.hidden = true;
+  ctxMenu.innerHTML =
+    '<button class="msr-menu-item" type="button" data-ctx="open">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H12l-4.6 3.6A.6.6 0 016 20.1V17h-.5A2.5 2.5 0 014 14.5v-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Открыть чат</button>' +
+    '<button class="msr-menu-item" type="button" data-ctx="notif">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M6.5 10a5.5 5.5 0 1111 0c0 4 1.5 5.5 1.5 5.5H5S6.5 14 6.5 10z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 18.5a2.1 2.1 0 004 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Уведомления</button>' +
+    '<button class="msr-menu-item" type="button" data-ctx="archive">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.6" stroke="currentColor" stroke-width="1.7"/><path d="M5 9v8.5A2.5 2.5 0 007.5 20h9a2.5 2.5 0 002.5-2.5V9M10 13h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Убрать в архив</button>' +
+    '<button class="msr-menu-item msr-menu-item--danger" type="button" data-ctx="delete">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 7h14M9.5 7V5.5A1.5 1.5 0 0111 4h2a1.5 1.5 0 011.5 1.5V7M7 7l.8 11.1A2 2 0 009.8 20h4.4a2 2 0 002-1.9L17 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-ctx-label>Удалить чат</span></button>';
+  document.body.appendChild(ctxMenu);
+
+  var ctxConvId = null;
+  function closeCtx() { ctxMenu.hidden = true; }
+  function openCtx(x, y, convId) {
+    ctxConvId = convId;
+    var info = api().convInfo(convId);
+    var isGroupLike = info && (info.kind === 'group' || info.kind === 'channel');
+    var lbl = ctxMenu.querySelector('[data-ctx-label]');
+    if (lbl) {
+      if (isGroupLike) {
+        lbl.textContent = isOwner(info) ? (info.kind === 'channel' ? 'Удалить канал' : 'Удалить группу') : 'Покинуть';
+      } else {
+        lbl.textContent = 'Удалить чат';
+      }
+    }
+    var archBtn = ctxMenu.querySelector('[data-ctx="archive"]');
+    if (archBtn) {
+      var A = api();
+      var conv = A.state.convs[convId];
+      var isArch = !!(conv && conv.archived);
+      archBtn.lastChild.textContent = isArch ? 'Вернуть из архива' : 'Убрать в архив';
+    }
+    ctxMenu.hidden = false;
+    var w = ctxMenu.offsetWidth, h = ctxMenu.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    ctxMenu.style.left = Math.min(x, vw - w - 8) + 'px';
+    ctxMenu.style.top = Math.min(y, vh - h - 8) + 'px';
+  }
+
+  var convListEl = $('convList');
+  if (convListEl) {
+    convListEl.addEventListener('contextmenu', function (e) {
+      var conv = e.target.closest('.conv');
+      if (!conv) return;
+      e.preventDefault();
+      openCtx(e.clientX, e.clientY, conv.getAttribute('data-conv'));
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!ctxMenu.hidden && !e.target.closest('#ctxMenu')) closeCtx();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCtx(); });
+  window.addEventListener('scroll', closeCtx, true);
+
+  ctxMenu.addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-ctx]');
+    if (!b) return;
+    var act = b.getAttribute('data-ctx');
+    var id = ctxConvId;
+    closeCtx();
+    if (!id) return;
+    var A = api();
+    if (!A) return;
+    var info = A.convInfo(id);
+    if (act === 'open') {
+      A.open(id);
+      showView('chats');
+      return;
+    }
+    if (act === 'notif') {
+      toast('Уведомления переключены');
+      return;
+    }
+    if (act === 'archive') {
+      try {
+        var on = !(A.state.convs[id] && A.state.convs[id].archived);
+        var r = await window.Auth.call('chat/convs/' + id + '/archive', { method: 'POST', body: { on: on } });
+        if (!r || !r.ok) { toast((r && r.error) || 'не получилось', true); return; }
+        if (A.state.convs[id]) A.state.convs[id].archived = on;
+        else {
+          /* личный чат без записи в convs — создаём виртуальную с флагом */
+          A.state.convs[id] = { id: id, kind: 'dm', archived: on };
+        }
+        A.refresh();
+        toast(on ? 'Чат убран в архив' : 'Чат возвращён из архива');
+      } catch (err) { toast('не получилось', true); }
+      return;
+    }
+    if (act === 'delete') {
+      if (info && (info.kind === 'group' || info.kind === 'channel')) {
+        leaveOrDelete(info);
+        return;
+      }
+      /* личный чат: удалить у себя */
+      if (!confirm('Удалить чат? Сообщения исчезнут только у вас.')) return;
+      try {
+        var r2 = await window.Auth.call('chat/convs/' + id + '/delete', { method: 'POST', body: {} });
+        if (!r2 || !r2.ok) { toast((r2 && r2.error) || 'не получилось', true); return; }
+        A.state.msgs = A.state.msgs.filter(function (m) {
+          var cid = m.convId || m.conv;
+          if (!cid) { var pair = [m.from, m.to].sort().join('|'); cid = 'dm:' + pair; }
+          return cid !== id;
+        });
+        delete A.state.convs[id];
+        if (A.state.active === id) A.close();
+        A.refresh();
+        toast('Чат удалён');
+      } catch (err) { toast('не получилось', true); }
+    }
   });
 
   /* ═══════════ ChatPanel: шапка настроек + имя в звонке ═══════════ */
