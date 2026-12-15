@@ -600,6 +600,8 @@
 
   function renderBody(m) {
     if (!el.rBody) return;
+    /* локальные письма (приветствие) — свои, их рендерим напрямую */
+    if (m.local && m.html) { el.rBody.innerHTML = m.html; return; }
     var useHtml = prefs.body === 'html' && m.html;
     el.rBody.innerHTML = '';
     if (useHtml) {
