@@ -3,268 +3,295 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Почта — MfiSerli</title>
-<meta name="description" content="Почта MfiSerli: личный ящик на домене компании. Письма поступают сразу, доступ — по MfiSerli ID.">
-<meta name="theme-color" content="#09090b">
+<title>Почта — MfiMail</title>
+<meta name="description" content="MfiMail — почта нового поколения: личный ящик на домене компании, письма поступают сразу, доступ — по MfiSerli ID.">
+<meta name="theme-color" content="#0c0709">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://mfimail.de5.net/">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="/assets/img/logo-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/logo-192.png">
-<link rel="stylesheet" href="/assets/css/tokens.css?v=20">
-<link rel="stylesheet" href="/assets/css/main.css?v=20">
-<link rel="stylesheet" href="/assets/css/inbox.css?v=20">
-    <link rel="stylesheet" href="/assets/css/motion.css?v=2">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/inbox.css">
 </head>
 <body class="page-mail">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-<header class="mail-top">
-  <a class="mt-brand" href="https://mfiserli.de5.net/">
-    <img class="brand-mark" src="/assets/img/logo-64.png?v=20" width="28" height="28" alt="">
-    <span class="bw">Mfi<span class="bw-acc">Serli</span><span class="bw-sub">&nbsp;Почта</span></span>
-  </a>
+<div class="ml-app" id="mlApp">
 
-  <button class="mt-addr" id="addrValueTop" type="button" title="Скопировать адрес" hidden>—</button>
+  <!-- ================= боковая панель ================= -->
+  <aside class="ml-side" aria-label="Панель почты">
+    <a class="ml-brand" href="/">
+      <span class="ml-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <defs><linearGradient id="mgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ff4d1c"/><stop offset="1" stop-color="#d81f0f"/></linearGradient></defs>
+          <rect width="48" height="48" rx="12" fill="url(#mgA)"/>
+          <path d="M11 35.5V12.5l13 15.2 13-15.2v23" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="ml-brand-txt"><b>MfiMail</b><small>Почта нового поколения</small></span>
+    </a>
 
-  <div class="mt-right">
-    <div class="app-switch">
-      <button class="app-switch-btn" type="button" title="Сервисы MfiSerli" aria-haspopup="menu" aria-label="Сервисы MfiSerli"><svg viewBox="0 0 24 24" fill="none" width="17" height="17"><rect x="4" y="4" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8"/></svg></button>
-      <div class="app-switch-menu" role="menu">
-        <a href="https://mfimail.de5.net/" role="menuitem"><i>✉️</i>Почта</a>
-        <a href="https://mess.mfiserli.de5.net/chat/" role="menuitem"><i>💬</i>Чат</a>
-        <a href="https://mess.mfiserli.de5.net/ai/" role="menuitem"><i>✨</i>ИИ</a>
-        <a href="https://office.mfiserli.de5.net/" role="menuitem"><i>🗂</i>Office</a>
-        <a href="https://mfiserli.de5.net/#services" role="menuitem"><i>🧩</i>Все сервисы</a>
+    <button class="ml-compose" id="composeBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l1-4.2L15.8 5a2.1 2.1 0 013 3L8 18.8 3.8 20z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M14.2 6.6l3.2 3.2" stroke="currentColor" stroke-width="1.9"/></svg>
+      Написать письмо
+    </button>
+
+    <nav class="ml-folders" id="folderNav">
+      <button class="ml-f is-active" type="button" data-folder="inbox">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 13.5h4.2l1.6 2.6h5.4l1.6-2.6h4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.2 5h13.6a1.7 1.7 0 011.6 1.2l1.1 7.3v4A2.5 2.5 0 0119 20H5a2.5 2.5 0 01-2.5-2.5v-4l1.1-7.3A1.7 1.7 0 015.2 5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span class="lbl">Входящие</span><span class="num" id="cntInbox"></span>
+      </button>
+      <button class="ml-f" type="button" data-folder="sent">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.5 3.5L10 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20.5 3.5l-6.7 17-3.8-6.5-6.5-3.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span class="lbl">Отправленные</span><span class="num" id="cntSent"></span>
+      </button>
+      <button class="ml-f" type="button" data-folder="drafts">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7l4.5 4.5V19a1.5 1.5 0 01-1.5 1.5h-10A1.5 1.5 0 015.5 19V5A1.5 1.5 0 017 3.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span class="lbl">Черновики</span><span class="num" id="cntDrafts"></span>
+      </button>
+      <button class="ml-f" type="button" data-folder="trash">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 6.5h15M9.5 3.5h5M6.5 6.5l1 13a1.5 1.5 0 001.5 1.4h6a1.5 1.5 0 001.5-1.4l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10.5v6M14 10.5v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span class="lbl">Корзина</span><span class="num" id="cntTrash"></span>
+      </button>
+      <button class="ml-f" type="button" data-folder="spam">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8c1.2 3.2-.8 4.8-2.2 6.6-1.5 1.9-2.6 3.7-2.6 6A4.8 4.8 0 0012 20.2a4.8 4.8 0 004.8-4.8c0-2.8-1.6-4.6-2.8-6.3-.6-.9-1.2-1.8-1.4-2.9-.1 1.2-.9 2-1.7 2.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="lbl">Спам</span><span class="num" id="cntSpam"></span>
+      </button>
+    </nav>
+
+    <div class="ml-labels">
+      <div class="ml-labels-head">
+        <span>Метки</span>
+        <button class="ml-mini" id="addLabelBtn" type="button" title="Добавить метку" aria-label="Добавить метку">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
       </div>
+      <div id="labelList"></div>
     </div>
-    <a class="mt-link" id="idLink" href="/login/">Войти</a>
-    <button class="icon-btn" id="settingsBtn" type="button" title="Настройки (S)" aria-label="Настройки">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
-    </button>
-    <button class="icon-btn" id="autoBtnTop" type="button" title="Автообновление" aria-pressed="false" aria-label="Автообновление">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <button class="mt-avatar" id="accountBtn" type="button" title="Аккаунт" aria-haspopup="menu" hidden>E</button>
+
+    <div class="ml-storage">
+      <div class="cap">Использовано места</div>
+      <div class="val"><b id="storUsed">0 Б</b> из <b id="storQuota">64 МБ</b></div>
+      <div class="bar"><i id="storBar" style="width:1%"></i></div>
+    </div>
+
+    <a class="ml-pro" href="/pricing/">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2.5L5 13.5h5.5L10 21.5l8.5-11.5H13z" fill="currentColor"/></svg>
+      <span>Больше места<br>в Pro-версии!</span>
+      <svg class="arr" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </aside>
+
+  <!-- ================= основная область ================= -->
+  <div class="ml-main">
+
+    <header class="ml-top">
+      <label class="ml-search" id="searchWrap">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" id="searchInput" placeholder="Поиск по письмам..." autocomplete="off">
+        <span class="kbd" id="searchKbd">Ctrl + K</span>
+      </label>
+
+      <button class="ml-account" id="accountBtn" type="button" aria-haspopup="menu">
+        <span class="ml-acc-av" id="accAvatar">E</span>
+        <span class="ml-acc-addr" id="accAddr">—</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ml-menu" id="accountMenu" role="menu" hidden>
+        <a href="/id/" role="menuitem">Профиль MfiSerli ID</a>
+        <a href="/id/#security" role="menuitem">Безопасность и пароль</a>
+        <button type="button" id="settingsBtn" role="menuitem">Настройки почты</button>
+        <div class="sep"></div>
+        <button type="button" id="logoutBtn" role="menuitem" class="danger">Выйти</button>
+      </div>
+    </header>
+
+    <div class="ml-panes" id="main">
+
+      <!-- ---------- список писем ---------- -->
+      <section class="ml-list-col" aria-label="Список писем">
+        <div class="ml-toolbar">
+          <div class="tb-left">
+            <label class="tb-check" title="Выбрать все"><input type="checkbox" id="selAll"><i></i></label>
+            <button class="tb-btn" type="button" id="refreshBtn" title="Обновить (R)" aria-label="Обновить">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="tb-btn" type="button" id="tbDelete" title="Удалить" aria-label="Удалить">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 6.5h15M9.5 3.5h5M6.5 6.5l1 13a1.5 1.5 0 001.5 1.4h6a1.5 1.5 0 001.5-1.4l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10.5v6M14 10.5v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+            <button class="tb-btn" type="button" id="tbFolder" title="Переместить" aria-label="Переместить" aria-haspopup="menu">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 7A1.5 1.5 0 015 5.5h4l2 2.5h8A1.5 1.5 0 0120.5 9.5v8A1.5 1.5 0 0119 19H5a1.5 1.5 0 01-1.5-1.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="tb-btn" type="button" id="tbTag" title="Метка" aria-label="Метка" aria-haspopup="menu">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h7.2l8.3 8.3a1.5 1.5 0 010 2.1l-5.1 5.1a1.5 1.5 0 01-2.1 0L4 11.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8.6" cy="8.6" r="1.4" fill="currentColor"/></svg>
+            </button>
+            <button class="tb-btn" type="button" id="tbMore" title="Ещё" aria-label="Ещё" aria-haspopup="menu">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18" cy="12" r="1.7" fill="currentColor"/></svg>
+            </button>
+            <span class="tb-count" id="selCount"></span>
+          </div>
+          <div class="tb-right">
+            <button class="tb-sort" id="sortBtn" type="button" aria-haspopup="menu">
+              <span id="sortLabel">Сначала новые</span>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="tb-views">
+              <button class="tb-btn is-on" type="button" id="viewList" title="Список" aria-label="Вид списком">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+              <button class="tb-btn" type="button" id="viewGrid" title="Сетка" aria-label="Вид сеткой">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ml-list-scroll">
+          <div class="ml-msg-list" id="msgList">
+            <div class="ml-empty" id="emptyState" hidden>
+              <div class="ico">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 7l8.5 6 8.5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <b id="emptyTitle">Входящих пока нет</b>
+              <p id="emptyText">Новые письма появляются здесь сами. Адрес можно указать при регистрации на любом сервисе.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- чтение ---------- -->
+      <section class="ml-reader" id="reader" aria-label="Чтение письма">
+
+        <div class="ml-read-empty" id="readerEmpty">
+          <div class="ico">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v11A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <b>Выберите письмо</b>
+          <p>Здесь появится текст сообщения. Коды подтверждения удобно копировать прямо из письма.</p>
+        </div>
+
+        <div class="ml-read-open" id="readerOpen" hidden>
+          <header class="rd-head">
+            <h1 class="rd-title" id="readerSubject">—</h1>
+            <div class="rd-actions">
+              <button class="rd-act" type="button" id="btnReply" title="Ответить">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9 7L4 12l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h9.5A6.5 6.5 0 0120 18.5V19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <span>Ответить</span>
+              </button>
+              <button class="rd-act" type="button" id="btnForward" title="Переслать">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M15 7l5 5-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12h-9.5A6.5 6.5 0 004 18.5V19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <span>Переслать</span>
+              </button>
+              <button class="rd-act rd-act-icon" type="button" id="btnMore" title="Ещё" aria-haspopup="menu">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="rd-from">
+            <span class="rd-av" id="readerAvatar">M</span>
+            <div class="rd-from-txt">
+              <div class="rd-name"><b id="readerFromName">—</b><svg class="rd-badge" id="readerBadge" viewBox="0 0 24 24" hidden><circle cx="12" cy="12" r="10" fill="#2f9bff"/><path d="M7.5 12.2l3 3 6-6.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="rd-addr-line"><span id="readerFromAddr">—</span></div>
+              <button class="rd-to" id="rdToBtn" type="button">
+                Кому: <b id="readerTo">—</b>
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="rd-meta">
+              <span class="rd-date" id="readerDate"></span>
+              <span class="rd-size" id="readerSize"></span>
+            </div>
+          </div>
+
+          <button class="rd-code" id="readerCode" type="button" hidden title="Скопировать код"></button>
+
+          <div class="rd-body" id="readerBody"></div>
+          <div class="rd-att" id="readerAtt" hidden></div>
+
+          <footer class="rd-foot">
+            <button class="btn-ghost danger" id="readerDelete" type="button">Удалить письмо</button>
+            <button class="btn-ghost" id="readerSpam" type="button">В спам</button>
+            <span class="rd-pos" id="readerPos"></span>
+          </footer>
+        </div>
+
+      </section>
+    </div>
   </div>
-</header>
-<div class="mt-menu" id="accountMenu" role="menu" hidden>
-  <a href="/id/" role="menuitem">Профиль MfiSerli ID</a>
-  <a href="/id/#security" role="menuitem">Безопасность и пароль</a>
-  <div class="sep"></div>
-  <button type="button" id="logoutBtn" role="menuitem" class="danger">Выйти</button>
 </div>
 
-<main id="main" class="mail-page">
+<!-- ================= новое письмо ================= -->
+<div class="ml-overlay" id="composeOverlay" hidden>
+  <div class="ml-compose-modal" role="dialog" aria-label="Новое письмо">
+    <header>
+      <b id="composeTitle">Новое письмо</b>
+      <button class="icon-x" type="button" id="composeClose" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="cm-fields">
+      <label class="cm-row"><span>Кому</span><input type="email" id="cmTo" placeholder="адрес получателя" autocomplete="off"></label>
+      <label class="cm-row"><span>Тема</span><input type="text" id="cmSubject" placeholder="(без темы)" autocomplete="off"></label>
+      <textarea id="cmText" placeholder="Текст письма…" rows="12"></textarea>
+    </div>
+    <footer>
+      <span class="cm-note" id="cmNote"></span>
+      <button class="btn-ghost" type="button" id="cmDraft">Сохранить черновик</button>
+      <button class="btn-primary" type="button" id="cmSend">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.5 3.5L10 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M20.5 3.5l-6.7 17-3.8-6.5-6.5-3.8z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+        Отправить
+      </button>
+    </footer>
+  </div>
+</div>
 
-  <!-- ================= приглашение войти ================= -->
-  <div class="mail-gate" id="loginGate" hidden>
-    <div class="gate-card">
-      <div class="gate-ico">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<!-- ================= настройки ================= -->
+<div class="ml-overlay" id="settingsOverlay" hidden>
+  <div class="ml-settings" role="dialog" aria-label="Настройки почты">
+    <header><b>Настройки почты</b>
+      <button class="icon-x" type="button" id="settingsClose" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="set-group">
+      <div class="set-title">Автообновление</div>
+      <div class="seg" role="group" aria-label="Интервал автообновления">
+        <button type="button" data-pref="poll" data-v="0">Выкл</button>
+        <button type="button" data-pref="poll" data-v="8">8 с</button>
+        <button type="button" data-pref="poll" data-v="15">15 с</button>
+        <button type="button" data-pref="poll" data-v="30">30 с</button>
+        <button type="button" data-pref="poll" data-v="60">60 с</button>
       </div>
-      <h1>Войдите в почту</h1>
-      <p>
-        Ящик закреплён за аккаунтом MfiSerli ID, и письма видит только его владелец.
-        Если аккаунта ещё нет, он создаётся за минуту вместе с адресом на домене компании.
-      </p>
-      <div class="gate-actions">
-        <a class="btn btn-primary btn-lg" href="/login/">Войти</a>
-        <a class="btn btn-ghost" href="/register/">Создать аккаунт</a>
+    </div>
+    <div class="set-group">
+      <div class="set-title">Режим письма</div>
+      <div class="seg" role="group" aria-label="Режим письма">
+        <button type="button" data-pref="body" data-v="html">HTML</button>
+        <button type="button" data-pref="body" data-v="text">Только текст</button>
+      </div>
+      <p class="set-note">HTML-режим показывает письмо в изолированном окне без скриптов и внешних картинок.</p>
+    </div>
+    <div class="set-group">
+      <label class="switch-row"><span>Уведомлять о новых письмах</span><button type="button" class="switch" data-pref="bool" data-v="notify" aria-pressed="false"><i></i></button></label>
+      <label class="switch-row"><span>Счётчик непрочитанных на favicon</span><button type="button" class="switch" data-pref="bool" data-v="badge" aria-pressed="false"><i></i></button></label>
+    </div>
+    <div class="set-group">
+      <div class="set-title">Аккаунт</div>
+      <div class="set-addr" id="setAddress">—</div>
+      <div class="set-actions">
+        <button class="btn-ghost" type="button" id="setCopy">Копировать адрес</button>
+        <button class="btn-ghost danger" type="button" id="setLogout">Выйти</button>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- ================= почтовый интерфейс ================= -->
-  <div class="mail-shell" id="mailShell" hidden>
-
-    <aside class="mail-rail" aria-label="Панель почты">
-      <button class="rail-btn" id="refreshBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Обновить
-      </button>
-
-      <div class="rail-group">
-        <div class="rail-title">Папки</div>
-        <button class="rail-item is-active" type="button" data-folder="inbox">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3 7.5A2.5 2.5 0 015.5 5h4l2 2.5h7A2.5 2.5 0 0121 10v6.5A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5z" stroke="currentColor" stroke-width="1.6"/></svg>
-          <span class="lbl">Входящие</span>
-          <span class="num" id="msgCount">0</span>
-        </button>
-        <button class="rail-item" type="button" data-folder="unread">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
-          <span class="lbl">Непрочитанные</span>
-          <span class="num" id="unreadCount"></span>
-        </button>
-      </div>
-
-      <div class="rail-card">
-        <div class="cap">Ваш адрес</div>
-        <div class="addr" id="addrValue">—</div>
-        <span class="tiny" id="addrStatus" hidden>получаю адрес…</span>
-        <div class="acts">
-          <button id="copyBtn" type="button">Копировать</button>
-          <button id="autoBtn" type="button" aria-pressed="false" title="Автообновление списка">Авто 8 с</button>
-        </div>
-      </div>
-    </aside>
-
-    <section class="mail-list-col" aria-label="Список писем">
-      <div class="list-head">
-        <div class="list-head-row">
-          <h1 id="listTitle">Входящие</h1>
-          <span class="count" id="pollState">пусто</span>
-          <button class="icon-btn" type="button" id="markAllBtn" title="Прочитать все" aria-label="Отметить все как прочитанные">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l4.5 4.5L20 6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-        <label class="list-search">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input type="search" id="searchInput" placeholder="Поиск по отправителю, теме и тексту" autocomplete="off">
-          <span class="kbd">/</span>
-        </label>
-      </div>
-      <div class="list-scroll">
-        <div class="msg-list" id="msgList">
-          <div class="msg-empty" id="emptyState">
-            <div class="msg-empty-ico">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 7l8.5 6 8.5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-            <b>Входящих пока нет</b>
-            <p>Новые письма появляются здесь сами. Адрес можно указать при регистрации на любом сервисе.</p>
-          </div>
-        </div>
-      </div>
-      <div class="kbd-row">
-        <span><span class="kbd">J</span><span class="kbd">K</span> выбор</span>
-        <span><span class="kbd">Enter</span> открыть</span>
-        <span><span class="kbd">Esc</span> закрыть</span>
-        <span><span class="kbd">R</span> обновить</span>
-        <span><span class="kbd">C</span> адрес</span>
-        <span><span class="kbd">S</span> настройки</span>
-      </div>
-    </section>
-
-    <section class="mail-read" id="reader" aria-label="Чтение письма">
-      <div class="read-empty" id="readerEmpty">
-        <div class="read-empty-ico">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v11A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        </div>
-        <b>Выберите письмо</b>
-        <p>Здесь появится текст сообщения. Коды подтверждения удобно копировать прямо из письма.</p>
-        <button class="btn btn-ghost btn-sm" type="button" id="openSettings">Настройки почты</button>
-      </div>
-
-      <div class="read-settings" id="settingsView" hidden>
-        <header class="read-head">
-          <div class="read-avatar is-gear">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
-          </div>
-          <div class="read-meta">
-            <div class="read-from">Настройки</div>
-            <h2 class="read-sub">Внешний вид и поведение</h2>
-            <div class="read-date">Применяются сразу и сохраняются в этом браузере</div>
-          </div>
-          <div class="read-tools">
-            <button class="icon-btn" type="button" id="settingsClose" title="Закрыть (Esc)" aria-label="Закрыть">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-        </header>
-        <div class="set-groups">
-          <div class="set-group">
-            <div class="set-title">Автообновление</div>
-            <div class="seg" role="group" aria-label="Интервал автообновления">
-              <button type="button" data-pref="poll" data-v="0">Выкл</button>
-              <button type="button" data-pref="poll" data-v="8">8 с</button>
-              <button type="button" data-pref="poll" data-v="15">15 с</button>
-              <button type="button" data-pref="poll" data-v="30">30 с</button>
-              <button type="button" data-pref="poll" data-v="60">60 с</button>
-            </div>
-          </div>
-          <div class="set-group">
-            <div class="set-title">Режим письма</div>
-            <div class="seg" role="group" aria-label="Режим письма">
-              <button type="button" data-pref="body" data-v="html">HTML</button>
-              <button type="button" data-pref="body" data-v="text">Только текст</button>
-            </div>
-            <p class="set-note">В HTML-режиме письмо показывается в изолированном окне без скриптов и загрузки внешних картинок.</p>
-          </div>
-          <div class="set-group">
-            <div class="set-title">Интерфейс</div>
-            <label class="switch-row"><span>Компактный список</span><button type="button" class="switch" data-pref="bool" data-v="compact" aria-pressed="false" aria-label="Компактный список"><i></i></button></label>
-            <label class="switch-row"><span>Показывать подсказки клавиш</span><button type="button" class="switch" data-pref="bool" data-v="kbd" aria-pressed="false" aria-label="Подсказки клавиш"><i></i></button></label>
-            <label class="switch-row"><span>Уведомлять о новых письмах</span><button type="button" class="switch" data-pref="bool" data-v="notify" aria-pressed="false" aria-label="Уведомлять о новых письмах"><i></i></button></label>
-            <label class="switch-row"><span>Счётчик непрочитанных на favicon</span><button type="button" class="switch" data-pref="bool" data-v="badge" aria-pressed="false" aria-label="Счётчик непрочитанных на favicon"><i></i></button></label>
-          </div>
-          <div class="set-group">
-            <div class="set-title">Аккаунт</div>
-            <div class="kv">
-              <div class="kv-row"><span>Адрес</span><b id="setAddress">—</b></div>
-            </div>
-            <div class="set-actions">
-              <button class="btn btn-ghost btn-sm" type="button" id="setCopy">Копировать адрес</button>
-              <button class="btn btn-ghost btn-sm" type="button" id="setReset">Сбросить настройки</button>
-              <button class="btn btn-ghost btn-sm" type="button" id="setLogout">Выйти</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="read-open" id="readerOpen" hidden>
-        <header class="read-head">
-          <div class="read-avatar" id="readerAvatar">M</div>
-          <div class="read-meta">
-            <div class="read-from" id="readerFrom">—</div>
-            <h2 class="read-sub" id="readerSubject">—</h2>
-            <div class="read-date" id="readerDate"></div>
-          </div>
-          <div class="read-tools">
-            <button class="icon-btn" type="button" id="readerPrev" title="Предыдущее письмо (K)" aria-label="Предыдущее письмо">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <span class="read-pos" id="readerPos"></span>
-            <button class="icon-btn" type="button" id="readerNext" title="Следующее письмо (J)" aria-label="Следующее письмо">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button class="icon-btn" type="button" data-close title="Закрыть (Esc)" aria-label="Закрыть">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-        </header>
-        <button class="read-code" id="readerCode" type="button" hidden title="Скопировать код"></button>
-        <div class="read-body" id="readerBody"></div>
-        <div class="read-att" id="readerAtt" hidden></div>
-        <footer class="read-foot">
-          <button class="btn btn-danger btn-sm" id="readerDelete" type="button">Удалить письмо</button>
-          <span class="size" id="readerSize"></span>
-        </footer>
-      </div>
-    </section>
-
-  </div>
-</main>
-
+<div class="ml-pop" id="popMenu" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/inbox.js"></script>
-
-<script>
-(function () {
-  document.querySelectorAll('.app-switch').forEach(function (sw) {
-    var btn = sw.querySelector('.app-switch-btn');
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = sw.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    sw.querySelector('.app-switch-menu').addEventListener('click', function (e) { e.stopPropagation(); });
-  });
-  document.addEventListener('click', function () {
-    document.querySelectorAll('.app-switch.is-open').forEach(function (sw) { sw.classList.remove('is-open'); });
-  });
-})();
-</script></body>
+</body>
 </html>
