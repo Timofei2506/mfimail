@@ -1433,7 +1433,10 @@
         if (b) { e.preventDefault(); sendSticker(b.getAttribute('data-sticker')); }
       });
       document.addEventListener('click', function (e) {
-        if (!el.stickerPanel.hidden && !e.target.closest('#stickerPanel') && !e.target.closest('#stickerBtn')) el.stickerPanel.hidden = true;
+        /* composedPath: после перерисовки панели (выбор пака) цель уже отвязана от DOM,
+           closest() по ней не работает — панель закрывалась сама */
+        var path = e.composedPath ? e.composedPath() : [];
+        if (!el.stickerPanel.hidden && path.indexOf(el.stickerPanel) < 0 && path.indexOf(el.stickerBtn) < 0) el.stickerPanel.hidden = true;
       });
     }
     /* спойлеры: клик или Enter раскрывает */
