@@ -828,6 +828,8 @@
   ctxMenu.id = 'ctxMenu';
   ctxMenu.hidden = true;
   ctxMenu.innerHTML =
+    '<button class="msr-menu-item" type="button" data-ctx="pin">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M9 4h6l-.8 5.2 2.8 2.8v1.5H7v-1.5l2.8-2.8L9 4zM12 13.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-ctx-pin-label>Закрепить</span></button>' +
     '<button class="msr-menu-item" type="button" data-ctx="open">' +
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H12l-4.6 3.6A.6.6 0 016 20.1V17h-.5A2.5 2.5 0 014 14.5v-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Открыть чат</button>' +
     '<button class="msr-menu-item" type="button" data-ctx="notif">' +
@@ -859,6 +861,8 @@
       var isArch = !!(conv && conv.archived);
       archBtn.lastChild.textContent = isArch ? 'Вернуть из архива' : 'Убрать в архив';
     }
+    var pinLbl = ctxMenu.querySelector('[data-ctx-pin-label]');
+    if (pinLbl) pinLbl.textContent = (conv && conv.pinnedAt) ? 'Открепить' : 'Закрепить';
     ctxMenu.hidden = false;
     var w = ctxMenu.offsetWidth, h = ctxMenu.offsetHeight;
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -896,8 +900,28 @@
       showView('chats');
       return;
     }
+    if (act === 'pin') {
+      try {
+        var cv = A.state.convs[id] || (A.state.convs[id] = { id: id, kind: 'dm' });
+        var on = !cv.pinnedAt;
+        var r = await window.Auth.call('chat/convs/' + id + '/pin', { method: 'POST', body: { on: on } });
+        if (!r || !r.ok) { toast((r && r.error) || 'не получилось', true); return; }
+        cv.pinnedAt = on ? (r.pinnedAt || Date.now()) : 0;
+        A.refresh();
+        toast(on ? 'Чат закреплён' : 'Чат откреплён');
+      } catch (err) { toast('не получилось', true); }
+      return;
+    }
     if (act === 'notif') {
-      toast('Уведомления переключены');
+      try {
+        var cv2 = A.state.convs[id] || (A.state.convs[id] = { id: id, kind: 'dm' });
+        var on2 = !cv2.muted;
+        var r3 = await window.Auth.call('chat/convs/' + id + '/mute', { method: 'POST', body: { on: on2 } });
+        if (!r3 || !r3.ok) { toast((r3 && r3.error) || 'не получилось', true); return; }
+        cv2.muted = on2;
+        A.refresh();
+        toast(on2 ? 'Уведомления выключены' : 'Уведомления включены');
+      } catch (err) { toast('не получилось', true); }
       return;
     }
     if (act === 'archive') {
