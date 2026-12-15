@@ -1541,6 +1541,7 @@
     if (el.umEdit) el.umEdit.hidden = !me;
     if (el.umMessage) el.umMessage.hidden = !!me;
     if (el.userModal) el.userModal.hidden = false;
+    try { if (window.UserModalHook) window.UserModalHook(uid, p, st); } catch (e) {}
   }
   if (el.userModalClose) el.userModalClose.addEventListener('click', function () { if (el.userModal) el.userModal.hidden = true; });
   if (el.umEdit) el.umEdit.addEventListener('click', function () {
@@ -1582,6 +1583,13 @@
     },
     toast: toast,
     me: function () { return st.me; },
+    openUser: openUser,
+    close: function () { closeThread(); },
+    refresh: function () { sync(false); },
+    roleIn: function (id) {
+      var c = st.convs[id];
+      return c ? (c.role || '') : '';
+    },
   };
 })();
 

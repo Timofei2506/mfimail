@@ -93,6 +93,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   background: rgba(18, 9, 12, 0.82);
   border-right: 1px solid var(--em-line);
   backdrop-filter: blur(14px);
+  z-index: 40;
 }
 
 .rail-logo {
@@ -196,6 +197,9 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .msr-menu--up { bottom: calc(100% + 10px); left: 6px; }
 #composeMenu { top: calc(100% + 8px); right: 0; }
+.msr-menu--down { top: calc(100% + 8px); right: 0; }
+#convMenu { min-width: 235px; }
+#convMenu .msr-menu-item span { flex: 1; }
 
 .msr-menu-item, .ct-item {
   display: flex;
@@ -1934,6 +1938,146 @@ textarea.field { resize: vertical; }
 .um-bio { margin: 10px 4px 4px; color: var(--em-muted); font-size: 13.5px; }
 
 .prof-av-row { display: grid; justify-items: center; }
+
+/* ——— всплывающий профиль (попап) ——— */
+.modal--user {
+  position: relative;
+  justify-items: center;
+  text-align: center;
+  width: min(360px, 100%);
+}
+.um-x { position: absolute; top: 12px; right: 12px; }
+.um-av img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.um-seen {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--em-green);
+}
+.um-seen.is-off { color: var(--em-muted); }
+.um-actions { margin-top: 14px; justify-content: center; }
+.um-info {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  text-align: left;
+}
+.um-row {
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--em-line);
+}
+.um-row-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--em-dim);
+  margin-bottom: 4px;
+}
+.um-row-val { font-size: 13.5px; }
+.um-bio { font-size: 13.5px; color: var(--em-muted); }
+
+.um-menu {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--em-line);
+  text-align: left;
+}
+.um-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.um-menu-item:hover { background: rgba(255, 122, 53, 0.1); }
+.um-menu-item svg { color: var(--em-accent); flex: none; }
+.um-menu-item span { flex: 1; }
+.um-menu-item--danger { color: var(--em-red); }
+.um-menu-item--danger svg { color: var(--em-red); }
+.um-menu-item--danger:hover { background: rgba(255, 77, 61, 0.1); }
+.um-menu-val {
+  font-size: 11.5px;
+  color: var(--em-muted);
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(255, 122, 53, 0.12);
+}
+
+/* ——— создание: шаги + выбор участников ——— */
+#cmStep1, #cmStep2 { display: grid; gap: 11px; }
+.cm-steps {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: -2px 0 4px;
+}
+.cm-step {
+  width: 26px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.2s;
+}
+.cm-step.is-on { background: var(--em-grad); }
+
+.cm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 0;
+}
+.cm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 5px;
+  border-radius: 99px;
+  background: rgba(255, 122, 53, 0.14);
+  border: 1px solid var(--em-line-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cm-chip img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cm-chip button {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  color: var(--em-muted);
+  background: rgba(255, 255, 255, 0.1);
+}
+.cm-chip button:hover { color: var(--em-red); }
+.cm-results { max-height: 240px; overflow-y: auto; }
+.cm-add {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--em-grad);
+  color: #26100a;
+  flex: none;
+}
+.person[data-pick] { cursor: pointer; }
 
 /* ═══════════ ЗВОНОК ═══════════ */
 .msr-modal--call { display: none; }
