@@ -90,7 +90,7 @@ svg { display: block; }
 }
 
 .ml-brand { display: flex; align-items: center; gap: 12px; padding: 2px 6px 6px; }
-.ml-logo svg { width: 46px; height: 46px; filter: drop-shadow(0 8px 18px rgba(236, 59, 19, 0.35)); }
+.ml-logo svg, .ml-logo img { width: 46px; height: 46px; filter: drop-shadow(0 8px 18px rgba(236, 59, 19, 0.35)); }
 .ml-brand-txt { display: flex; flex-direction: column; line-height: 1.15; }
 .ml-brand-txt b { font-size: 22px; letter-spacing: -0.02em; }
 .ml-brand-txt small { color: var(--dim); font-size: 11.5px; margin-top: 2px; }
