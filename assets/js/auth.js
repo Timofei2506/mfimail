@@ -354,7 +354,7 @@ var Auth = (function () {
     /* Почта — соседний домен. Если локального Bearer нет, проверяем
        центральную сессию через одноразовый handoff, не показывая лишний вход. */
     if (/(^|\.)mfimail\.de5\.net$/i.test(location.hostname) && !token() &&
-        !/^\/(?:login|register|signup|auth|forgot|reset|verify)(?:\/|$)/.test(location.pathname)) {
+        !/^\/(?:login|register|signup|auth|forgot|reset|verify|id)(?:\/|$)/.test(location.pathname)) {
       var next = location.origin + location.pathname + location.search;
       location.replace('https://mfiserli.de5.net/auth/?to=mail&next=' + encodeURIComponent(next));
       return;
