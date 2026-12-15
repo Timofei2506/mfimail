@@ -1999,6 +1999,7 @@ textarea.field { resize: vertical; }
   border-radius: 11px;
   font-size: 13.5px;
   font-weight: 600;
+  text-align: left;
   transition: background 0.15s;
 }
 .um-menu-item:hover { background: rgba(255, 122, 53, 0.1); }
