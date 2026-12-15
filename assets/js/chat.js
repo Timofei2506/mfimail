@@ -625,7 +625,7 @@
     }
     arr.sort(function (a, b) {
       var ia = convInfo(a), ib = convInfo(b);
-      var pa = a.pinnedAt || 0, pb = b.pinnedAt || 0;
+      var pa = (a.conv && a.conv.pinnedAt) || 0, pb = (b.conv && b.conv.pinnedAt) || 0;
       if (pa !== pb) return pb - pa;
       var sa = ia.kind === 'dm' && ia.isSelf, sb = ib.kind === 'dm' && ib.isSelf;
       if (sa !== sb) return sa ? -1 : 1;
@@ -688,7 +688,7 @@
       var online = info.kind === 'dm' && !info.isSelf && info.presence && info.presence.online;
       html += '<button type="button" class="conv' + (st.active === c.id ? ' is-active' : '') + (u ? ' is-unread' : '') + (info.kind === 'dm' && info.isSelf ? ' is-self' : '') + '" data-conv="' + esc(c.id) + '"' + (st.active === c.id ? ' aria-current="true"' : '') + '>' +
         '<span class="conv-av conv-kind">' + av + (info.kind === 'dm' ? '' : kindBadge(info.kind)) + (online ? '<span class="dot-on" title="в сети" style="position:absolute;right:-2px;top:-2px"></span>' : '') + '</span>' +
-        '<span class="conv-main"><span class="conv-top"><b class="conv-name">' + esc(title) + (c.pinnedAt ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="opacity:.55;vertical-align:-1px;margin-left:5px"><path d="M9 4h6l-.8 5.2 2.8 2.8v1.5H7v-1.5l2.8-2.8L9 4zM12 13.5V20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</b><span class="conv-time">' + esc(time) + '</span></span>' +
+        '<span class="conv-main"><span class="conv-top"><b class="conv-name">' + esc(title) + ((c.conv && c.conv.pinnedAt) ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="opacity:.55;vertical-align:-1px;margin-left:5px"><path d="M9 4h6l-.8 5.2 2.8 2.8v1.5H7v-1.5l2.8-2.8L9 4zM12 13.5V20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</b><span class="conv-time">' + esc(time) + '</span></span>' +
         '<span class="conv-last">' + lastText + tick + '</span></span>' +
         '<span class="conv-unread">' + (u ? u : '') + '</span>' +
       '</button>';
