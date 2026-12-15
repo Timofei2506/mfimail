@@ -589,7 +589,7 @@
     var ini = initial(user.displayName || user.alias);
     avatar.textContent = avatar2.textContent = ini;
     $('ovId').textContent = user.id || '—';
-    $('ovSince').textContent = user.createdAt ? 'Пользователь с ' + fmtDate(user.createdAt, { month: 'long', year: 'numeric' }) : '—';
+    $('ovSince').textContent = user.createdAt ? 'Пользователь с ' + fmtDate(user.createdAt) : '—';
     if (nameForm) nameForm.elements.displayName.value = user.displayName || '';
 
     var ti = tokenInfo();
