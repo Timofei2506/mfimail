@@ -154,6 +154,7 @@
     btnReply: $('btnReply'), btnForward: $('btnForward'), btnMore: $('btnMore'),
     composeOverlay: $('composeOverlay'), composeTitle: $('composeTitle'), composeClose: $('composeClose'),
     cmTo: $('cmTo'), cmSubject: $('cmSubject'), cmText: $('cmText'), cmDraft: $('cmDraft'), cmSend: $('cmSend'), cmNote: $('cmNote'),
+    cmFrom: $('cmFrom'), cmFromWrap: $('cmFromWrap'),
     pop: $('popMenu'), toast: $('toast'),
   };
 
@@ -769,6 +770,33 @@
 
   /* ================= создание письма ================= */
   var draftEditingId = null;
+  /* выбор адреса отправителя: основной ящик или анонимная маска (только команда) */
+  var fromAliasesLoaded = false;
+  function fillFromSelect() {
+    if (!el.cmFrom || !el.cmFromWrap) return Promise.resolve();
+    if (fromAliasesLoaded) return Promise.resolve();
+    return Auth.call('me/aliases').then(function (d) {
+      if (!d || !d.isTeam) return;
+      var list = (d.aliases || []).filter(function (a) { return a.enabled !== false; });
+      if (!list.length) return;
+      el.cmFrom.innerHTML = '';
+      var main = document.createElement('option');
+      main.value = '';
+      main.textContent = 'Основной ящик (' + (state.address || '—') + ')';
+      el.cmFrom.appendChild(main);
+      list.forEach(function (a) {
+        var o = document.createElement('option');
+        o.value = a.alias;
+        o.textContent = a.alias + (a.label ? ' — ' + a.label : '');
+        el.cmFrom.appendChild(o);
+      });
+      el.cmFromWrap.hidden = false;
+      fromAliasesLoaded = true;
+    }).catch(function () {});
+  }
+  function fromNow() {
+    return (el.cmFrom && el.cmFrom.value) ? el.cmFrom.value : '';
+  }
   function openCompose(pref) {
     if (!state.canSend) { toast('Отправка писем недоступна для вашего аккаунта', true); return; }
     pref = pref || {};
@@ -777,8 +805,14 @@
     if (el.cmTo) el.cmTo.value = pref.to || '';
     if (el.cmSubject) el.cmSubject.value = pref.subject || '';
     if (el.cmText) el.cmText.value = pref.text || '';
+    if (el.cmFrom) el.cmFrom.value = '';
     if (el.cmNote) el.cmNote.textContent = 'Отправка с адреса ' + (state.address || '—');
     if (el.composeOverlay) el.composeOverlay.hidden = false;
+    fillFromSelect();
+    if (el.cmFrom) el.cmFrom.onchange = function () {
+      var v = fromNow();
+      if (el.cmNote) el.cmNote.textContent = 'Отправка с адреса ' + (v || state.address || '—');
+    };
     setTimeout(function () { (el.cmTo || {}).focus && el.cmTo.focus(); }, 30);
   }
   function closeCompose() {
@@ -815,9 +849,10 @@
     if (!text.trim()) { toast('Письмо пустое', true); return; }
     if (el.cmSend) el.cmSend.disabled = true;
     try {
-      await Auth.call('me/mail/send', { method: 'POST', body: { to: to, subject: subject, text: text } });
+      var fromA = fromNow();
+      await Auth.call('me/mail/send', { method: 'POST', body: { to: to, subject: subject, text: text, fromAlias: fromA || undefined } });
       var rec = {
-        id: 's' + Date.now(), local: true, from: { name: state.me && (state.me.name || state.me.login) || 'Я', address: state.address },
+        id: 's' + Date.now(), local: true, from: { name: state.me && (state.me.name || state.me.login) || 'Я', address: fromA || state.address },
         to: [{ address: to }], subject: subject, text: text, intro: String(text).slice(0, 120),
         createdAt: new Date().toISOString(), size: text.length * 2, hasAttachments: false,
       };
