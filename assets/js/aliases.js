@@ -145,6 +145,22 @@
         if (Auth.token()) load().catch(function () {});
       });
     }
+    /* пункт «Анонимность» в меню аккаунта — открывает настройки сразу у нужного блока */
+    var amb = $('aliasMenuBtn');
+    if (amb) amb.addEventListener('click', function () {
+      var menu = $('accountMenu');
+      if (menu) menu.hidden = true;
+      if (settingsBtn) settingsBtn.click();
+      setTimeout(function () {
+        var g = $('aliasGroup');
+        if (g) {
+          try { g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { g.scrollIntoView(); }
+          g.style.transition = 'background .5s';
+          g.style.background = 'rgba(255,91,36,.12)';
+          setTimeout(function () { g.style.background = ''; }, 1300);
+        }
+      }, 240);
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

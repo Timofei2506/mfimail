@@ -271,6 +271,9 @@ label.check input {
   display: grid;
   grid-template-columns: 272px minmax(0, 1fr);
   min-height: 100vh;
+  /* body центрирует как флекс (для экрана входа) — консоль должна занимать всю ширину */
+  width: 100%;
+  align-self: stretch;
 }
 
 /* --- сайдбар --- */
@@ -496,7 +499,7 @@ label.check input {
 .stat-strip span { color: var(--txt3); font: 600 12px/1.4 var(--font); }
 
 /* --- список данных (kv) --- */
-.kv { margin: 14px 0 0; display: grid; gap: 13px; }
+.kv { margin: 14px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
 .kv div {
   display: flex; justify-content: space-between; align-items: center;
   gap: 14px;
