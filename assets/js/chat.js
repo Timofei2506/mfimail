@@ -12,14 +12,13 @@
 
   var POLL_MS = 4000;
   var TYPING_EVERY_MS = 2500;
-  var EMOJI = ['😀', '👍', '👏', '🙏', '❤️', '🔥', '🎉', '👌', '😮', '😂', '🤝', '👋', '✅', '⏳', '💡', '🚀'];
+  var EMOJI = ['😀', '👍', '👏', '🙏', '❤️', '🔥', '🎉', '👌', '😮', '😂']; /* 🤝👋✅⏳💡🚀 вернутся после генерации иконок */
   /* ИИ-значки вместо эмодзи: каждый символ отображается картинкой
      /assets/img/emoji/<имя>.png (набор сгенерирован ИИ-генератором изображений) */
   var EMOJI_ICON = {
     '😀': 'grin', '👍': 'thumbs', '👏': 'clap', '🙏': 'pray',
     '❤️': 'heart', '❤': 'heart', '🔥': 'fire', '🎉': 'party',
-    '👌': 'ok', '😮': 'surprise', '😂': 'laugh', '🤝': 'shake',
-    '👋': 'wave', '✅': 'check', '⏳': 'hourglass', '💡': 'bulb', '🚀': 'rocket'
+    '👌': 'ok', '😮': 'surprise', '😂': 'laugh'
   };
   var EM_RE = new RegExp('(' + Object.keys(EMOJI_ICON).map(function (k) {
     return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -28,7 +27,7 @@
     return String(html == null ? '' : html).replace(EM_RE, function (c) {
       var name = EMOJI_ICON[c] || EMOJI_ICON[c.replace(/\uFE0F/g, '')];
       return name
-        ? '<img class="em-icn" src="/assets/img/emoji/' + name + '.png" alt="' + c + '" draggable="false">'
+        ? '<img class="em-icn" src="/assets/img/emoji/' + name + '.png" alt="' + c + '" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))">'
         : c;
     });
   }
