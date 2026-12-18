@@ -281,6 +281,22 @@
         <button class="btn-ghost danger" type="button" id="setLogout">Выйти</button>
       </div>
     </div>
+    <div class="set-group" id="aliasGroup">
+      <div class="set-title">Анонимность <span class="pro-badge">PRO</span></div>
+      <p class="set-note">Анонимный адрес прячет ваш настоящий ящик: письма на него приходят в «Входящие» с пометкой, а контрагент не видит, кто вы. Адрес можно выключить или удалить в любой момент — письма на него сразу перестанут приходить.</p>
+      <div id="aliasUpsell" hidden>
+        <p class="set-note">Функция доступна по подписке <b>MfiMail PRO</b>.</p>
+        <div class="set-actions">
+          <a class="btn-ghost" href="/pro/">О подписке</a>
+        </div>
+      </div>
+      <div id="aliasBox" hidden>
+        <div class="set-actions">
+          <button class="btn-ghost" type="button" id="aliasCreate">+ Новый адрес</button>
+        </div>
+        <div id="aliasList"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -289,5 +305,6 @@
 
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/inbox.js"></script>
+<script src="/assets/js/aliases.js"></script>
 </body>
 </html>

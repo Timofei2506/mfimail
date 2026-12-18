@@ -798,3 +798,17 @@ svg { display: block; }
   .ml-reader { min-height: 420px; }
   .ml-top { flex-wrap: wrap; }
 }
+
+/* ===== режим «Анонимность» (PRO) ===== */
+.pro-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,var(--acc,#ffb15c),#ff7a3c);color:#201005;font-size:10px;font-weight:800;letter-spacing:.12em;vertical-align:2px}
+.alias-row{margin-top:10px;padding:10px 12px;border:1px solid var(--line,#2a2a33);border-radius:12px;background:var(--panel,#141418)}
+.alias-row.off{opacity:.55}
+.alias-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.alias-addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--acc,#ffb15c);word-break:break-all}
+.alias-meta{margin-top:4px;color:var(--text-3,#7a7a84);font-size:11.5px}
+.alias-acts{display:flex;align-items:center;gap:10px;margin-top:8px}
+.alias-mini{border:1px solid var(--line,#2a2a33);background:transparent;color:var(--text-2,#a8a8b3);border-radius:8px;padding:5px 10px;font-size:11.5px;cursor:pointer}
+.alias-mini:hover{color:var(--text,#f2f2f5);border-color:#3a3a44}
+.alias-mini.danger{color:#ff6b6b;border-color:#4a2530}
+.alias-mini.danger:hover{border-color:#ff6b6b}
+#aliasList .set-note{margin-top:8px}
