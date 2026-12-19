@@ -197,7 +197,7 @@
   var PING_ROUNDS = 10;
   var STREAMS = 4;
 
-  var URL_MAIN = 'https://mfiserli.de5.net/api/health?cb=';
+  var URL_MAIN = 'https://chess.mfiserli.de5.net/?cb=';
   var URL_EDGE = '/api/speed-down?bytes=0&cb=';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -232,8 +232,9 @@
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
     var opts = { cache: 'no-store' };
     if (ctrl) opts.signal = ctrl.signal;
-    /* CORS-ответ /api/health читается из mfimail (заголовки уже есть) —
-       даже мгновенный отказ сервера даёт чистый RTT без запросов к БД */
+    /* шахматный поддомен — те же серверы MfiSerli в Германии,
+       без CORS/CORP ограничений: честный RTT и без ошибок в консоли */
+    if (url.indexOf('https://') === 0) opts.mode = 'no-cors';
     return fetch(url + Date.now() + '-' + Math.random().toString(36).slice(2), opts)
       .then(function () { if (timer) clearTimeout(timer); return performance.now() - t0; })
       .catch(function () { if (timer) clearTimeout(timer); return null; });
