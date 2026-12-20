@@ -7,6 +7,28 @@
       "has": [
         {
           "type": "host",
+          "value": "speed.mfiserli.de5.net"
+        }
+      ],
+      "destination": "/speed/",
+      "permanent": false
+    },
+    {
+      "source": "/speed/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "mfimail.de5.net"
+        }
+      ],
+      "destination": "https://speed.mfiserli.de5.net/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "mess.mfiserli.de5.net"
         }
       ],
