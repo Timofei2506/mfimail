@@ -25,6 +25,17 @@
       "permanent": true
     },
     {
+      "source": "/speed/",
+      "has": [
+        {
+          "type": "host",
+          "value": "mfimail.de5.net"
+        }
+      ],
+      "destination": "https://speed.mfiserli.de5.net/",
+      "permanent": true
+    },
+    {
       "source": "/speed/:path*",
       "has": [
         {
