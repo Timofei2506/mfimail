@@ -6,7 +6,12 @@
 <title>Тест скорости — MfiSerli</title>
 <meta name="description" content="Проверка скорости интернета: пинг, загрузка и выгрузка с честным выводом простыми словами. Часть экосистемы MfiSerli.">
 <meta name="theme-color" content="#0b0b0e">
-<meta name="robots" content="noindex">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Тест скорости интернета — MfiSerli">
+<meta property="og:description" content="Пинг, загрузка и выгрузка с честным выводом простыми словами. Замер до серверов MfiSerli и узла Vercel рядом с вами.">
+<meta property="og:url" content="https://mfimail.de5.net/speed/">
+<meta property="og:site_name" content="MfiSerli">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <style>
   :root{
@@ -89,7 +94,7 @@
 <body>
 <div class="wrap">
   <header>
-    <img src="/assets/img/logo.svg" alt="" width="26" height="26">
+    <a href="https://mfiserli.de5.net/" aria-label="На главный сайт MfiSerli"><img src="/assets/img/logo.svg" alt="" width="26" height="26"></a>
     <div class="brand">Mfi<span>Serli</span></div>
     <div class="tag">Тест скорости</div>
   </header>
@@ -113,7 +118,7 @@
       <button id="startBtn" type="button">Начать тест</button>
       <button id="stopBtn" type="button" class="ghost hidden">Остановить</button>
     </div>
-    <p class="hint" id="hint">Тест использует до ~130 МБ трафика — лучше по Wi-Fi</p>
+    <p class="hint" id="hint">Обычно уходит 30–150 МБ трафика, максимум — до 300 МБ. Лучше по Wi-Fi</p>
     <p class="err" id="err"></p>
   </div>
 
@@ -188,14 +193,19 @@
   'use strict';
 
   var CIRC = 565.5;            /* 2·π·90 */
-  var GAUGE_MAX = 500;         /* шкала шкалы */
-  var DL_LIMIT_MS = 5000;      /* длительность замера загрузки */
-  var DL_CAP_BYTES = 80e6;     /* потолок трафика загрузки */
-  var UL_LIMIT_MS = 4000;
-  var UL_CAP_BYTES = 40e6;
+  var GAUGE_STEPS = [100, 250, 500, 1000, 2000];
+  var DL_MIN_MS = 3000;        /* минимум замера загрузки */
+  var DL_LIMIT_MS = 8000;      /* максимум замера загрузки */
+  var DL_CAP_BYTES = 200e6;    /* предохранитель по трафику */
+  var DL_REQUEST = 16e6;       /* размер одного запроса (лимит API — 20 МБ) */
+  var UL_MIN_MS = 2000;
+  var UL_LIMIT_MS = 6000;
+  var UL_CAP_BYTES = 100e6;
   var UL_CHUNK = 3.5e6;
   var PING_ROUNDS = 10;
   var STREAMS = 4;
+  var UL_STREAMS = 3;
+  var SAMPLE_MS = 200;         /* период сэмплирования скорости */
 
   var URL_MAIN = 'https://chess.mfiserli.de5.net/?cb=';
   var URL_EDGE = '/api/speed-down?bytes=0&cb=';
@@ -208,8 +218,14 @@
   /* ---------- утилиты ---------- */
   function fmt1(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
   function fmtInt(x) { return String(Math.round(x)); }
+  var gaugeMax = 100;
   function setBar(mbps, color) {
-    var f = Math.sqrt(Math.max(0, mbps) / GAUGE_MAX);
+    var idx = GAUGE_STEPS.indexOf(gaugeMax);
+    if (idx < 0) idx = 0;
+    while (idx < GAUGE_STEPS.length - 1 && mbps > gaugeMax * 0.85) {
+      idx += 1; gaugeMax = GAUGE_STEPS[idx];
+    }
+    var f = Math.sqrt(Math.max(0, mbps) / gaugeMax);
     if (f > 1) f = 1;
     $('bar').style.strokeDashoffset = String(CIRC * (1 - f));
     if (color) $('bar').style.stroke = color;
@@ -271,18 +287,88 @@
     return { min: s[0], max: s[s.length - 1], avg: avg, jit: jit };
   }
 
+  /* ---------- сэмплер: честное измерение скорости ----------
+     Каждые 200 мс считаем байты за интервал; результат — лучшее
+     скользящее окно ~1 секунду (как в настоящих спид-тестах),
+     а не среднее по всему замеру, включая разгон соединения. */
+  function calcBestWindow(samples) {
+    var best = 0, start = 0, bytes = 0, span = 0;
+    for (var i = 0; i < samples.length; i++) {
+      bytes += samples[i].n; span += samples[i].dt;
+      while (start < i && span - samples[start].dt >= 1.05) {
+        bytes -= samples[start].n; span -= samples[start].dt; start += 1;
+      }
+      if (span >= 0.8) {
+        var sp = (bytes * 8) / span / 1e6;
+        if (sp > best) best = sp;
+      }
+    }
+    return best;
+  }
+  function lastWindowSpeed(samples) {
+    var bytes = 0, span = 0;
+    for (var i = samples.length - 1; i >= 0; i--) {
+      if (span > 0 && span + samples[i].dt > 1.2) break;
+      bytes += samples[i].n; span += samples[i].dt;
+      if (span >= 1.0) break;
+    }
+    return span >= 0.4 ? (bytes * 8) / span / 1e6 : 0;
+  }
+  function plateaued(samples, bestMbps) {
+    if (samples.length < 8) return false;
+    var recent = samples.slice(-8);
+    var span = 0, bytes = 0, speeds = [];
+    for (var i = 0; i < recent.length; i++) {
+      span += recent[i].dt; bytes += recent[i].n;
+      speeds.push(recent[i].dt > 0 ? recent[i].n / recent[i].dt : 0);
+    }
+    if (span < 1.2) return false;
+    if (bytes === 0) return true;               /* канал встал — выходим */
+    var mean = bytes / span;
+    var sq = 0;
+    for (var j = 0; j < speeds.length; j++) sq += (speeds[j] - mean) * (speeds[j] - mean);
+    var cv = Math.sqrt(sq / speeds.length) / (mean || 1);
+    var bestBps = (bestMbps * 1e6) / 8;
+    return cv < 0.2 && mean > bestBps * 0.75 && mean > 125000;
+  }
+  function makeMeter(onTick, onCheck) {
+    var t0 = performance.now(), lastT = t0, lastTotal = 0;
+    var total = 0, samples = [], best = 0, timer = null;
+    function tick() {
+      var t = performance.now();
+      var n = total - lastTotal; lastTotal = total;
+      var dt = (t - lastT) / 1000; lastT = t;
+      if (dt > 0) samples.push({ n: n, dt: dt });
+      best = calcBestWindow(samples);
+      if (onCheck) onCheck();
+      if (onTick) onTick(lastWindowSpeed(samples), best, total, t - t0);
+    }
+    return {
+      add: function (n) { total += n; usedBytes += n; },
+      start: function () { if (!timer) timer = setInterval(tick, SAMPLE_MS); },
+      stop: function () { if (timer) { clearInterval(timer); timer = null; } tick(); },
+      best: function () { return best; },
+      samples: samples,
+      total: function () { return total; },
+      elapsed: function () { return (performance.now() - t0) / 1000; },
+      stalled: function () { return plateaued(samples, best); }
+    };
+  }
+
   /* ---------- загрузка ---------- */
-  function dlStream(onBytes) {
-    var url = '/api/speed-down?bytes=8000000&cb=' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  function dlStream(meter, shouldStop) {
+    var url = '/api/speed-down?bytes=' + DL_REQUEST + '&cb=' + Date.now() + '-' + Math.random().toString(36).slice(2);
     return fetch(url, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('download failed');
-      if (!res.body || !res.body.getReader) return res.arrayBuffer().then(function (buf) { onBytes(buf.byteLength); });
+      if (!res.body || !res.body.getReader) {
+        return res.arrayBuffer().then(function (buf) { meter.add(buf.byteLength); });
+      }
       var reader = res.body.getReader();
       function pump() {
         return reader.read().then(function (r) {
           if (r.done) return;
-          onBytes(r.value.byteLength);
-          if (cancelled) { reader.cancel(); return; }
+          meter.add(r.value.byteLength);
+          if (shouldStop()) { reader.cancel(); return; }
           return pump();
         });
       }
@@ -291,34 +377,38 @@
   }
 
   function runDownload() {
-    var t0 = performance.now();
-    var total = 0, stop = false;
-    var speed = 0;
-    var timer = setInterval(function () {
-      var el = (performance.now() - t0) / 1000;
-      if (el > 0.4) {
-        speed = (total * 8) / el / 1e6;
-        setVal(fmt1(speed), 'Мбит/с');
-        setBar(speed);
-      }
-    }, 120);
-
+    var stop = false;
+    var meter = makeMeter(
+      function (cur) { setVal(fmt1(cur), 'Мбит/с'); setBar(cur); },
+      null
+    );
+    function shouldStop() {
+      var el = meter.elapsed() * 1000;
+      if (cancelled || el >= DL_LIMIT_MS || meter.total() >= DL_CAP_BYTES) return true;
+      if (el >= DL_MIN_MS && meter.stalled()) return true;
+      return false;
+    }
     function worker() {
-      if (stop) return Promise.resolve();
-      var el = performance.now() - t0;
-      if (el > DL_LIMIT_MS || total >= DL_CAP_BYTES || cancelled) { stop = true; return Promise.resolve(); }
-      return dlStream(function (n) { total += n; usedBytes += n; })
+      if (stop || shouldStop()) { stop = true; return Promise.resolve(); }
+      return dlStream(meter, shouldStop)
         .catch(function () { stop = true; })
         .then(worker);
     }
-
+    meter.start();
     var workers = [];
-    for (var i = 0; i < STREAMS; i++) workers.push(worker());
+    for (var i = 0; i < STREAMS; i++) {
+      /* потоки стартуют со сдвигом — агрегат не «прыгает» синхронными паузами */
+      workers.push((function (d) {
+        return new Promise(function (res) { setTimeout(res, d); }).then(worker);
+      })(i * 150));
+    }
     return Promise.all(workers).then(function () {
-      clearInterval(timer);
-      var el = (performance.now() - t0) / 1000;
-      var mbps = el > 0.05 ? (total * 8) / el / 1e6 : 0;
-      return { mbps: mbps, bytes: total, seconds: el };
+      meter.stop();
+      var el = meter.elapsed();
+      var best = meter.best();
+      var avg = el > 0.05 ? (meter.total() * 8) / el / 1e6 : 0;
+      var mbps = best > 0 ? best : avg;
+      return { mbps: mbps, bytes: meter.total(), seconds: el };
     });
   }
 
@@ -326,40 +416,64 @@
   function runUpload() {
     var chunk = new Uint8Array(UL_CHUNK);
     chunk.fill(171); /* тело не сжимается на стороне сервера — замер честный */
-    var t0 = performance.now();
-    var total = 0, stop = false;
-    var timer = setInterval(function () {
-      var el = (performance.now() - t0) / 1000;
-      if (el > 0.4 && total > 0) {
-        var sp = (total * 8) / el / 1e6;
-        setVal(fmt1(sp), 'Мбит/с');
-        setBar(sp, '#6f9cff');
-      }
-    }, 120);
-
+    var stop = false;
+    var active = [];
+    var meter = makeMeter(
+      function (cur) { setVal(fmt1(cur), 'Мбит/с'); setBar(cur, '#6f9cff'); },
+      function () { if (shouldStop()) active.forEach(function (x) { try { x.abort(); } catch (e) {} }); }
+    );
+    function shouldStop() {
+      var el = meter.elapsed() * 1000;
+      if (cancelled || el >= UL_LIMIT_MS || meter.total() >= UL_CAP_BYTES) return true;
+      if (el >= UL_MIN_MS && meter.stalled()) return true;
+      return false;
+    }
     function one() {
-      return fetch('/api/speed-up?cb=' + Date.now(), {
-        method: 'POST',
-        body: chunk,
-        headers: { 'Content-Type': 'text/plain' },
-        cache: 'no-store'
-      }).then(function (r) {
-        if (!r.ok) throw new Error('upload failed');
-        total += chunk.length;
-        usedBytes += chunk.length;
+      return new Promise(function (resolve, reject) {
+        if (shouldStop()) { resolve(); return; }
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/speed-up?cb=' + Date.now() + '-' + Math.random().toString(36).slice(2));
+        xhr.setRequestHeader('Content-Type', 'text/plain');
+        var sent = 0;
+        /* прогресс считает байты по мере отправки — окно скорости честное */
+        xhr.upload.onprogress = function (e) {
+          if (e.loaded > sent) { meter.add(e.loaded - sent); sent = e.loaded; }
+        };
+        xhr.onload = function () {
+          var i = active.indexOf(xhr); if (i >= 0) active.splice(i, 1);
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error('upload failed'));
+        };
+        xhr.onerror = function () {
+          var i = active.indexOf(xhr); if (i >= 0) active.splice(i, 1);
+          reject(new Error('upload failed'));
+        };
+        xhr.onabort = function () {
+          var i = active.indexOf(xhr); if (i >= 0) active.splice(i, 1);
+          resolve(); /* время вышло — отправленные байты уже учтены */
+        };
+        active.push(xhr);
+        xhr.send(chunk);
       });
     }
-    function loop() {
-      if (stop) return Promise.resolve();
-      var el = performance.now() - t0;
-      if (el > UL_LIMIT_MS || total >= UL_CAP_BYTES || cancelled) { stop = true; return Promise.resolve(); }
-      return one().catch(function () { stop = true; }).then(loop);
+    function worker() {
+      if (stop || shouldStop()) { stop = true; return Promise.resolve(); }
+      return one().catch(function () { stop = true; }).then(worker);
     }
-    return loop().then(function () {
-      clearInterval(timer);
-      var el = (performance.now() - t0) / 1000;
-      var mbps = el > 0.05 ? (total * 8) / el / 1e6 : 0;
-      return { mbps: mbps, bytes: total, seconds: el };
+    meter.start();
+    var workers = [];
+    for (var i = 0; i < UL_STREAMS; i++) {
+      workers.push((function (d) {
+        return new Promise(function (res) { setTimeout(res, d); }).then(worker);
+      })(i * 120));
+    }
+    return Promise.all(workers).then(function () {
+      meter.stop();
+      var el = meter.elapsed();
+      var best = meter.best();
+      var avg = el > 0.05 ? (meter.total() * 8) / el / 1e6 : 0;
+      var mbps = best > 0 ? best : avg;
+      return { mbps: mbps, bytes: meter.total(), seconds: el };
     });
   }
 
@@ -379,15 +493,17 @@
     if (m < 5) return { title: 'Медленно', text: 'Соцсети и музыка работают, но видео будет постоянно подтормаживать.', level: 'bad' };
     if (m < 15) return { title: 'Средне', text: 'Смотреть видео в хорошем качестве можно, но сразу несколько устройств — нет.', level: 'warn' };
     if (m < 50) return { title: 'Хорошо', text: 'HD-видео и любые сайты без задержек, фильмы скачиваются быстро.', level: 'good' };
-    if (m < 150) return { title: 'Отлично', text: 'Видео в4K, быстрые загрузки и вся экосистема MfiSerli — мгновенно.', level: 'good' };
-    return { title: 'Великолепно', text: 'Скорость на пределе домашнего интернета: всё открывается и скачивается мгновенно.', level: 'good' };
+    if (m < 150) return { title: 'Отлично', text: 'Видео в 4K, быстрые загрузки и вся экосистема MfiSerli — мгновенно.', level: 'good' };
+    if (m < 500) return { title: 'Великолепно', text: 'Скорость на пределе домашнего интернета: всё открывается и скачивается мгновенно.', level: 'good' };
+    return { title: 'Оптоволокно', text: 'Предельная скорость: огромные файлы скачиваются за секунды.', level: 'good' };
   }
   function upWords(m) {
     if (m === null) return { title: 'Не измерено', text: 'Не удалось проверить выгрузку.', level: 'bad' };
     if (m < 1) return { title: 'Очень медленно', text: 'Отправка фото и файлов будет занимать минуты, стриминг невозможен.', level: 'bad' };
     if (m < 5) return { title: 'Медленно', text: 'Фото и короткие видео отправляются с задержкой.', level: 'warn' };
     if (m < 20) return { title: 'Нормально', text: 'Файлы и видео уходят быстро, видеозвонки в HD работают.', level: 'good' };
-    return { title: 'Быстро', text: 'Большие файлы уходят мгновенно, можно стримить и работать с облаком.', level: 'good' };
+    if (m < 100) return { title: 'Быстро', text: 'Большие файлы уходят мгновенно, можно стримить и работать с облаком.', level: 'good' };
+    return { title: 'Мгновенно', text: 'Стриминг, облако и любые файлы уходят без задержек.', level: 'good' };
   }
   function timeFor(mbps, gb) {
     if (!mbps || mbps <= 0) return '—';
@@ -403,12 +519,14 @@
     else if (down < 5 || up < 1) { lvl = 'bad'; title = 'Слабый интернет'; }
     else if (down < 15 || up < 3) { lvl = 'warn'; title = 'Средний интернет'; }
     else if (down < 50) { lvl = 'good'; title = 'Хороший интернет'; }
-    else { lvl = 'good', title = 'Отличный интернет'; }
+    else if (down < 300) { lvl = 'good'; title = 'Отличный интернет'; }
+    else { lvl = 'good'; title = 'Максимальный интернет'; }
     /* очень высокая задержка сама по себе не делает интернет «слабым»,
        но понижает оценку на ступень */
-    if (ping !== null && ping > 150 && (title === 'Отличный интернет' || title === 'Хороший интернет')) {
-      title = title === 'Отличный интернет' ? 'Хороший интернет' : 'Средний интернет';
-      lvl = title === 'Средний интернет' ? 'warn' : lvl;
+    if (ping !== null && ping > 150) {
+      if (title === 'Максимальный интернет') title = 'Отличный интернет';
+      else if (title === 'Отличный интернет') title = 'Хороший интернет';
+      else if (title === 'Хороший интернет') { title = 'Средний интернет'; lvl = 'warn'; }
     }
 
     var color = lvl === 'good' ? 'var(--good)' : lvl === 'warn' ? 'var(--warn)' : 'var(--bad)';
@@ -417,8 +535,9 @@
     var text;
     if (lvl === 'bad') text = 'Сейчас соединение слабое: страницы открываются, но с задержкой, а видео может останавливаться. Подробности ниже — что именно не так.';
     else if (lvl === 'warn') text = 'Для повседневных задач хватает: сайты, музыка и видео работают. Но на нескольких устройствах одновременно или в играх может ощущаться нехватка скорости.';
-    else if (down < 150) text = 'Всё летает: сайты, видео в4K, игры и видеозвонки — без ограничений. Устройств в доме может быть много, им хватит.';
-    else text = 'Это практически максимум: что быстрее — бывает только на оптоволокне рядом с сервером. Любые задачи открываются мгновенно.';
+    else if (down < 150) text = 'Всё летает: сайты, видео в 4K, игры и видеозвонки — без ограничений. Устройств в доме может быть много, им хватит.';
+    else if (down < 500) text = 'Это практически максимум: что быстрее — бывает только на оптоволокне рядом с сервером. Любые задачи открываются мгновенно.';
+    else text = 'Скорость домашнего оптоволокна: огромные файлы скачиваются за секунды, всё остальное — мгновенно.';
     if (ping !== null && ping > 150) text += ' Но задержка очень высокая — для игр и звонков это важнее скорости.';
     else if (ping !== null && ping > 80) text += ' Задержка выше обычного: на сайтах незаметно, в быстрых играх — ощутимо.';
     $('vText').textContent = text;
@@ -462,7 +581,7 @@
       if (conn.saveData) parts.push('экономия трафика включена');
       $('dNet').textContent = parts.join(' · ') || 'неизвестно';
       if (conn.saveData || conn.type === 'cellular') {
-        $('hint').textContent = 'Включена экономия трафика или мобильная сеть — тест использует до ~120 МБ.';
+        $('hint').textContent = 'Включена экономия трафика или мобильная сеть — тест может увести до 300 МБ.';
       }
     } else {
       $('dNet').textContent = 'браузер не сообщает';
@@ -560,6 +679,7 @@
     stopBtn.classList.remove('hidden');
     $('results').classList.add('hidden');
     setVal('…', '');
+    gaugeMax = 100;
     setBar(0);
 
     var mainStats = null, edgeStats = null, down = null, up = null;
@@ -623,6 +743,7 @@
 
       verdict(down, up, pingAvg);
       fillDetails(down, up, mainStats);
+      if (down === null && up === null) fail('Не удалось измерить скорость — проверьте соединение и повторите тест.');
 
       if (!partial && !cancelled && down !== null) {
         saveHist({ t: Date.now(), down: Math.round(down * 10) / 10, up: up === null ? 0 : Math.round(up * 10) / 10, ping: pingAvg === null ? 0 : Math.round(pingAvg) });
@@ -642,7 +763,7 @@
   /* стартовая подсказка про трафик */
   var conn0 = navigator.connection;
   if (conn0 && (conn0.type === 'cellular' || conn0.saveData)) {
-    $('hint').textContent = 'Похоже, мобильная сеть: тест использует до ~130 МБ трафика. Лучше подключитесь к Wi-Fi.';
+    $('hint').textContent = 'Похоже, мобильная сеть: тест может увести до 300 МБ трафика. Лучше подключитесь к Wi-Fi.';
   }
   drawHist();
 })();
