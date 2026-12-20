@@ -750,7 +750,7 @@
       }
       drawHist();
       $('results').classList.remove('hidden');
-      if (down !== null) { setVal(fmt1(down), 'Мбит/с'); setBar(down); }
+      if (down !== null) { setVal(fmt1(down), 'Мбит/с'); setBar(down, 'var(--gold)'); }
       $('gStage').textContent = partial && cancelled ? 'остановлено — результат частичный' : 'готово';
       if (partial && !cancelled) fail('Тест прервался — показаны частичные результаты.');
       $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
