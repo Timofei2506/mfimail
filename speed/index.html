@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тест скорости — MfiSerli</title>
-<meta name="description" content="Проверка скорости интернета: пинг, загрузка и выгрузка с честным выводом простыми словами. Часть экосистемы MfiSerli.">
+<meta name="description" content="Проверка скорости интернета простыми словами: как быстро открываются сайты, скачиваются фильмы и отправляются файлы.">
 <meta name="theme-color" content="#0b0b0e">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Тест скорости интернета — MfiSerli">
-<meta property="og:description" content="Пинг, загрузка и выгрузка с честным выводом простыми словами. Замер до серверов MfiSerli и узла Vercel рядом с вами.">
+<meta property="og:description" content="Проверка скорости интернета простыми словами: как быстро открываются сайты, скачиваются фильмы и отправляются файлы.">
 <meta property="og:url" content="https://mfimail.de5.net/speed/">
 <meta property="og:site_name" content="MfiSerli">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -100,7 +100,7 @@
   </header>
 
   <h1>Какой у вас интернет?</h1>
-  <p class="lead">Пинг, загрузка и выгрузка — и честный вывод простыми словами.<br>Замер идёт до серверов MfiSerli и узла Vercel рядом с вами.</p>
+  <p class="lead">Одна кнопка — и вы узнаете, какой у вас интернет.<br>И сразу объясним результат простыми словами.</p>
 
   <div class="gauge-box">
     <div class="gauge">
@@ -118,31 +118,31 @@
       <button id="startBtn" type="button">Начать тест</button>
       <button id="stopBtn" type="button" class="ghost hidden">Остановить</button>
     </div>
-    <p class="hint" id="hint">Обычно уходит 30–150 МБ трафика, максимум — до 300 МБ. Лучше по Wi-Fi</p>
+    <p class="hint" id="hint">Тест тратит до 300 МБ трафика (обычно меньше) — лучше подключиться к Wi-Fi</p>
     <p class="err" id="err"></p>
   </div>
 
   <div class="stages" id="stages">
-    <div class="st" data-s="ping">1 · Задержка</div>
-    <div class="st" data-s="down">2 · Загрузка</div>
-    <div class="st" data-s="up">3 · Выгрузка</div>
+    <div class="st" data-s="ping">1 · Связь</div>
+    <div class="st" data-s="down">2 · Скачивание</div>
+    <div class="st" data-s="up">3 · Отправка</div>
     <div class="st" data-s="done">4 · Итог</div>
   </div>
 
   <div id="results" class="hidden">
     <div class="cards">
       <div class="card">
-        <div class="k">Задержка (пинг)</div>
+        <div class="k">Как быстро интернет отвечает</div>
         <div class="v" id="rPing">—<small>мс</small></div>
         <div class="q" id="qPing"></div>
       </div>
       <div class="card">
-        <div class="k">Загрузка — смотрите, скачиваете</div>
+        <div class="k">Скорость скачивания</div>
         <div class="v" id="rDown">—<small>Мбит/с</small></div>
         <div class="q" id="qDown"></div>
       </div>
       <div class="card">
-        <div class="k">Выгрузка — отправляете файлы</div>
+        <div class="k">Скорость отправки</div>
         <div class="v" id="rUp">—<small>Мбит/с</small></div>
         <div class="q" id="qUp"></div>
       </div>
@@ -154,19 +154,16 @@
       <ul id="vFacts"></ul>
     </div>
 
-    <details open>
-      <summary>Подробные результаты</summary>
+    <details>
+      <summary>Подробнее обо всех цифрах</summary>
       <div class="grid">
-        <div class="row"><span>Пинг до серверов MfiSerli</span><b id="dMain">—</b></div>
-        <div class="row"><span>Пинг до узла Vercel</span><b id="dEdge">—</b></div>
-        <div class="row"><span>Джиттер (неровность канала)</span><b id="dJit">—</b></div>
-        <div class="row"><span>Потери при пинге</span><b id="dLoss">—</b></div>
+        <div class="row"><span>Основной сервер (Германия)</span><b id="dMain">—</b></div>
+        <div class="row"><span>Сколько раз сервер не ответил</span><b id="dLoss">—</b></div>
         <div class="row"><span>Ваш IP</span><b id="dIp">—</b></div>
         <div class="row"><span>Провайдер</span><b id="dIsp">—</b></div>
         <div class="row"><span>Город</span><b id="dCity">—</b></div>
-        <div class="row"><span>Сеть</span><b id="dNet">—</b></div>
-        <div class="row"><span>Открытие страницы (TTFB)</span><b id="dTtfb">—</b></div>
-        <div class="row"><span>DNS + соединение</span><b id="dDns">—</b></div>
+        <div class="row"><span>Тип интернета</span><b id="dNet">—</b></div>
+        <div class="row"><span>Как быстро открылась страница</span><b id="dTtfb">—</b></div>
         <div class="row"><span>Дата теста</span><b id="dTime">—</b></div>
         <div class="row"><span>Потрачено трафика</span><b id="dData">—</b></div>
       </div>
@@ -176,15 +173,15 @@
       <h3>Последние тесты</h3>
       <canvas id="hist" width="800" height="130"></canvas>
       <div class="legend">
-        <span><i style="background:#e0b566"></i>загрузка</span>
-        <span><i style="background:#6f9cff"></i>выгрузка</span>
+        <span><i style="background:#e0b566"></i>скачивание</span>
+        <span><i style="background:#6f9cff"></i>отправка</span>
       </div>
     </div>
   </div>
 
   <footer>
-    Скорость зависит от Wi-Fi, загрузки сети и расстояния до сервера.<br>
-    Замер выполняется в вашем браузере. Данные теста никуда не отправляются — история хранится только на этом устройстве.
+    Скорость зависит от Wi-Fi и загрузки сети.<br>
+    Тест работает прямо в браузере: результаты никуда не отправляются, история хранится только на вашем устройстве.
   </footer>
 </div>
 
@@ -232,7 +229,7 @@
   }
   function setVal(v, unit) { $('gVal').textContent = v; if (unit !== undefined) $('gUnit').textContent = unit; }
   function stage(name) {
-    $('gStage').textContent = ({ ping: 'измеряем задержку…', down: 'замеряем загрузку…', up: 'замеряем выгрузку…', done: 'готово' })[name] || '';
+    $('gStage').textContent = ({ ping: 'проверяем связь…', down: 'проверяем скачивание…', up: 'проверяем отправку…', done: 'готово' })[name] || '';
     var order = ['ping', 'down', 'up', 'done'], hit = order.indexOf(name);
     Array.prototype.forEach.call(document.querySelectorAll('.st'), function (el, i) {
       el.classList.toggle('on', i === hit);
@@ -484,26 +481,26 @@
     if (ms < 40) return { title: 'Отлично', text: 'Задержка низкая: игры, звонки и общение будут комфортными.', level: 'good' };
     if (ms < 60) return { title: 'Хорошо', text: 'В шутерах и звонках почти незаметно, сайты открываются мгновенно.', level: 'good' };
     if (ms < 100) return { title: 'Нормально', text: 'Для фильмов и сайтов хорошо; в быстрых играх задержка слегка заметна.', level: 'warn' };
-    if (ms < 200) return { title: 'Высокая', text: 'Ответы серверов приходят медленно: видеозвонки и игры могут лагать.', level: 'bad' };
-    return { title: 'Очень высокая', text: 'Почти всё ощутимо с задержкой: тяжело играть, звонки могут обрываться.', level: 'bad' };
+    if (ms < 200) return { title: 'Высокая', text: 'Всё открывается с паузой: видеозвонки и игры могут лагать.', level: 'bad' };
+    return { title: 'Очень высокая', text: 'Почти всё с большой паузой: тяжело играть, звонки могут обрываться.', level: 'bad' };
   }
   function downWords(m) {
     if (m === null) return { title: 'Не измерено', text: 'Не удалось проверить загрузку.', level: 'bad' };
     if (m < 1) return { title: 'Критически медленно', text: 'Хватит только на текст и мессенджеры. Сайты будут открываться долго.', level: 'bad' };
     if (m < 5) return { title: 'Медленно', text: 'Соцсети и музыка работают, но видео будет постоянно подтормаживать.', level: 'bad' };
     if (m < 15) return { title: 'Средне', text: 'Смотреть видео в хорошем качестве можно, но сразу несколько устройств — нет.', level: 'warn' };
-    if (m < 50) return { title: 'Хорошо', text: 'HD-видео и любые сайты без задержек, фильмы скачиваются быстро.', level: 'good' };
-    if (m < 150) return { title: 'Отлично', text: 'Видео в 4K, быстрые загрузки и вся экосистема MfiSerli — мгновенно.', level: 'good' };
-    if (m < 500) return { title: 'Великолепно', text: 'Скорость на пределе домашнего интернета: всё открывается и скачивается мгновенно.', level: 'good' };
-    return { title: 'Оптоволокно', text: 'Предельная скорость: огромные файлы скачиваются за секунды.', level: 'good' };
+    if (m < 50) return { title: 'Хорошо', text: 'Видео в HD и любые сайты без проблем, фильмы скачиваются быстро.', level: 'good' };
+    if (m < 150) return { title: 'Отлично', text: 'Видео в 4K, фильмы и игры скачиваются мгновенно.', level: 'good' };
+    if (m < 500) return { title: 'Великолепно', text: 'Всё скачивается мгновенно, даже огромные файлы.', level: 'good' };
+    return { title: 'Максимально', text: 'Максимальная скорость: огромные файлы скачиваются за секунды.', level: 'good' };
   }
   function upWords(m) {
     if (m === null) return { title: 'Не измерено', text: 'Не удалось проверить выгрузку.', level: 'bad' };
-    if (m < 1) return { title: 'Очень медленно', text: 'Отправка фото и файлов будет занимать минуты, стриминг невозможен.', level: 'bad' };
+    if (m < 1) return { title: 'Очень медленно', text: 'Отправка фото и файлов будет занимать минуты.', level: 'bad' };
     if (m < 5) return { title: 'Медленно', text: 'Фото и короткие видео отправляются с задержкой.', level: 'warn' };
     if (m < 20) return { title: 'Нормально', text: 'Файлы и видео уходят быстро, видеозвонки в HD работают.', level: 'good' };
-    if (m < 100) return { title: 'Быстро', text: 'Большие файлы уходят мгновенно, можно стримить и работать с облаком.', level: 'good' };
-    return { title: 'Мгновенно', text: 'Стриминг, облако и любые файлы уходят без задержек.', level: 'good' };
+    if (m < 100) return { title: 'Быстро', text: 'Большие файлы уходят без проблем.', level: 'good' };
+    return { title: 'Мгновенно', text: 'Любые файлы уходят моментально.', level: 'good' };
   }
   function timeFor(mbps, gb) {
     if (!mbps || mbps <= 0) return '—';
@@ -536,26 +533,26 @@
     if (lvl === 'bad') text = 'Сейчас соединение слабое: страницы открываются, но с задержкой, а видео может останавливаться. Подробности ниже — что именно не так.';
     else if (lvl === 'warn') text = 'Для повседневных задач хватает: сайты, музыка и видео работают. Но на нескольких устройствах одновременно или в играх может ощущаться нехватка скорости.';
     else if (down < 150) text = 'Всё летает: сайты, видео в 4K, игры и видеозвонки — без ограничений. Устройств в доме может быть много, им хватит.';
-    else if (down < 500) text = 'Это практически максимум: что быстрее — бывает только на оптоволокне рядом с сервером. Любые задачи открываются мгновенно.';
-    else text = 'Скорость домашнего оптоволокна: огромные файлы скачиваются за секунды, всё остальное — мгновенно.';
+    else if (down < 500) text = 'Это очень быстро: всё открывается и скачивается мгновенно. Хватит на любые задачи и любое количество устройств.';
+    else text = 'Максимально быстро: огромные файлы скачиваются за секунды, всё остальное — мгновенно.';
     if (ping !== null && ping > 150) text += ' Но задержка очень высокая — для игр и звонков это важнее скорости.';
     else if (ping !== null && ping > 80) text += ' Задержка выше обычного: на сайтах незаметно, в быстрых играх — ощутимо.';
     $('vText').textContent = text;
 
     var facts = [];
     if (down !== null) {
-      facts.push('Фильм на 2 ГБ скачается за ' + timeFor(down, 2) + ' при ' + fmt1(down) + ' Мбит/с.');
-      if (down >= 25) facts.push('Смотреть видео в 4K (нужно от 25 Мбит/с) — спокойно.');
-      else if (down >= 5) facts.push('Для HD-видео (нужно 5 Мбит/с) — хватает с запасом.');
-      else facts.push('Для HD-видео нужно от 5 Мбит/с — сейчас не хватает.');
+      facts.push('Полный фильм (2 ГБ) скачается за ' + timeFor(down, 2) + '.');
+      if (down >= 25) facts.push('Видео в 4K — спокойно.');
+      else if (down >= 5) facts.push('Видео в HD — с запасом.');
+      else facts.push('Для HD-видео пока не хватает скорости.');
     }
     if (ping !== null) {
-      if (ping < 40) facts.push('Задержка ' + fmtInt(ping) + ' мс — в игры и видеозвонки можно спокойно.');
-      else facts.push('Задержка ' + fmtInt(ping) + ' мс — в шутерах и звонках будет заметна.');
+      if (ping < 40) facts.push('Интернет отвечает за ' + fmtInt(ping) + ' мс — игры и звонки без проблем.');
+      else facts.push('Интернет отвечает за ' + fmtInt(ping) + ' мс — в шутерах и звонках будет заметно.');
     }
     if (up !== null) {
-      if (up >= 5) facts.push('Отправка видео и файлов (' + fmt1(up) + ' Мбит/с) — быстрая.');
-      else facts.push('Выгрузка ' + fmt1(up) + ' Мбит/с — большие файлы уходят медленно.');
+      if (up >= 5) facts.push('Отправлять файлы и видео — быстро.');
+      else facts.push('Отправлять большие файлы — медленно.');
     }
     $('vFacts').innerHTML = facts.map(function (f) { return '<li>' + f + '</li>'; }).join('');
   }
@@ -567,21 +564,23 @@
       var ttfb = nav.responseStart - nav.requestStart;
       var dns = (nav.domainLookupEnd - nav.domainLookupStart) + (nav.connectEnd - nav.connectStart);
       $('dTtfb').textContent = ttfb >= 0 ? fmtInt(ttfb) + ' мс' : '—';
-      $('dDns').textContent = dns >= 0 ? fmtInt(dns) + ' мс' : '—';
+      var dnsEl = $('dDns');
+      if (dnsEl) dnsEl.textContent = dns >= 0 ? fmtInt(dns) + ' мс' : '—';
     }
     $('dTime').textContent = new Date().toLocaleString('ru-RU');
     $('dData').textContent = fmt1(usedBytes / 1e6) + ' МБ';
 
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (conn) {
+      var typeNames = { wifi: 'Wi-Fi', cellular: 'Мобильная сеть', ethernet: 'Кабель', none: 'неизвестно' };
       var parts = [];
-      if (conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
-      if (conn.downlink) parts.push('≈' + fmt1(conn.downlink) + ' Мбит/с по оценке браузера');
-      if (conn.type) parts.push(conn.type);
-      if (conn.saveData) parts.push('экономия трафика включена');
-      $('dNet').textContent = parts.join(' · ') || 'неизвестно';
+      if (conn.type && typeNames[conn.type]) parts.push(typeNames[conn.type]);
+      else if (conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
+      if (conn.type === 'cellular' && conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
+      if (conn.saveData) parts.push('экономия трафика');
+      $('dNet').textContent = parts.join(', ') || 'неизвестно';
       if (conn.saveData || conn.type === 'cellular') {
-        $('hint').textContent = 'Включена экономия трафика или мобильная сеть — тест может увести до 300 МБ.';
+        $('hint').textContent = 'Вы в мобильной сети — тест может потратить до 300 МБ. Лучше подключитесь к Wi-Fi.';
       }
     } else {
       $('dNet').textContent = 'браузер не сообщает';
@@ -609,8 +608,9 @@
       });
 
     if (mainStats) {
-      $('dMain').textContent = fmtInt(mainStats.avg) + ' мс (min ' + fmtInt(mainStats.min) + ' / max ' + fmtInt(mainStats.max) + ')';
-      $('dJit').textContent = fmtInt(mainStats.jit) + ' мс';
+      $('dMain').textContent = fmtInt(mainStats.avg) + ' мс (от ' + fmtInt(mainStats.min) + ' до ' + fmtInt(mainStats.max) + ')';
+      var jitEl = $('dJit');
+      if (jitEl) jitEl.textContent = fmtInt(mainStats.jit) + ' мс';
     }
   }
 
@@ -689,7 +689,8 @@
       .then(function (p) {
         mainStats = stats(p.main);
         edgeStats = stats(p.edge);
-        if (edgeStats) $('dEdge').textContent = fmtInt(edgeStats.avg) + ' мс (min ' + fmtInt(edgeStats.min) + ' / max ' + fmtInt(edgeStats.max) + ')';
+        var edgeEl = $('dEdge');
+        if (edgeStats && edgeEl) edgeEl.textContent = fmtInt(edgeStats.avg) + ' мс (от ' + fmtInt(edgeStats.min) + ' до ' + fmtInt(edgeStats.max) + ')';
         var losses = PING_ROUNDS - p.edge.length;
         $('dLoss').textContent = losses + ' из ' + PING_ROUNDS;
         if (cancelled) throw new Error('cancelled');
@@ -763,7 +764,7 @@
   /* стартовая подсказка про трафик */
   var conn0 = navigator.connection;
   if (conn0 && (conn0.type === 'cellular' || conn0.saveData)) {
-    $('hint').textContent = 'Похоже, мобильная сеть: тест может увести до 300 МБ трафика. Лучше подключитесь к Wi-Fi.';
+    $('hint').textContent = 'Вы в мобильной сети — тест может потратить до 300 МБ. Лучше подключитесь к Wi-Fi.';
   }
   drawHist();
 })();
