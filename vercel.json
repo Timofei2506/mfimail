@@ -8,12 +8,17 @@
       "permanent": false
     },
     {
-      "source": "/docs/:path*",
-      "destination": "https://mfiserli.de5.net/docs/:path*",
+      "source": "/docs/(.*)",
+      "destination": "https://mfiserli.de5.net/docs/$1",
       "permanent": false
     },
     {
       "source": "/video",
+      "destination": "https://mfiserli.de5.net/video/",
+      "permanent": false
+    },
+    {
+      "source": "/video/",
       "destination": "https://mfiserli.de5.net/video/",
       "permanent": false
     },
