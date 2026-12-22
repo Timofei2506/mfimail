@@ -722,7 +722,7 @@ textarea.field { resize: vertical; }
   border-radius: 14px;
   font-size: 16px;
 }
-.th-who { min-width: 0; }
+.th-who { flex: 1; min-width: 0; }
 .th-name {
   display: flex;
   align-items: center;
@@ -733,7 +733,13 @@ textarea.field { resize: vertical; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.th-status { font-size: 12px; color: var(--em-muted); }
+.th-status {
+  font-size: 12px;
+  color: var(--em-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .th-status.is-typing { color: var(--em-accent); }
 .th-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .th-back { display: none; }
@@ -1054,10 +1060,11 @@ textarea.field { resize: vertical; }
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
-  width: 300px;
+  width: 332px;
+  max-width: calc(100vw - 24px);
   padding: 9px;
   border-radius: 15px;
-  background: var(--em-panel2);
+  background: #1f1116;
   border: 1px solid var(--em-line-strong);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
 }
@@ -1065,22 +1072,13 @@ textarea.field { resize: vertical; }
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  font-size: 19px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 22px;
+  line-height: 1;
   display: grid;
   place-items: center;
 }
 .tc-emoji button:hover { background: rgba(255, 122, 53, 0.14); }
-/* ИИ-значки: картинки в панели эмодзи и в тексте сообщений */
-.tc-emoji button img { width: 26px; height: 26px; border-radius: 7px; display: block; }
-img.em-icn {
-  display: inline-block;
-  width: 1.25em;
-  height: 1.25em;
-  object-fit: cover;
-  border-radius: 0.3em;
-  vertical-align: -0.32em;
-  margin: 0 0.06em;
-}
 
 /* стикеры */
 .stk-panel {
@@ -2405,6 +2403,16 @@ img.em-icn {
   .th-back { display: grid; }
   .call-overlay { grid-template-columns: 1fr; }
   .call-side { display: none; }
+  /* открытая беседа занимает весь экран: боковой рельс не отнимает место,
+     в шапке остаются имя, звонки и меню (закрытие дублирует «Назад») */
+  .msr:has(.view[data-view="chats"].is-on .chat-shell.is-thread) { grid-template-columns: minmax(0, 1fr); }
+  .msr:has(.view[data-view="chats"].is-on .chat-shell.is-thread) .rail { display: none; }
+  .th-head { gap: 9px; padding: 10px; }
+  .th-tools { gap: 0; }
+  #threadClose, #peerMailLink { display: none; }
+  /* панель эмодзи — по ширине строки ввода, без обрезки по краю */
+  .tc-field { position: static; }
+  .tc-emoji { left: 0; right: 0; width: auto; max-width: none; justify-content: center; }
   /* на узком экране панели занимают всю сцену */
   .view[data-view="contacts"].is-on,
   .view[data-view="calls"].is-on {

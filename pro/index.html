@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text,#f2f2f5);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;line-height:1.6;min-height:100vh}
+  body{background:var(--bg);color:var(--text,#f2f2f5);font-family:var(--font);line-height:1.6;min-height:100vh}
   a{color:var(--accent-2);text-decoration:none}
   .wrap{max-width:880px;margin:0 auto;padding:28px 20px 70px}
   header.top{display:flex;align-items:center;gap:12px;margin-bottom:44px}
-  .logo{width:36px;height:36px;border-radius:10px;background:var(--grad-brand);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:17px}
-  header.top b{letter-spacing:.14em;font-size:15px}
-  header.top .pro{padding:3px 10px;border-radius:999px;background:var(--grad-brand);color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em}
+  .logo{width:36px;height:36px;border-radius:10px;display:block}
+  header.top b{letter-spacing:-.01em;font-size:18px}
+  header.top .pro{padding:2px 9px;border-radius:999px;border:1px solid var(--accent-dim);color:var(--accent-2);font-size:11px;font-weight:700;letter-spacing:.06em}
   header.top .back{margin-left:auto;color:var(--text-3,#7a7a84);font-size:13px}
   .hero{text-align:center;margin-bottom:40px}
   .hero h1{font-size:clamp(28px,5vw,42px);line-height:1.2;font-weight:750;margin-bottom:14px}
@@ -34,8 +34,8 @@
   h2.sec{text-align:center;font-size:22px;margin:0 0 22px;font-weight:700}
   .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:52px}
   .feat{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:20px}
-  .feat .ic{font-size:22px;margin-bottom:10px}
-  .feat .ic img{width:34px;height:34px;object-fit:contain;border-radius:9px;display:block;background:#121216}
+  .feat .ic{width:38px;height:38px;margin-bottom:12px;border-radius:11px;display:grid;place-items:center;color:var(--accent-2);background:rgba(255,91,36,.1);border:1px solid rgba(255,91,36,.22)}
+  .feat .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .feat b{display:block;margin-bottom:6px;font-size:15px}
   .feat p{color:var(--text-2);font-size:13px}
   .faq{max-width:620px;margin:0 auto}
@@ -43,87 +43,73 @@
   .qa b{font-size:14px}
   .qa p{color:var(--text-2);font-size:13px;margin-top:5px}
   footer{text-align:center;margin-top:56px;color:var(--text-3);font-size:12px}
-  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1b1b21;border:1px solid var(--line-2);color:#f2f2f5;padding:12px 20px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw}
-  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">M</div>
-    <b>MFIMAIL</b><span class="pro">PRO</span>
+    <img class="logo" src="/assets/img/logo-64.png" width="36" height="36" alt="">
+    <b>MfiMail</b><span class="pro">PRO</span>
     <a class="back" href="/mail/">← Вернуться в почту</a>
   </header>
 
   <div class="hero">
     <h1>Почта, за которой<br><em>вас не видно</em></h1>
-    <p>PRO открывает анонимные адреса: подставляйте их вместо своего ящика, а письма всё равно придут в «Входящие». В любой момент адрес можно выключить.</p>
+    <p>PRO открывает анонимные адреса: подставляйте их вместо своего ящика, а письма придут в обычные «Входящие». Любой адрес можно выключить.</p>
   </div>
 
   <div class="price-card">
     <div class="tag">MfiMail PRO</div>
     <div class="price">149 ₽ <small>/ месяц</small></div>
-    <div class="sub">Отмена в любой момент · без рекламы · без спама</div>
-    <button class="btn" id="buyBtn" type="button">Оформить</button>
-    <div class="fine">Оплата скоро подключится. Пока PRO включается вручную — напишите на <a href="mailto:support@mfimail.de5.net">support@mfimail.de5.net</a>.</div>
+    <div class="sub">Подключается вручную через поддержку</div>
+    <a class="btn" href="mailto:support@mfimail.de5.net?subject=MfiMail%20PRO">Написать в поддержку</a>
+    <div class="fine">Онлайн-оплаты пока нет. Пишите на <a href="mailto:support@mfimail.de5.net">support@mfimail.de5.net</a> с другого ящика: отправка из MfiMail для пользователей закрыта.</div>
   </div>
 
   <h2 class="sec">Что входит</h2>
   <div class="feats">
     <div class="feat">
-      <div class="ic"><img src="/assets/img/emoji/sunglasses.png" alt="🕶" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))"></div>
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5l17 17"/><path d="M9.9 5.6A9.6 9.6 0 0 1 12 5.4c5 0 8.3 4 9.3 6.6a12 12 0 0 1-2.7 3.7M6.2 7.5A12.3 12.3 0 0 0 2.7 12c1 2.6 4.3 6.6 9.3 6.6 1.4 0 2.7-.3 3.8-.8"/><path d="M10 10.2a2.8 2.8 0 0 0 3.9 3.9"/></svg></div>
       <b>Анонимные адреса</b>
-      <p>До 20 адресов-масок: письма на них приходят в ваш основной ящик, отправитель не видит настоящий адрес.</p>
+      <p>До 20 адресов-масок. Письма на них приходят в ваш ящик, отправитель не видит настоящий адрес.</p>
     </div>
     <div class="feat">
-      <div class="ic"><img src="/assets/img/emoji/knobs.png" alt="🎛" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))"></div>
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="7" width="18.4" height="10" rx="5"/><circle cx="16.2" cy="12" r="2.6"/></svg></div>
       <b>Полный контроль</b>
-      <p>Выключите адрес — письма на него сразу перестанут приходить. Удалили — адрес исчез навсегда.</p>
+      <p>Выключите адрес, и письма на него перестанут попадать в ящик. Ненужный адрес можно удалить.</p>
     </div>
     <div class="feat">
-      <div class="ic"><img src="/assets/img/emoji/tag.png" alt="🏷" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))"></div>
-      <b>Метки и статистика</b>
-      <p>Видно, на какой адрес пришло письмо и сколько их накопилось — удобно разделять магазины, сервисы и общение.</p>
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.1l8 8a1.6 1.6 0 0 1 0 2.3l-5.3 5.3a1.6 1.6 0 0 1-2.3 0l-8-8z"/><path d="M8.3 8.3h.01"/></svg></div>
+      <b>Подписи и счётчик</b>
+      <p>У каждого адреса своя подпись и число полученных писем: удобно разделять магазины и сервисы.</p>
     </div>
     <div class="feat">
-      <div class="ic"><img src="/assets/img/emoji/bolt.png" alt="⚡" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))"></div>
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1.5 1.5 0 0 0 1.5 1.5H8l8.5 4V4.5L8 8.5H5.5A1.5 1.5 0 0 0 4 10z"/><path d="M19.5 9.5a4 4 0 0 1 0 5M8.5 15.5l1 4.5"/></svg></div>
+      <b>Публичные каналы</b>
+      <p>До 5 публичных каналов в мессенджере MfiSerli, тариф общий для почты и чата.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 13.5v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.6"/><rect x="16.5" y="13" width="4" height="6" rx="1.6"/><path d="M18.5 19c0 1.5-1.6 2.3-4 2.3"/></svg></div>
       <b>Приоритетная поддержка</b>
-      <p>Обращения PRO-пользователей разбираем первыми.</p>
+      <p>Обращения пользователей PRO разбираем первыми.</p>
     </div>
     <div class="feat">
-      <div class="ic"><img src="/assets/img/emoji/soon.png" alt="🔜" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))"></div>
-      <b>И больше в будущем</b>
-      <p>Новые PRO-функции (расширенные правила, экспорт, домены) появятся здесь и войдут в ту же подписку.</p>
-    </div>
-    <div class="feat">
-      <div class="ic"><img src="/assets/img/emoji/shield.png" alt="🛡" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))"></div>
-      <b>Без рекламы и спама</b>
-      <p>Мы не продаём адреса и не шлём рассылок. Никогда.</p>
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></div>
+      <b>Без рекламы и рассылок</b>
+      <p>В почте нет рекламы, а адреса мы не продаём.</p>
     </div>
   </div>
 
   <h2 class="sec">Частые вопросы</h2>
   <div class="faq">
-    <div class="qa"><b>Анонимный адрес — это отдельная почта?</b><p>Нет, это маска. Все письма капают в ваш обычный ящик MfiMail, а отправитель видит только маску.</p></div>
-    <div class="qa"><b>Что будет, если выключить адрес?</b><p>Письма на него сразу перестанут доставляться — контрагент получит отказ. Включить обратно можно в любой момент.</p></div>
-    <div class="qa"><b>Можно отвечать с анонимного адреса?</b><p>Сейчас отправка с маски доступна команде сервиса (поддержке). Для пользователей — только приём писем.</p></div>
-    <div class="qa"><b>Как отменить подписку?</b><p>В любой момент через поддержку — доступ сохранится до конца оплаченного периода.</p></div>
+    <div class="qa"><b>Анонимный адрес — это отдельная почта?</b><p>Нет, это маска. Письма приходят в ваш обычный ящик MfiMail, а отправитель видит только маску.</p></div>
+    <div class="qa"><b>Что будет, если выключить адрес?</b><p>Письма на него перестанут попадать в ящик, отправитель уведомления об этом не получит. Включить адрес обратно можно в любой момент.</p></div>
+    <div class="qa"><b>Можно отвечать с анонимного адреса?</b><p>Нет, для пользователей работает только приём. Отправлять с масок может команда сервиса.</p></div>
+    <div class="qa"><b>Как отменить подписку?</b><p>Напишите в поддержку, тариф отключат вручную.</p></div>
   </div>
 
   <footer>© MfiSerli · MfiMail — часть экосистемы MfiSerli</footer>
 </div>
 
-<div class="toast" id="toast"></div>
-<script>
-  (function () {
-    var btn = document.getElementById('buyBtn');
-    var t = document.getElementById('toast');
-    btn.addEventListener('click', function () {
-      t.textContent = 'Оплата скоро подключится. Пока PRO включается вручную — напишите на support@mfimail.de5.net.';
-      t.classList.add('on');
-      setTimeout(function () { t.classList.remove('on'); }, 5000);
-    });
-  })();
-</script>
 </body>
 </html>

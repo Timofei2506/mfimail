@@ -17,6 +17,9 @@
 <link rel="preload" as="image" href="/assets/img/speed/bg-lava.jpg">
 <meta property="og:image" content="https://speed.mfiserli.de5.net/assets/img/speed/bg-lava.jpg">
 <style>
+  @font-face {font-family: 'Manrope Variable';font-style: normal;font-display: swap;font-weight: 200 800;src: url('/assets/fonts/manrope-cyrillic.woff2') format('woff2');unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}
+  @font-face {font-family: 'Manrope Variable';font-style: normal;font-display: swap;font-weight: 200 800;src: url('/assets/fonts/manrope-latin.woff2') format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+  .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   :root{
     --bg:#0a0a0c; --bg2:#121215; --card:#141417; --card2:#17171b; --line:#27272c;
     --text:#f5f5f7; --muted:#9a9aa5; --dim:#6d6d78;
@@ -33,7 +36,7 @@
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{
     background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-family:"Manrope Variable",Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
     min-height:100vh;line-height:1.5;
   }
   .hidden{display:none!important}
@@ -87,7 +90,7 @@
     background:var(--card);color:var(--text);font-size:16px;cursor:pointer;transition:.22s;
     display:flex;align-items:center;justify-content:center;
   }
-  .icon-btn:hover{border-color:var(--acc);transform:rotate(20deg)}
+  .icon-btn:hover{border-color:var(--acc);color:var(--acc2)}
   .login{
     display:flex;align-items:center;gap:7px;text-decoration:none;
     font-size:14px;font-weight:700;color:var(--text);
@@ -112,7 +115,7 @@
   .tagline{color:var(--muted);font-size:16px;margin:14px 0 26px 21px;animation:riseIn .7s .14s cubic-bezier(.2,.7,.2,1) both}
   .feats{list-style:none;display:grid;gap:14px;margin-left:21px;animation:riseIn .7s .22s cubic-bezier(.2,.7,.2,1) both}
   .feats li{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--text)}
-  .feats .fi{
+  .feats .fi{color:var(--acc2);
     width:34px;height:34px;border-radius:9px;flex:none;
     background:var(--acc-soft);border:1px solid #ff5a1f44;
     display:flex;align-items:center;justify-content:center;font-size:16px;
@@ -128,8 +131,7 @@
   .gauge .tick{stroke:var(--muted);stroke-width:2.5;stroke-linecap:round;opacity:.8}
   .gauge .lbl{fill:var(--muted);font-size:13px;font-weight:600;text-anchor:middle;dominant-baseline:middle}
   #needle{transform-origin:160px 160px;transition:transform .35s cubic-bezier(.4,0,.2,1)}
-  #needle .ndl{stroke:var(--nz);stroke-width:4.5;stroke-linecap:round;transition:stroke .3s}
-  #needle .tail{stroke:var(--nz);stroke-width:7;stroke-linecap:round;opacity:.9;transition:stroke .3s}
+  #needle .ndl{stroke:var(--nz);stroke-width:4;stroke-linecap:round;transition:stroke .3s}
   #needle .hub{fill:var(--nz);transition:fill .3s}
   .gauge-read{
     position:absolute;left:0;right:0;top:60%;text-align:center;pointer-events:none;
@@ -196,14 +198,15 @@
   .mcard:hover{transform:translateY(-3px);border-color:#3a3a42;box-shadow:0 16px 36px -22px #000}
   .mcard:hover::after{opacity:1}
   .m-ic{
-    grid-area:ic;width:42px;height:42px;border-radius:50%;
+    grid-area:ic;width:42px;height:42px;border-radius:12px;
     display:flex;align-items:center;justify-content:center;
-    box-shadow:0 4px 14px -4px currentColor inset,0 0 16px -6px currentColor;
+    background:color-mix(in srgb,currentColor 14%,transparent);
+    border:1px solid color-mix(in srgb,currentColor 30%,transparent);
   }
-  .m-ic svg{width:20px;height:20px;fill:#fff}
-  .m-ic.down{background:linear-gradient(160deg,#ff9a3d,#ff5a1f);color:#ff5a1f}
-  .m-ic.up{background:linear-gradient(160deg,#ff6a78,#ff2f44);color:#ff4458}
-  .m-ic.ping{background:linear-gradient(160deg,#a78bfa,#7c3aed);color:#8b5cf6}
+  .m-ic .i{width:20px;height:20px}
+  .m-ic.down{color:#ff8a3d}
+  .m-ic.up{color:#ff5a6b}
+  .m-ic.ping{color:#a78bfa}
   .m-body{grid-area:body;min-width:0}
   .m-body .k{font-size:12.5px;color:var(--muted);font-weight:600}
   .m-body .v{font-size:26px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -226,33 +229,18 @@
   }
   .bcard:nth-child(2){animation-delay:.48s}
   .bcard:nth-child(3){animation-delay:.56s}
-  .bcard:hover{transform:translateY(-4px);border-color:#ff5a1f55}
+  .bcard:hover{border-color:#ff5a1f55}
   .bcard h3{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin-bottom:14px}
   .bcard h3 .bi{
     width:32px;height:32px;border-radius:9px;flex:none;font-size:15px;
-    background:var(--acc-soft);border:1px solid #ff5a1f44;
+    background:var(--acc-soft);border:1px solid #ff5a1f44;color:var(--acc2);
     display:flex;align-items:center;justify-content:center;
   }
-  .select-wrap{
-    display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line);
-    border-radius:12px;padding:10px 13px;font-size:14px;color:var(--text);
-  }
-  .select-wrap select{
-    flex:1;appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--text);
-    font:inherit;font-weight:600;outline:none;cursor:pointer;
-  }
-  .select-wrap .caret{color:var(--muted);font-size:11px}
-  .bcard .bs{color:var(--muted);font-size:13px;margin-top:11px}
-  .conn-main{display:flex;gap:12px;align-items:flex-start}
-  .conn-main .rocket{font-size:30px;line-height:1;animation:floaty 3s ease-in-out infinite}
+  .bcard .bt{font-size:17px;font-weight:700}
+  .bcard .bs{color:var(--muted);font-size:13.5px;margin-top:5px}
   .conn-title{font-size:17px;font-weight:800;color:var(--acc2)}
   .conn-title.bad{color:var(--bad)}.conn-title.warn{color:var(--warn)}.conn-title.good{color:var(--acc2)}
   .conn-text{color:var(--muted);font-size:13.5px;margin-top:5px}
-  .about-t{font-size:15px;font-weight:600;max-width:200px}
-  .about-logo{
-    position:absolute;right:-14px;bottom:-16px;width:120px;height:120px;opacity:.16;
-    filter:drop-shadow(0 0 24px #ff5a1f66);pointer-events:none;
-  }
 
   /* ===== итоги ===== */
   #results{margin-top:clamp(26px,4vw,44px)}
@@ -270,7 +258,7 @@
   }
   #results:not(.hidden) .verdict::after{animation:sweep2 1.5s .7s ease-out forwards}
   @keyframes sweep2{to{transform:translateX(130%)}}
-  .verdict .v-ic{width:48px;height:48px;display:block;margin-bottom:6px;filter:drop-shadow(0 0 14px #ff5a1f88)}
+  .verdict .v-ic{width:34px;height:34px;display:block;margin-bottom:8px;color:var(--acc2)}
   #results:not(.hidden) .verdict .v-ic{animation:popIn .6s .4s cubic-bezier(.2,.8,.3,1.5) both}
   .verdict h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.4px}
   #results:not(.hidden) .verdict h2{animation:riseIn .55s .34s both}
@@ -295,8 +283,8 @@
   #results:not(.hidden) details{animation:riseIn .6s .42s both}
   summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none;transition:color .25s}
   summary::-webkit-details-marker{display:none}
-  summary::before{content:"▸ ";color:var(--acc)}
-  details[open] summary::before{content:"▾ "}
+  summary::before{content:"";display:inline-block;width:7px;height:7px;margin:0 10px 2px 2px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);transition:transform .2s}
+  details[open] summary::before{transform:rotate(45deg)}
   summary:hover{color:var(--acc2)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin-top:14px}
   .row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;border-bottom:1px dashed var(--line);padding:7px 0}
@@ -356,7 +344,6 @@
   /* ===== анимации ===== */
   @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
   @keyframes popIn{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
-  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes sweep{to{transform:translateX(130%)}}
   @keyframes breathe{0%,100%{transform:scale(.96);opacity:.4}50%{transform:scale(1.04);opacity:.9}}
   @keyframes valPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
@@ -372,17 +359,17 @@
     .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
     .hero-left h1{border-left:0;padding-left:0;max-width:640px}
     .tagline,.feats{margin-left:0}
-    .feats{justify-items:center}
-    .feats li{justify-content:center}
-    .hero-right{width:min(560px,100%);grid-template-columns:1fr}
+    .hero-right{width:min(560px,100%);grid-template-columns:1fr;text-align:left}
+    .feats{justify-items:start;width:max-content;max-width:100%;margin-inline:auto}
+    .feats li{text-align:left}
     .bottom-cards{grid-template-columns:1fr}
     .nav nav{order:3;width:100%;justify-content:center;margin:0}
   }
   @media (max-width:640px){
     .grid{grid-template-columns:1fr}
-    .mcard{grid-template-columns:auto 1fr;grid-template-areas:"ic body" "spark spark" "q q"}
-    .spark{width:100%}
-    .nav nav a{padding:7px 10px;font-size:13px}
+    .nav nav{flex-wrap:nowrap;gap:0}
+    .nav nav a{white-space:nowrap}
+    .nav nav a{padding:7px 8px;font-size:12.5px;gap:5px}
     footer{flex-direction:column;text-align:center}
     .f-right{justify-content:center}
   }
@@ -394,16 +381,16 @@
 <header class="nav">
   <a class="brand" href="#top">
     <img src="/assets/img/logo.svg" alt="" width="30" height="30">
-    MfiSerli&nbsp;<span class="sp">Speed</span>
+    <span>MfiSerli <span class="sp">Speed</span></span>
   </a>
   <nav>
-    <a href="#top" class="active">⏱ Тест скорости</a>
-    <a href="#histBox" id="navHist">↺ История</a>
-    <a href="#about">ⓘ О сервисе</a>
+    <a href="#top" class="active"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 17.5a8.6 8.6 0 1 1 14.8 0"/><path d="M12 14.2l3.8-4.6"/></svg>Тест скорости</a>
+    <a href="#histBox" id="navHist"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h4"/><path d="M4.5 9A8.2 8.2 0 1 1 3.9 13"/><path d="M12 8.2v4.3l2.9 1.7"/></svg>История</a>
+    <a href="#about"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v4.8"/><path d="M12 8h.01"/></svg>О сервисе</a>
   </nav>
   <div class="nav-right">
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему" title="Сменить тему">☀️</button>
-    <a class="login" href="https://mfiserli.de5.net/login/">👤 Войти</a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему" title="Сменить тему"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.9"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M5.8 18.2l1.4-1.4M16.8 7.2l1.4-1.4"/></svg></button>
+    <a class="login" href="https://mfiserli.de5.net/login/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.5"/><path d="M5 19.5c.9-3 3.7-4.6 7-4.6s6.1 1.6 7 4.6"/></svg>Войти</a>
   </div>
 </header>
 
@@ -412,12 +399,12 @@
 <main class="shell" id="top">
   <section class="hero">
     <div class="hero-left">
-      <h1>Проверь скорость интернета с <span class="brand-o">MfiSerli Speed</span></h1>
-      <p class="tagline">Быстро. Точно. Бесплатно.</p>
+      <h1>Проверьте скорость <span class="brand-o">вашего интернета</span></h1>
+      <p class="tagline">Отклик, скачивание и отправка — меньше чем за минуту.</p>
       <ul class="feats">
-        <li><span class="fi">⚡</span> Высокая точность измерений</li>
-        <li><span class="fi">🌐</span> Глобальные серверы</li>
-        <li><span class="fi">📊</span> Подробная статистика</li>
+        <li><span class="fi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M7 19l-2.6-2.6M7 19l2.6-2.6"/><path d="M12 5v14M12 19l-2.6-2.6M12 19l2.6-2.6"/><path d="M17 5v14M17 19l-2.6-2.6M17 19l2.6-2.6"/></svg></span> Замер в несколько потоков</li>
+        <li><span class="fi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6" rx="2"/><rect x="4" y="13.5" width="16" height="6" rx="2"/><path d="M7.6 7.5h.01M7.6 16.5h.01"/></svg></span> Сервер замера: Вашингтон, США</li>
+        <li><span class="fi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="M7 16v-4M12 16V6.5M17 16V9.5"/></svg></span> Подробный итог и история тестов</li>
       </ul>
     </div>
 
@@ -456,8 +443,7 @@
             <text class="lbl" x="239.7" y="206">500</text>
           </g>
           <g id="needle">
-            <line class="ndl" x1="176" y1="160" x2="264" y2="160"></line>
-            <line class="tail" x1="146" y1="160" x2="136" y2="160"></line>
+            <line class="ndl" x1="160" y1="160" x2="232" y2="160"></line>
             <circle class="hub" cx="160" cy="160" r="9"></circle>
           </g>
         </svg>
@@ -469,10 +455,10 @@
       </div>
 
       <div class="cta">
-        <button id="startBtn" type="button">▶ Начать тест</button>
+        <button id="startBtn" type="button">Начать тест</button>
         <button id="stopBtn" type="button" class="ghost hidden">Остановить</button>
       </div>
-      <p class="hint" id="hint">Тест тратит до 300 МБ трафика (обычно меньше) — лучше подключиться к Wi-Fi</p>
+      <p class="hint" id="hint">Тест тратит до 300 МБ трафика, обычно меньше. Лучше подключиться к Wi-Fi.</p>
       <p class="err" id="err"></p>
 
       <div class="stages" id="stages">
@@ -486,7 +472,7 @@
     <div class="hero-right">
       <div class="mcard" id="cardPing">
         <div class="m-ic ping">
-          <svg viewBox="0 0 24 24"><path d="M6 6h5v2H8.4l3 3-1.4 1.4-3-3V11H4V7a1 1 0 0 1 1-1h1zm7 0h5a1 1 0 0 1 1 1v4h-2V8.4l-3 3-1.4-1.4 3-3H13V6zm-1 6.6 1.4 1.4-3 3H11v2H6a1 1 0 0 1-1-1v-4h2v1.6l3-3zm5.6 1.4L15.8 16l3 3H17v2h5v-4h-2v1.6l-3-3z"/></svg>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h4l2.4-6 4.2 12 2.4-6h4"/></svg>
         </div>
         <div class="m-body">
           <div class="k">Пинг</div>
@@ -498,7 +484,7 @@
 
       <div class="mcard" id="cardDown">
         <div class="m-ic down">
-          <svg viewBox="0 0 24 24"><path d="M11 4h2v10.2l3.6-3.6L18 12l-6 6-6-6 1.4-1.4L11 14.2V4z"/></svg>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M12 18.5l-5.5-5.5M12 18.5l5.5-5.5"/></svg>
         </div>
         <div class="m-body">
           <div class="k">Скачивание</div>
@@ -510,10 +496,10 @@
 
       <div class="mcard" id="cardUp">
         <div class="m-ic up">
-          <svg viewBox="0 0 24 24"><path d="M13 20h-2V9.8L7.4 13.4 6 12l6-6 6 6-1.4 1.4L13 9.8V20z"/></svg>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5v-14M12 5.5L6.5 11M12 5.5L17.5 11"/></svg>
         </div>
         <div class="m-body">
-          <div class="k">Загрузка</div>
+          <div class="k">Отправка</div>
           <div class="v" id="rUp">—<small>Мбит/с</small></div>
         </div>
         <canvas class="spark" id="spUp" width="120" height="40"></canvas>
@@ -524,36 +510,27 @@
 
   <section class="bottom-cards">
     <div class="bcard">
-      <h3><span class="bi">🖥️</span> Выбор сервера</h3>
-      <div class="select-wrap">
-        <span>🌐</span>
-        <select aria-label="Сервер" disabled><option>Автоматически</option></select>
-        <span class="caret">▾</span>
-      </div>
-      <p class="bs">Ближайший сервер: MfiSerli (Германия)</p>
+      <h3><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6" rx="2"/><rect x="4" y="13.5" width="16" height="6" rx="2"/><path d="M7.6 7.5h.01M7.6 16.5h.01"/></svg></span> Сервер замера</h3>
+      <p class="bt">Вашингтон, США</p>
+      <p class="bs">Скачивание и отправка измеряются до этого сервера, отклик — до ближайшего к вам узла сети.</p>
     </div>
 
     <div class="bcard">
-      <h3><span class="bi">📈</span> О вашем соединении</h3>
-      <div class="conn-main">
-        <span class="rocket">🚀</span>
-        <div>
-          <div class="conn-title" id="connTitle">Готовы проверить?</div>
-          <div class="conn-text" id="connText">Одна кнопка — и вы узнаете, какой у вас интернет.</div>
-        </div>
-      </div>
+      <h3><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 10a11.2 11.2 0 0 1 15.2 0"/><path d="M7.3 13.1a7 7 0 0 1 9.4 0"/><path d="M10.1 16.2a3 3 0 0 1 3.8 0"/><path d="M12 19.2h.01"/></svg></span> О вашем соединении</h3>
+      <div class="conn-title" id="connTitle">Тест ещё не запускали</div>
+      <div class="conn-text" id="connText">После замера здесь появится вывод: на что хватает вашего интернета.</div>
     </div>
 
     <div class="bcard" id="about">
-      <h3><span class="bi">⭐</span> MfiSerli Speed</h3>
-      <p class="about-t">Быстрый интернет — больше возможностей!</p>
-      <img class="about-logo" src="/assets/img/logo.svg" alt="" width="120" height="120">
+      <h3><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v4.8"/><path d="M12 8h.01"/></svg></span> О сервисе</h3>
+      <p class="bt">Бесплатно и без регистрации</p>
+      <p class="bs">История тестов хранится только в вашем браузере. IP и провайдера определяет сторонний сервис ipapi.co.</p>
     </div>
   </section>
 
   <section id="results" class="hidden">
     <div class="verdict" id="verdict">
-      <img class="v-ic" src="/assets/img/speed/icon-star.png" alt="" width="48" height="48">
+      <svg class="i v-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.3 12.3l2.6 2.6 4.9-5.4"/></svg>
       <h2 id="vTitle"></h2>
       <p id="vText"></p>
       <ul id="vFacts"></ul>
@@ -562,7 +539,7 @@
     <details>
       <summary>Подробнее обо всех цифрах</summary>
       <div class="grid">
-        <div class="row"><span>Основной сервер (Германия)</span><b id="dMain">—</b></div>
+        <div class="row"><span>Отклик ближайшего узла</span><b id="dMain">—</b></div>
         <div class="row"><span>Сколько раз сервер не ответил</span><b id="dLoss">—</b></div>
         <div class="row"><span>Ваш IP</span><b id="dIp">—</b></div>
         <div class="row"><span>Провайдер</span><b id="dIsp">—</b></div>
@@ -626,7 +603,9 @@
     var btn = $('themeBtn');
     function apply(t) {
       document.body.classList.toggle('light', t === 'light');
-      btn.textContent = t === 'light' ? '🌙' : '☀️';
+      btn.innerHTML = t === 'light'
+        ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.3A7.9 7.9 0 0 1 9.7 4.4a7.9 7.9 0 1 0 9.9 9.9z"/></svg>'
+        : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.9"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M5.8 18.2l1.4-1.4M16.8 7.2l1.4-1.4"/></svg>';
     }
     var saved = null;
     try { saved = localStorage.getItem('mfi-speed-theme'); } catch (e) {}
@@ -770,8 +749,8 @@
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
     var opts = { cache: 'no-store' };
     if (ctrl) opts.signal = ctrl.signal;
-    /* шахматный поддомен — те же серверы MfiSerli в Германии,
-       без CORS/CORP ограничений: честный RTT и без ошибок в консоли */
+    /* шахматный поддомен раздаётся с CDN: отвечает ближайший к посетителю узел,
+       без CORS/CORP ограничений и ошибок в консоли */
     if (url.indexOf('https://') === 0) opts.mode = 'no-cors';
     return fetch(url + Date.now() + '-' + Math.random().toString(36).slice(2), opts)
       .then(function () { if (timer) clearTimeout(timer); return performance.now() - t0; })
@@ -1069,7 +1048,8 @@
     $('vTitle').innerHTML = 'Ваш результат: <span style="color:' + color + '">' + title + '</span>';
 
     var text;
-    if (lvl === 'bad') text = 'Сейчас соединение слабое: страницы открываются, но с задержкой, а видео может останавливаться. Подробности ниже — что именно не так.';
+    if (down === null || up === null) text = 'Часть замеров не прошла, поэтому общий вывод сделать нельзя. Запустите тест ещё раз; если не поможет, проверьте VPN или блокировщик.';
+    else if (lvl === 'bad') text = 'Сейчас соединение слабое: страницы открываются, но с задержкой, а видео может останавливаться. Подробности ниже — что именно не так.';
     else if (lvl === 'warn') text = 'Для повседневных задач хватает: сайты, музыка и видео работают. Но на нескольких устройствах одновременно или в играх может ощущаться нехватка скорости.';
     else if (down < 150) text = 'Всё летает: сайты, видео в 4K, игры и видеозвонки — без ограничений. Устройств в доме может быть много, им хватит.';
     else if (down < 500) text = 'Это очень быстро: всё открывается и скачивается мгновенно. Хватит на любые задачи и любое количество устройств.';
@@ -1097,7 +1077,7 @@
 
     /* карточка «О вашем соединении» */
     var ct = $('connTitle'), cx = $('connText');
-    ct.textContent = title + '!';
+    ct.textContent = title;
     ct.className = 'conn-title ' + lvl;
     cx.textContent = (down !== null ? downWords(down).text : 'Не удалось проверить загрузку.');
     return { lvl: lvl, title: title };

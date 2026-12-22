@@ -13,25 +13,6 @@
   var POLL_MS = 4000;
   var TYPING_EVERY_MS = 2500;
   var EMOJI = ['😀', '👍', '👏', '🙏', '❤️', '🔥', '🎉', '👌', '😮', '😂', '🤝', '👋', '✅', '⏳', '💡', '🚀'];
-  /* ИИ-значки вместо эмодзи: каждый символ отображается картинкой
-     /assets/img/emoji/<имя>.png (набор сгенерирован ИИ-генератором изображений) */
-  var EMOJI_ICON = {
-    '😀': 'grin', '👍': 'thumbs', '👏': 'clap', '🙏': 'pray',
-    '❤️': 'heart', '❤': 'heart', '🔥': 'fire', '🎉': 'party',
-    '👌': 'ok', '😮': 'surprise', '😂': 'laugh', '🤝': 'shake',
-    '👋': 'wave', '✅': 'check', '⏳': 'hourglass', '💡': 'bulb', '🚀': 'rocket'
-  };
-  var EM_RE = new RegExp('(' + Object.keys(EMOJI_ICON).map(function (k) {
-    return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }).join('|') + ')', 'g');
-  function em(html) {
-    return String(html == null ? '' : html).replace(EM_RE, function (c) {
-      var name = EMOJI_ICON[c] || EMOJI_ICON[c.replace(/\uFE0F/g, '')];
-      return name
-        ? '<img class="em-icn" src="/assets/img/emoji/' + name + '.png" alt="' + c + '" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))">'
-        : c;
-    });
-  }
   var ICON_SRC = '/assets/img/favicon.svg';
   var ICON_BADGE = 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
@@ -746,7 +727,7 @@
       var title = convTitle(info);
       var isSticker = c.last && c.last.sticker;
       var lastText = c.last
-        ? ((st.me && c.last.from === st.me.id ? '<span class="draft">Вы: </span>' : '') + (isSticker ? '<span class="draft">Стикер</span>' : em(esc(Fmt.plain(c.last.text || '', 120)))))
+        ? ((st.me && c.last.from === st.me.id ? '<span class="draft">Вы: </span>' : '') + (isSticker ? '<span class="draft">Стикер</span>' : esc(Fmt.plain(c.last.text || '', 120))))
         : '<span class="draft">Нет сообщений</span>';
       var time = c.last ? fmtListTime(c.last.at) : '';
       var tick = c.last && st.me && c.last.from === st.me.id && info.kind === 'dm' && !info.isSelf ? ticks(c.last) : '';
@@ -854,7 +835,7 @@
       if (m.replyTo) {
         var src0 = st.msgs.filter(function (x) { return x.id === m.replyTo; })[0];
         if (src0) {
-          quote = '<q class="reply-quote" data-goto="' + esc(src0.id) + '"><b>' + esc(src0.from === st.me.id ? 'Вы' : nameOf(peerOf(src0.from))) + '</b><span>' + em(esc(Fmt.plain(src0.text || (src0.sticker ? 'Стикер' : ''), 80))) + '</span></q>';
+          quote = '<q class="reply-quote" data-goto="' + esc(src0.id) + '"><b>' + esc(src0.from === st.me.id ? 'Вы' : nameOf(peerOf(src0.from))) + '</b><span>' + esc(Fmt.plain(src0.text || (src0.sticker ? 'Стикер' : ''), 80)) + '</span></q>';
         }
       }
       var body;
@@ -862,7 +843,7 @@
         var src = stickerSrc(m.sticker);
         body = '<span class="text"><img src="' + esc(src) + '" alt="Стикер" loading="lazy"></span>';
       } else {
-        body = '<span class="text">' + em(Fmt.md(m.text || '')) + '</span>';
+        body = '<span class="text">' + Fmt.md(m.text || '') + '</span>';
       }
       var btns = '';
       if (m.buttons && m.buttons.length) {
@@ -1428,12 +1409,7 @@
       });
     }
     if (el.emojiBtn && el.emojiRow) {
-      el.emojiRow.innerHTML = EMOJI.map(function (x) {
-        var n = EMOJI_ICON[x];
-        return '<button type="button" data-e="' + x + '" title="' + x + '">' +
-          (n ? '<img src="/assets/img/emoji/' + n + '.png" alt="' + x + '" draggable="false">' : x) +
-          '</button>';
-      }).join('');
+      el.emojiRow.innerHTML = EMOJI.map(function (x) { return '<button type="button" data-e="' + x + '">' + x + '</button>'; }).join('');
       el.emojiBtn.addEventListener('click', function (e) { e.preventDefault(); el.emojiRow.hidden = !el.emojiRow.hidden; if (!el.emojiRow.hidden && el.stickerPanel) el.stickerPanel.hidden = true; });
       el.emojiRow.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); insertEmoji(b.getAttribute('data-e')); } });
       document.addEventListener('click', function (e) { if (!el.emojiRow.hidden && !e.target.closest('.tc-emoji') && !e.target.closest('#emojiBtn')) el.emojiRow.hidden = true; });
@@ -1610,7 +1586,7 @@
     if (el.replyBar) {
       el.replyBar.hidden = false;
       if (el.replyName) el.replyName.textContent = m.from === st.me.id ? 'Вы' : nameOf(peerOf(m.from));
-      if (el.replyText) el.replyText.innerHTML = em(esc(Fmt.plain(m.text || (m.sticker ? 'Стикер' : ''), 90)));
+      if (el.replyText) el.replyText.textContent = Fmt.plain(m.text || (m.sticker ? 'Стикер' : ''), 90);
     }
     if (el.input) el.input.focus();
   }
@@ -1630,7 +1606,7 @@
     if (!m) { el.pinBar.hidden = true; return; }
     el.pinBar.hidden = false;
     el.pinBar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17v5M7 4h10l-1.5 7.5L18 14H6l2.5-2.5L7 4z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<span class="pb-text"><b>' + esc(m.from === st.me.id ? 'Вы' : nameOf(peerOf(m.from))) + '</b><span>' + em(esc(Fmt.plain(m.text || (m.sticker ? 'Стикер' : ''), 90))) + '</span></span>' +
+      '<span class="pb-text"><b>' + esc(m.from === st.me.id ? 'Вы' : nameOf(peerOf(m.from))) + '</b><span>' + esc(Fmt.plain(m.text || (m.sticker ? 'Стикер' : ''), 90)) + '</span></span>' +
       '<button type="button" class="icon-btn" id="pinUnpin" title="Открепить" aria-label="Открепить"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>';
     el.pinBar.querySelector('#pinUnpin').addEventListener('click', async function () {
       try {

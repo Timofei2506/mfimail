@@ -667,6 +667,7 @@
     if (idx >= 0) state.cursor = idx;
     state.openId = id;
     state.current = null;
+    document.body.classList.add('is-reading');   /* на телефоне письмо закрывает список */
     if (el.readerEmpty) el.readerEmpty.hidden = true;
     if (el.readerOpen) el.readerOpen.hidden = false;
 
@@ -701,6 +702,7 @@
   }
 
   function closeReader() {
+    document.body.classList.remove('is-reading');
     state.openId = null;
     state.current = null;
     if (el.readerOpen) el.readerOpen.hidden = true;
@@ -1245,7 +1247,8 @@
 
     /* приветствие открываем сразу, как в концепте */
     var w = welcomeLetter();
-    if (w) openMessage('welcome');
+    if (w && !window.matchMedia('(max-width: 860px)').matches) openMessage('welcome');
+    if ($('rdBack')) $('rdBack').addEventListener('click', closeReader);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

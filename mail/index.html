@@ -67,14 +67,13 @@
     </div>
 
     <div class="ml-storage">
-      <div class="cap">Использовано места</div>
-      <div class="val"><b id="storUsed">0 Б</b> из <b id="storQuota">64 МБ</b></div>
-      <div class="bar"><i id="storBar" style="width:1%"></i></div>
+      <div class="cap">Письма в ящике</div>
+      <div class="val"><b id="storUsed">0 Б</b> · хранятся до 7 дней</div>
     </div>
 
-    <a class="ml-pro" href="/pricing/">
+    <a class="ml-pro" href="/pro/">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2.5L5 13.5h5.5L10 21.5l8.5-11.5H13z" fill="currentColor"/></svg>
-      <span>Больше места<br>в Pro-версии!</span>
+      <span>Анонимные адреса<br>в MfiMail PRO</span>
       <svg class="arr" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </aside>
@@ -170,6 +169,9 @@
 
         <div class="ml-read-open" id="readerOpen" hidden>
           <header class="rd-head">
+            <button class="rd-act rd-act-icon rd-back" type="button" id="rdBack" title="К списку писем" aria-label="К списку писем">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
             <h1 class="rd-title" id="readerSubject">—</h1>
             <div class="rd-actions">
               <button class="rd-act" type="button" id="btnReply" title="Ответить">
