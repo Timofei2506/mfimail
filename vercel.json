@@ -3,6 +3,21 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/docs",
+      "destination": "https://mfiserli.de5.net/docs/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/:path*",
+      "destination": "https://mfiserli.de5.net/docs/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/video",
+      "destination": "https://mfiserli.de5.net/video/",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {

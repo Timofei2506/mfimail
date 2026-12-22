@@ -1,67 +1,22 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Страница не найдена — MfiSerli</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#09090b">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/assets/img/logo-192.png">
-<link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/main.css">
-<style>
-  .nf { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; position: relative; isolation: isolate; }
-  .nf::before {
-    content: "";
-    position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(760px 420px at 50% 10%, rgba(224, 181, 102, .09), transparent 70%),
-      var(--bg);
-  }
-  .nf-card { width: 100%; max-width: 520px; text-align: center; }
-  .nf-code {
-    font-family: var(--mono);
-    font-size: clamp(84px, 16vw, 150px);
-    line-height: .9;
-    letter-spacing: -.06em;
-    font-weight: 500;
-    color: var(--ink);
-    background: linear-gradient(180deg, #f4f4f5 0%, #52525b 100%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .nf-card h1 { margin: 18px 0 10px; font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
-  .nf-card p { margin: 0 auto; max-width: 44ch; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
-  .nf-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
-  .nf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-soft); font-size: 13px; }
-  .nf-links a { color: var(--muted); }
-  .nf-links a:hover { color: var(--ink); }
-</style>
-</head>
-<body>
-<main class="nf">
-  <div class="nf-card">
-    <a class="brand" href="/" aria-label="MfiSerli — на главную" style="justify-content:center;margin-bottom:28px">
-      <img class="brand-mark" src="/assets/img/logo-64.png" width="28" height="28" alt="">
-      <span class="brand-name">MfiSerli</span>
-    </a>
-    <div class="nf-code">404</div>
-    <h1>Такой страницы нет</h1>
-    <p>Возможно, ссылка устарела или в адресе опечатка. Начните с главной — там есть всё, что нужно.</p>
-    <div class="nf-acts">
-      <a class="btn btn-primary" href="/">На главную</a>
-      <a class="btn btn-ghost" href="/mail/">Почта</a>
-      <a class="btn btn-ghost" href="/docs/legal">Документы</a>
-    </div>
-    <div class="nf-links">
-      <a href="/#about">О компании</a>
-      <a href="/#work">Чем занимаемся</a>
-      <a href="/#documents">Документы</a>
-      <a href="/video/">Фильм</a>
-    </div>
-  </div>
-</main>
-</body>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Страница не найдена — MfiSerli</title>
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <style>
+      :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"Manrope Variable",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f6f6f7;background:radial-gradient(circle at 50% 20%,#2a140d 0,#0a0a0c 42%)}.box{width:min(560px,calc(100% - 40px));text-align:center}.mark{display:block;width:64px;height:64px;margin:0 auto 26px;border-radius:18px}.code{font-size:88px;font-weight:750;line-height:1;letter-spacing:-.07em;color:#ff7a35}h1{font-size:28px;letter-spacing:-.04em}p{color:#9a9aa4;line-height:1.7}a{display:inline-flex;margin-top:24px;padding:13px 20px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#ff7a35,#ed4017)}
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <img class="mark" src="/assets/img/logo.svg" width="64" height="64" alt="" />
+      <div class="code">404</div>
+      <h1>Такой страницы пока нет</h1>
+      <p>Возможно, адрес изменился. Вернитесь на главную MfiSerli и выберите нужный сервис.</p>
+      <a href="https://mfiserli.de5.net/">На главную MfiSerli</a>
+    </main>
+  </body>
 </html>

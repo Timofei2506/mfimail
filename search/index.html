@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MfiSerli Search</title>
+  <title>MfiSerli Search — поиск по Википедии, GitHub и Stack Overflow</title>
+  <meta name="description" content="Один запрос — ответы из русской и английской Википедии, репозитории GitHub и вопросы Stack Overflow. Без регистрации.">
+  <link rel="canonical" href="https://search.mfiserli.de5.net/search/">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <style>
@@ -14,7 +16,7 @@
       color: #f6f6f7;
       background:
         radial-gradient(1100px 520px at 12% -10%, rgba(255, 122, 53, 0.16), transparent 60%),
-        radial-gradient(900px 500px at 108% 12%, rgba(122, 82, 255, 0.13), transparent 55%),
+        radial-gradient(900px 500px at 108% 12%, rgba(255, 176, 94, 0.09), transparent 55%),
         radial-gradient(760px 620px at 50% 128%, rgba(255, 77, 28, 0.1), transparent 60%),
         linear-gradient(168deg, #0b0a10 0%, #12101a 52%, #0d0b12 100%);
       background-attachment: fixed;
@@ -95,6 +97,7 @@
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
       color: rgba(255, 255, 255, 0.75); font-size: 13px;
       transition: transform 100ms ease, background 150ms ease, border-color 150ms ease;
+      font-family: inherit;
     }
     .hint:hover { background: rgba(255, 122, 53, 0.16); border-color: rgba(255, 122, 53, 0.45); transform: translateY(-1px); }
 
@@ -155,7 +158,7 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/search/"><img class="m" src="/assets/img/logo-64.png" width="34" height="34" alt=""><em>MfiSerli</em>&nbsp;Search</a>
+    <a class="brand" href="/search/"><img class="m" src="/assets/img/logo-64.png" width="34" height="34" alt=""><span><em>MfiSerli</em> Search</span></a>
     <nav class="links">
       <a href="/chat/">Чат</a>
       <a href="/mail/">Почта</a>
@@ -165,20 +168,20 @@
 
   <section class="hero">
     <h1 class="logo">MfiSerli <span>Search</span></h1>
-    <p class="tagline">Быстрый поиск по интернету в экосистеме MfiSerli</p>
+    <p class="tagline">Ищет сразу в Википедии, GitHub и Stack Overflow</p>
     <form class="search-box" id="form" role="search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input id="q" type="search" placeholder="Найти в интернете…" autocomplete="off" autofocus>
+      <input id="q" type="search" placeholder="Что найти?" aria-label="Поисковый запрос" autocomplete="off" autofocus>
       <button class="go" type="submit" aria-label="Найти">
         <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </form>
     <div class="hints">
-      <span class="hint">Погода в Москве</span>
-      <span class="hint">Курсы валют</span>
-      <span class="hint">Что посмотреть вечером</span>
-      <span class="hint">История космонавтики</span>
-      <span class="hint">Рецепт пасты</span>
+      <button class="hint" type="button">Озеро Байкал</button>
+      <button class="hint" type="button">История космонавтики</button>
+      <button class="hint" type="button">Теорема Пифагора</button>
+      <button class="hint" type="button">React hooks</button>
+      <button class="hint" type="button">Python asyncio</button>
     </div>
   </section>
 
@@ -201,51 +204,47 @@
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
+      function status(text) { results.innerHTML = '<p class="status">' + esc(text) + '</p>'; }
+
       async function search(query) {
         document.body.classList.add('searching');
         results.innerHTML = '<div class="spinner"></div>';
         try {
           var r = await fetch('/api/search?q=' + encodeURIComponent(query));
           var d = await r.json();
-          if (!d.ok || !d.results || !d.results.length) {
-            results.innerHTML = '<p class="status">Ничего не нашлось. Попробуйте изменить запрос.</p>';
+          var failed = d.failed || [];
+          if (!d.ok) { status('Источники сейчас не отвечают. Повторите запрос через минуту.'); return; }
+          if (!d.results.length) {
+            status(failed.length ? 'Пока пусто: не ответили ' + failed.join(', ') + '. Повторите запрос через минуту.' : 'Ничего не нашлось. Попробуйте изменить запрос.');
             return;
           }
           results.innerHTML = d.results.map(function (x) {
             var host = '';
             try { host = new URL(x.url).hostname.replace(/^www\./, ''); } catch (e) {}
             return '<article class="result">' +
-              '<div class="u">' + esc(host || x.url) + '</div>' +
+              '<div class="u">' + esc(x.source) + ' · ' + esc(host || x.url) + '</div>' +
               '<h3><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a></h3>' +
               (x.snippet ? '<p>' + esc(x.snippet) + '</p>' : '') +
             '</article>';
-          }).join('');
+          }).join('') + (failed.length ? '<p class="status">Не ответили: ' + esc(failed.join(', ')) + '.</p>' : '');
         } catch (e) {
-          results.innerHTML = '<p class="status">Нет связи с поисковиком. Попробуйте позже.</p>';
+          status('Нет связи с поиском. Попробуйте позже.');
         }
       }
 
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var v = q.value.trim();
-        if (v) {
-          history.replaceState(null, '', '?q=' + encodeURIComponent(v));
-          search(v);
-        }
-      });
+      function go(v) {
+        v = v.trim();
+        if (!v) return;
+        q.value = v;
+        history.replaceState(null, '', '?q=' + encodeURIComponent(v));
+        search(v);
+      }
 
+      form.addEventListener('submit', function (e) { e.preventDefault(); go(q.value); });
       Array.prototype.forEach.call(document.querySelectorAll('.hint'), function (h) {
-        h.addEventListener('click', function () {
-          q.value = h.textContent;
-          search(h.textContent);
-        });
+        h.addEventListener('click', function () { go(h.textContent); });
       });
-
-      var params = new URLSearchParams(location.search);
-      if (params.get('q')) {
-        q.value = params.get('q');
-        search(params.get('q'));
-      }
+      go(new URLSearchParams(location.search).get('q') || '');
     })();
   </script>
 </body>

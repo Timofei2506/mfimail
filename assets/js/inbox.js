@@ -1234,8 +1234,9 @@
     try {
       var d = await Auth.call('auth/me');
       state.me = d.user || null;
+      if (state.me && !state.me.name) state.me.name = state.me.displayName || state.me.alias || '';
       if (state.me && el.accAvatar) {
-        el.accAvatar.textContent = initial({ name: state.me.name || state.me.login || 'E' });
+        el.accAvatar.textContent = initial({ name: state.me.name || state.address });
       }
     } catch (e) {}
 

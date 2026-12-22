@@ -39,7 +39,7 @@ html, body.page-chat {
 body.page-chat {
   background: var(--em-bg);
   color: var(--em-ink);
-  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font);
   font-size: 15px;
   line-height: 1.45;
   overflow: hidden;
@@ -511,12 +511,15 @@ textarea.field { resize: vertical; }
 
 .cs-tabs {
   display: flex;
-  gap: 6px;
-  padding: 0 14px 12px;
+  gap: 2px;
+  padding: 0 10px 12px;
   overflow-x: auto;
+  scrollbar-width: none;
 }
+.cs-tabs::-webkit-scrollbar { display: none; }
 .cs-tabs button {
-  padding: 6px 12px;
+  flex: 1 1 auto;
+  padding: 6px 6px;
   border-radius: 99px;
   font-size: 12px;
   font-weight: 700;
@@ -722,11 +725,8 @@ textarea.field { resize: vertical; }
   border-radius: 14px;
   font-size: 16px;
 }
-.th-who { flex: 1; min-width: 0; }
+.th-who { flex: 1; min-width: 0; cursor: pointer; }
 .th-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font-size: 15.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -2409,7 +2409,8 @@ textarea.field { resize: vertical; }
   .msr:has(.view[data-view="chats"].is-on .chat-shell.is-thread) .rail { display: none; }
   .th-head { gap: 9px; padding: 10px; }
   .th-tools { gap: 0; }
-  #threadClose, #peerMailLink { display: none; }
+  /* сведения о собеседнике открываются по имени, микрофон пока не работает */
+  #threadClose, #peerMailLink, #convInfoBtn, #micBtn { display: none; }
   /* панель эмодзи — по ширине строки ввода, без обрезки по краю */
   .tc-field { position: static; }
   .tc-emoji { left: 0; right: 0; width: auto; max-width: none; justify-content: center; }
@@ -2430,5 +2431,7 @@ textarea.field { resize: vertical; }
   .np-media-tile, .np-media-add { width: 92px; height: 92px; }
   .set-stats { grid-template-columns: 1fr 1fr; }
   .set-premium { flex-direction: column; align-items: stretch; }
+  .cs-tabs { gap: 0; padding: 0 6px 12px; }
+  .cs-tabs button { padding: 6px 5px; font-size: 11.5px; }
   .msg { max-width: 88%; }
 }

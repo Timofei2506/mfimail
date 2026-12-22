@@ -10,4 +10,5 @@ Disallow: /verify/
 Disallow: /auth/
 Disallow: /id/
 
+Sitemap: https://mfimail.de5.net/sitemap.xml
 Sitemap: https://mfiserli.de5.net/sitemap.xml

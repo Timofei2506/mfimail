@@ -11,8 +11,7 @@
 <link rel="icon" href="/assets/img/logo-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/brand-auth.css">
-    <link rel="stylesheet" href="/assets/css/motion.css?v=2">
+<link rel="stylesheet" href="/assets/css/brand-auth.css?v=5">
 </head>
 <body class="auth-page">
 <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -26,10 +25,10 @@
     <div>
       <span class="auth-kicker">MfiSerli ID</span>
       <h1>Создайте аккаунт<br><em>MfiSerli ID</em></h1>
-      <p>Один аккаунт открывает почту, мессенджер, ИИ и все сервисы MfiSerli. Входите один раз — везде будете залогинены.</p>
+      <p>Один аккаунт открывает почту, мессенджер, календарь, шахматы, радио и Edu. Войдите один раз, и вход сохранится в остальных сервисах.</p>
     </div>
     <ul class="auth-perks">
-      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Единая учётная запись</strong><small>Почта, чат, ИИ, игры и учёба — под одним входом</small></span></li>
+      <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Единая учётная запись</strong><small>Почта, чат, календарь, шахматы и учёба под одним входом</small></span></li>
       <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Вход сохраняется</strong><small>Между всеми сервисами — без повторного ввода пароля</small></span></li>
       <li><span class="pk-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>Ваш профиль</strong><small>Имя, аватар и настройки — во всех сервисах сразу</small></span></li>
     </ul>
@@ -41,13 +40,13 @@
       <p>Ящик mfimail.de5.net и доступ ко всем сервисам открываются сразу после создания аккаунта.</p>
       <label class="field-label" for="f-alias">Логин</label><input id="f-alias" type="text" name="alias" autocomplete="off" placeholder="ivan.petrov" required pattern="[a-zA-Z0-9._\-]{2,32}"><p class="hint">2–32 символа: латиница, цифры, точка, дефис, подчёркивание</p><label class="field-label" for="f-displayName">Имя</label><input id="f-displayName" type="text" name="displayName" autocomplete="name" placeholder="Как к вам обращаться" maxlength="60"><label class="field-label" for="f-email">Почта</label><input id="f-email" type="email" name="email" autocomplete="email" placeholder="name@example.com" required><label class="field-label" for="f-password">Пароль</label><input id="f-password" type="password" name="password" autocomplete="new-password" placeholder="Не короче 8 символов" required minlength="8"><label class="field-label" for="f-birthYear">Год рождения</label><input id="f-birthYear" type="number" name="birthYear" inputmode="numeric" min="1900" max="2026" placeholder="2010" required><div id="parentRow" hidden><label class="check-row"><input type="checkbox" name="parentConsent" id="f-parentConsent"><span>Есть согласие родителя на регистрацию (для младше 14 лет)</span></label></div>
       <div class="consent-box">
-        <label class="check-row"><input type="checkbox" name="serviceEmailConsent" id="f-serviceEmailConsent" required><span>Согласен получать необходимые письма MfiSerli: подтверждение регистрации, восстановление доступа и уведомления сервисов. Рекламные рассылки не отправляются. Отозвать согласие можно через поддержку.</span></label>
+        <label class="check-row"><input type="checkbox" name="serviceEmailConsent" id="f-serviceEmailConsent" required><span>Согласен на получение сервисных и информационных писем на почту</span></label>
         <label class="check-row"><input type="checkbox" name="agree" id="f-agree" required><span>Принимаю <a href="/docs/terms/" target="_blank" rel="noreferrer">Пользовательское соглашение</a> и <a href="/docs/privacy/" target="_blank" rel="noreferrer">Политику конфиденциальности</a></span></label>
       </div>
       <button class="btn-primary-cta" type="submit">Создать аккаунт</button>
       <p class="msg" id="msg"></p>
       <div class="auth-links"><a href="/login/">Уже есть аккаунт — войти</a><a href="/forgot/">Забыли пароль?</a></div>
-      <p class="auth-foot"><a href="https://mfiserli.de5.net/">← На сайт MfiSerli</a></p>
+      <p class="auth-foot"><a href="https://mfiserli.de5.net/">На сайт MfiSerli</a></p>
     </form>
   </section>
 </main>

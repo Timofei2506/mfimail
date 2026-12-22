@@ -1,9 +1,8 @@
 /* ============================================================
-   MfiSerli ID — страницы входа v3: ИИ-фон слева, форма справа
+   MfiSerli ID — страницы входа: фон слева, форма справа
    ============================================================ */
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-@property --sheen { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 
 body.auth-page {
   min-height: 100vh;
@@ -21,7 +20,7 @@ body.auth-page {
   min-height: 100vh;
 }
 
-/* ===== левая панель: сгенерированный ИИ-фон + текст ===== */
+/* ===== левая панель: фон и текст ===== */
 .auth-hero {
   position: relative;
   display: flex;
@@ -79,7 +78,7 @@ body.auth-page {
 }
 .auth-hero h1 em {
   font-style: normal;
-  background: linear-gradient(100deg, #ff8a3d, #ff4d1c 55%, #c053ff);
+  background: linear-gradient(100deg, #ffb05e, #ff6a2b 45%, #ff3f1f);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -125,44 +124,12 @@ body.auth-page {
   box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  transition: box-shadow .35s ease, border-color .35s ease, transform .35s ease;
+  transition: border-color .2s ease;
 }
-.auth-card::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: 23px;
-  padding: 1.5px;
-  background: conic-gradient(from var(--sheen),
-    #a855f7, #ec4899, #ff7a35, #6366f1, #c053ff, #a855f7);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity .4s ease;
-  pointer-events: none;
-}
-.auth-card:hover::before,
-.auth-card:focus-within::before {
-  opacity: 1;
-  animation: sheenSpin 4.5s linear infinite;
-}
-@keyframes sheenSpin { to { --sheen: 360deg; } }
-.auth-card:hover,
-.auth-card:focus-within {
-  transform: translateY(-3px);
-  border-color: transparent;
-  box-shadow:
-    0 0 46px rgba(168, 85, 247, .30),
-    0 0 110px rgba(192, 83, 255, .14),
-    0 34px 90px rgba(0, 0, 0, .5),
-    inset 0 1px 0 rgba(255, 255, 255, .08);
-}
+.auth-card:focus-within { border-color: rgba(255, 122, 53, .38); }
 .auth-card .auth-kicker { display: block; margin-bottom: 10px; }
 .auth-card h2 { margin: 0 0 10px; font-size: 27px; letter-spacing: -.03em; }
-.auth-card > p { margin: 0 0 22px; color: #8d8d97; font-size: 14.5px; line-height: 1.55; }
+.auth-card > h2 + p { margin: 0 0 22px; color: #8d8d97; font-size: 14.5px; line-height: 1.55; }
 .field-label { display: block; margin: 14px 0 7px; font-size: 13px; font-weight: 600; color: #c8c8cf; }
 .auth-card input[type="email"],
 .auth-card input[type="password"],
@@ -264,8 +231,10 @@ body.auth-page {
   margin-top: 18px;
   font-size: 13.5px;
 }
-.auth-foot {
-  margin: 22px 0 0;
+.auth-links a { color: #ff9a5c; text-decoration: none; }
+.auth-links a:hover { text-decoration: underline; }
+.auth-card .auth-foot {
+  margin: 20px 0 0;
   text-align: center;
   font-size: 13px;
   color: #8d8d97;
@@ -288,6 +257,12 @@ body.auth-page {
 .skip-link:focus { left: 12px; }
 @media (max-width: 920px) {
   .auth-split { grid-template-columns: 1fr; }
-  .auth-hero { padding: 32px 24px 8px; gap: 26px; min-height: 320px; }
-  .auth-panel { padding: 12px 18px 40px; }
+  /* на телефоне форма должна быть видна сразу: список преимуществ не показываем */
+  .auth-split { grid-template-rows: auto 1fr; }
+  .auth-hero { padding: 24px 20px 20px; gap: 22px; }
+  .auth-hero h1 { margin: 10px 0 12px; font-size: clamp(30px, 8.4vw, 44px); }
+  .auth-hero p { font-size: 14.5px; }
+  .auth-perks { display: none; }
+  .auth-panel { padding: 16px 16px 40px; align-items: start; }
+  .auth-card { padding: 26px 20px 24px; }
 }

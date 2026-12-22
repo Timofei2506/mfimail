@@ -232,7 +232,13 @@ var Auth = (function () {
     if (!f) return;
     var msg = document.getElementById('msg');
     var t = new URLSearchParams(location.search).get('t');
-    if (!t) { say(msg, 'В ссылке нет токена восстановления.', 'err'); return; }
+    if (!t) {
+      /* без токена менять нечего; без этого форма ушла бы обычным GET и пароль попал бы в адрес */
+      f.el.addEventListener('submit', function (e) { e.preventDefault(); });
+      if (f.btn) f.btn.disabled = true;
+      say(msg, 'Ссылка неполная. Запросите новую на странице восстановления.', 'err');
+      return;
+    }
     f.el.addEventListener('submit', function (e) {
       e.preventDefault();
       busy(f.btn, true);

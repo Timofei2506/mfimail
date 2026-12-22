@@ -10,12 +10,9 @@
 <meta property="og:image" content="https://mfimail.de5.net/assets/img/id-hero.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/img/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/auth.css">
-<link rel="stylesheet" href="/assets/css/id.css?v=3">
+<link rel="stylesheet" href="/assets/css/id.css?v=4">
 <link rel="stylesheet" href="/assets/css/motion.css?v=1">
 </head>
 <body class="is-loading">
@@ -86,7 +83,7 @@
           <span>Согласен получать необходимые письма MfiSerli: подтверждение регистрации, восстановление доступа и уведомления сервисов. Рекламные рассылки не отправляются. Отозвать согласие можно через поддержку.</span>
         </label>
         <label class="check">
-          <input type="checkbox" name="agree" checked>
+          <input type="checkbox" name="agree" required>
           <span>Принимаю условия использования</span>
         </label>
         <p class="msg" id="msg3"></p>
@@ -195,33 +192,45 @@
 
         <div class="card eco-card">
           <div class="eco-head">
-            <h2>Экосистема</h2>
-            <p class="eco-stats">4 продукта · 1 аккаунт · ∞ возможностей</p>
+            <h2>Сервисы по MfiSerli ID</h2>
+            <a class="eco-all" href="https://mfiserli.de5.net/#services">Все сервисы</a>
           </div>
-          <p class="sub">Аккаунт MfiSerli ID объединяет все сервисы компании — вход общий, повторно авторизовываться не нужно.</p>
+          <p class="sub">Вход общий, вводить пароль повторно не нужно.</p>
           <div class="eco-grid">
             <a class="eco" href="/mail/">
-              <span class="eco-img"><img src="/assets/img/id-card-mail.webp" alt=""></span>
+              <span class="eco-img"><img src="/assets/img/id/mail.webp" width="480" height="300" alt="" loading="lazy"></span>
               <b>MfiMail</b>
-              <p>Личная почта на домене компании.</p>
+              <p>Личный ящик на домене mfimail.de5.net.</p>
               <span class="go">Открыть <span class="badge" id="svcMailBadge">—</span></span>
             </a>
             <a class="eco" href="/chat/">
-              <span class="eco-img"><img src="/assets/img/id-card-messenger.png" alt=""></span>
+              <span class="eco-img"><img src="/assets/img/id/messenger.webp" width="480" height="300" alt="" loading="lazy"></span>
               <b>MfiSerli Messenger</b>
-              <p>Беседы и звонки коллегам.</p>
+              <p>Чаты, группы, каналы и звонки.</p>
               <span class="go">Открыть <span class="badge" id="svcChatBadge">—</span></span>
             </a>
-            <a class="eco" href="https://chess.mfiserli.de5.net/" rel="noopener">
-              <span class="eco-img"><img src="/assets/img/id-card-chess.webp" alt=""></span>
-              <b>MfiSerli Chess</b>
-              <p>Шахматы онлайн.</p>
+            <a class="eco" href="https://calendar.mfiserli.de5.net/">
+              <span class="eco-img"><img src="/assets/img/id/calendar.webp" width="480" height="300" alt="" loading="lazy"></span>
+              <b>MfiSerli Calendar</b>
+              <p>События, задачи и напоминания.</p>
               <span class="go">Открыть</span>
             </a>
-            <a class="eco" href="https://music.mfiserli.de5.net/" rel="noopener">
-              <span class="eco-img"><img src="/assets/img/id-card-music.webp" alt=""></span>
-              <b>MfiSerli Music</b>
-              <p>Музыка на всех площадках.</p>
+            <a class="eco" href="https://chess.mfiserli.de5.net/">
+              <span class="eco-img"><img src="/assets/img/id/chess.webp" width="480" height="300" alt="" loading="lazy"></span>
+              <b>MfiSerli Chess</b>
+              <p>Партии с часами, рейтинг и задачи.</p>
+              <span class="go">Открыть</span>
+            </a>
+            <a class="eco" href="https://mfiserli.de5.net/radio/">
+              <span class="eco-img"><img src="/assets/img/id/radio.webp" width="480" height="300" alt="" loading="lazy"></span>
+              <b>MfiSerli Radio</b>
+              <p>32 станции и текст песен.</p>
+              <span class="go">Открыть</span>
+            </a>
+            <a class="eco" href="https://edu.mfiserli.de5.net/">
+              <span class="eco-img"><img src="/assets/img/id/edu.webp" width="480" height="300" alt="" loading="lazy"></span>
+              <b>MfiSerli Edu</b>
+              <p>Русский язык для 1–4 классов.</p>
               <span class="go">Открыть</span>
             </a>
           </div>

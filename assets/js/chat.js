@@ -1371,6 +1371,8 @@
     if (el.createChannelBtn) el.createChannelBtn.addEventListener('click', function () { openCreate('channel'); });
     if (el.catalogBtn) el.catalogBtn.addEventListener('click', openCatalog);
     if (el.convInfoBtn) el.convInfoBtn.addEventListener('click', openConvInfo);
+    var who = document.querySelector('.th-who');
+    if (who) who.addEventListener('click', openConvInfo);
     if (el.createClose) el.createClose.addEventListener('click', closeModal);
     if (el.createCancel) el.createCancel.addEventListener('click', closeModal);
     if (el.createGo) el.createGo.addEventListener('click', createGo);
