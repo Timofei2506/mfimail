@@ -6,11 +6,15 @@ const OWNER_KEY = String(process.env.MAINTENANCE_OWNER_KEY || '').trim();
 const OFF = process.env.MAINTENANCE === 'off';
 const EXEMPT = ['/api/health', '/api/web/mail/inbound'];
 
-function cookieVal(req, name) {
+function cookieVals(req) {
   const c = req.headers.get('cookie') || '';
-  const m = c.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
-  if (!m) return '';
-  try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  const out = [];
+  const re = /(?:^|;\s*)adk=([^;]+)/g;
+  let m;
+  while ((m = re.exec(c)) !== null) {
+    try { out.push(decodeURIComponent(m[1])); } catch (e) { out.push(m[1]); }
+  }
+  return out;
 }
 function keyOk(k) {
   const a = OWNER_KEY, b = String(k || '').trim();
@@ -30,22 +34,24 @@ export default function middleware(req) {
   if (OFF) return;
   const url = new URL(req.url);
   if (EXEMPT.indexOf(url.pathname) >= 0) return;
+  const vals = cookieVals(req);
   const q = url.searchParams.get('owner') || '';
-  const tried = q || req.headers.get('x-owner-key') || cookieVal(req, 'adk');
-  if (!keyOk(tried)) {
+  const tried = q || req.headers.get('x-owner-key') || vals[0] || '';
+  const ok = keyOk(tried) || vals.some(keyOk);
+  if (!ok) {
     const h = { 'Cache-Control': 'no-store', 'Retry-After': '3600', 'X-Robots-Tag': 'noindex, nofollow' };
     if (url.pathname.startsWith('/api/')) {
       return new Response(JSON.stringify({ ok: false, error: 'Сервис временно недоступен. Мы уже работаем над её исправлением.' }), { status: 503, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, h) });
     }
     return new Response(PAGE, { status: 503, headers: Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, h) });
   }
-  if (q && !cookieVal(req, 'adk')) {
+  if (q && keyOk(q) && vals.indexOf(q) < 0) {
     const clean = new URL(url);
     clean.searchParams.delete('owner');
     const headers = {
       Location: clean.toString(),
       'Cache-Control': 'no-store',
-      'Set-Cookie': 'adk=' + encodeURIComponent(tried) + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure' + cookieDomain(url.hostname),
+      'Set-Cookie': 'adk=' + encodeURIComponent(q) + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure' + cookieDomain(url.hostname),
     };
     return new Response(null, { status: 302, headers });
   }
