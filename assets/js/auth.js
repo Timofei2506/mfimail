@@ -55,12 +55,12 @@ var Auth = (function () {
     if (window.MFIMAIL_API) { BASE = String(window.MFIMAIL_API).replace(/\/$/, ''); return Promise.resolve(BASE); }
     if (relativeForSure()) { BASE = ''; return Promise.resolve(BASE); }
     try {
-      var cached = sessionStorage.getItem('mfimail.apibase');
+      var cached = sessionStorage.getItem('mfimail.apibase.v2');
       if (cached !== null) { BASE = cached; return Promise.resolve(BASE); }
     } catch (e) {}
     return probeOnce().then(function (b) {
       BASE = b;
-      try { sessionStorage.setItem('mfimail.apibase', b); } catch (e) {}
+      try { sessionStorage.setItem('mfimail.apibase.v2', b); } catch (e) {}
       return b;
     });
   }

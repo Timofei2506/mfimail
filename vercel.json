@@ -91,6 +91,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/index?path=$1"
+    },
+    {
       "source": "/:path*",
       "destination": "https://mfiserli.de5.net/:path*"
     }
