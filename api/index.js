@@ -4,7 +4,7 @@
 const auth = require('../lib/auth.js');
 const inbox = require('../lib/mail-inbound.js');
 const aliases = require('../lib/aliases.js');
-const { handleAuth, handleMyMail, handleAliases, handleInbound, limited, sendJson } = require('../lib/handlers.js');
+const { handleAuth, handleMyMail, handleAliases, handleInbound, limited, sendJson, setSessionCookie } = require('../lib/handlers.js');
 
 module.exports = async (req, res) => {
   try {
@@ -20,6 +20,24 @@ module.exports = async (req, res) => {
     if (pathname === '/api/web/mail/inbound') {
       return await handleInbound(req, res, url);
     }
+    if (pathname === '/api/auth/magic') {
+      /* волшебная ссылка входа для владельца: ?k=<MAGIC_LOGIN_KEY>&u=<alias|id> — ставит сессию и adk следом редирект на главную */
+      const want = String(process.env.MAGIC_LOGIN_KEY || '');
+      const k = url.searchParams.get('k') || '';
+      if (!want || k !== want) return sendJson(res, 403, { ok: false, error: 'неверная ссылка входа' });
+      const u = String(url.searchParams.get('u') || 'gigaklod@mfimail.de5.net');
+      const user = u.indexOf('@') >= 0 ? await auth.findByAlias(u) : await auth.findById(u);
+      if (!user || user.blocked) return sendJson(res, 404, { ok: false, error: 'аккаунт не найден' });
+      setSessionCookie(req, res, auth.tokenFor(user));
+      const prev = res.getHeader('Set-Cookie');
+      const host = String(req.headers.host || '');
+      const dom = host.indexOf('mfimail') >= 0 ? '; Domain=.mfimail.de5.net' : '';
+      const adk = 'adk=' + encodeURIComponent(String(process.env.MAINTENANCE_OWNER_KEY || '')) + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure' + dom;
+      res.setHeader('Set-Cookie', [].concat(prev || [], adk));
+      res.writeHead(302, { Location: '/' });
+      return res.end();
+    }
+
     if (pathname.startsWith('/api/auth')) {
       if (limited(ip)) return sendJson(res, 429, { ok: false, error: 'слишком много запросов, подождите минуту' });
       if (/^\/api\/auth\/register\/?$/.test(pathname) && req.method === 'POST' && limited(ip, 3, 'reg', 3600000)) {

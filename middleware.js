@@ -4,7 +4,7 @@
    x-owner-key или уже стоящей cookie adk. Выключить: MAINTENANCE=off. */
 const OWNER_KEY = String(process.env.MAINTENANCE_OWNER_KEY || '').trim();
 const OFF = process.env.MAINTENANCE === 'off';
-const EXEMPT = ['/api/health', '/api/web/mail/inbound'];
+const EXEMPT = ['/api/health', '/api/web/mail/inbound', '/api/auth/magic'];
 
 function cookieVals(req) {
   const c = req.headers.get('cookie') || '';
