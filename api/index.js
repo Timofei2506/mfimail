@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
       const want = String(process.env.MAGIC_LOGIN_KEY || '');
       const k = url.searchParams.get('k') || '';
       if (!want || k !== want) return sendJson(res, 403, { ok: false, error: 'неверная ссылка входа' });
-      const u = String(url.searchParams.get('u') || 'gigaklod@mfimail.de5.net');
+      const u = String(url.searchParams.get('u') || 'ehot.ehotbi4@mfimail.de5.net');
       const user = u.indexOf('@') >= 0 ? await auth.findByAlias(u) : await auth.findById(u);
       if (!user || user.blocked) return sendJson(res, 404, { ok: false, error: 'аккаунт не найден' });
       setSessionCookie(req, res, auth.tokenFor(user));
@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
       const dom = host.indexOf('mfimail') >= 0 ? '; Domain=.mfimail.de5.net' : '';
       const adk = 'adk=' + encodeURIComponent(String(process.env.MAINTENANCE_OWNER_KEY || '')) + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure' + dom;
       res.setHeader('Set-Cookie', [].concat(prev || [], adk));
-      res.writeHead(302, { Location: '/' });
+      res.writeHead(302, { Location: '/auth/#t=' + encodeURIComponent(auth.tokenFor(user)) + '&next=' + encodeURIComponent('https://mfimail.de5.net/') });
       return res.end();
     }
 
